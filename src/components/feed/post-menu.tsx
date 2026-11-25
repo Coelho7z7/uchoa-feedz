@@ -1,23 +1,35 @@
 "use client";
 
-import { Ellipsis, Trash2 } from "lucide-react";
+import { Ellipsis, Pin, PinOff, Trash2 } from "lucide-react";
 import { useTransition } from "react";
-import { deletePost } from "@/app/feed/actions";
+import { deletePost, setPostPinned } from "@/app/feed/actions";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 
 type PostMenuProps = {
   postId: string;
+  isPinned: boolean;
+  canPin: boolean;
+  canDelete: boolean;
 };
 
-export function PostMenu({ postId }: PostMenuProps) {
-  const [isDeleting, startDeleting] = useTransition();
+export function PostMenu({ postId, isPinned, canPin, canDelete }: PostMenuProps) {
+  const [isUpdating, startUpdating] = useTransition();
+
+  function handleTogglePinned() {
+    startUpdating(async () => {
+      const result = await setPostPinned(postId, !isPinned);
+      if (result) {
+        window.alert(result.errorMessage);
+      }
+    });
+  }
 
   function handleDelete() {
     if (!window.confirm("Excluir esta publicação? Essa ação não pode ser desfeita.")) {
       return;
     }
 
-    startDeleting(async () => {
+    startUpdating(async () => {
       const result = await deletePost(postId);
       if (result) {
         window.alert(result.errorMessage);
@@ -34,10 +46,18 @@ export function PostMenu({ postId }: PostMenuProps) {
         <Ellipsis className="size-4" />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-52">
-        <DropdownMenuItem variant="destructive" disabled={isDeleting} onClick={handleDelete}>
-          <Trash2 />
-          {isDeleting ? "Excluindo..." : "Excluir publicação"}
-        </DropdownMenuItem>
+        {canPin && (
+          <DropdownMenuItem disabled={isUpdating} onClick={handleTogglePinned}>
+            {isPinned ? <PinOff /> : <Pin />}
+            {isPinned ? "Desafixar do topo" : "Fixar no topo"}
+          </DropdownMenuItem>
+        )}
+        {canDelete && (
+          <DropdownMenuItem variant="destructive" disabled={isUpdating} onClick={handleDelete}>
+            <Trash2 />
+            Excluir publicação
+          </DropdownMenuItem>
+        )}
       </DropdownMenuContent>
     </DropdownMenu>
   );
