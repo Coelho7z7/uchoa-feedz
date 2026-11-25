@@ -1,5 +1,6 @@
 import { PostFooter } from "@/components/feed/post-footer";
 import { PostMenu } from "@/components/feed/post-menu";
+import { PraiseBanner } from "@/components/feed/praise-banner";
 import { RelativeTime } from "@/components/relative-time";
 import { UserAvatar } from "@/components/user-avatar";
 import type { FeedPost } from "@/lib/feed";
@@ -22,6 +23,8 @@ export function PostCard({ post }: PostCardProps) {
         </div>
         {post.isMine && <PostMenu postId={post.id} />}
       </header>
+
+      {post.praise && <PraiseBanner praise={post.praise} />}
 
       <p className="text-[0.95rem] leading-relaxed break-words whitespace-pre-wrap">{post.body}</p>
 

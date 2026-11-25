@@ -2,25 +2,51 @@
 
 import { refresh } from "next/cache";
 import type { FormState } from "@/app/auth/actions";
+import { isPraiseValue } from "@/lib/praise";
 import { isReactionKind } from "@/lib/reactions";
 import { createClient } from "@/lib/supabase/server";
 
 const MAXIMUM_POST_LENGTH = 2000;
 const MAXIMUM_COMMENT_LENGTH = 1000;
 
-export async function createPost(rawBody: string): Promise<FormState> {
+export type PraiseInput = {
+  recipientId: string;
+  value: string;
+};
+
+const CHECK_VIOLATION_ERROR_CODE = "23514";
+
+export async function createPost(rawBody: string, praise?: PraiseInput): Promise<FormState> {
   const body = rawBody.trim();
 
   if (!body) {
-    return { errorMessage: "Escreva algo antes de publicar." };
+    return { errorMessage: praise ? "Escreva por que você está elogiando." : "Escreva algo antes de publicar." };
   }
 
   if (body.length > MAXIMUM_POST_LENGTH) {
     return { errorMessage: `A publicação pode ter no máximo ${MAXIMUM_POST_LENGTH} caracteres.` };
   }
 
+  if (praise && !praise.recipientId) {
+    return { errorMessage: "Escolha quem você quer elogiar." };
+  }
+
+  if (praise && !isPraiseValue(praise.value)) {
+    return { errorMessage: "Escolha um dos valores da Uchôa para o elogio." };
+  }
+
   const supabase = await createClient();
-  const { error } = await supabase.from("posts").insert({ body });
+  const { error } = await supabase
+    .from("posts")
+    .insert(
+      praise
+        ? { body, kind: "praise", praised_user_id: praise.recipientId, praise_value: praise.value }
+        : { body },
+    );
+
+  if (error?.code === CHECK_VIOLATION_ERROR_CODE && error.message.includes("posts_no_self_praise_check")) {
+    return { errorMessage: "Você não pode elogiar a si mesmo." };
+  }
 
   if (error) {
     console.error("Failed to create post", error);
