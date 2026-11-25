@@ -11,7 +11,7 @@ import { getColleagues, getFeedPosts } from "@/lib/feed";
 export default function Home() {
   return (
     <div className="flex flex-1 flex-col bg-canvas">
-      <AppHeader />
+      <AppHeader activeHref="/" />
       <div className="mx-auto grid w-full max-w-5xl flex-1 items-start gap-4 px-4 py-6 sm:py-10 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-6">
         <main className="min-w-0 space-y-4">
           <FeedLiveUpdates />
