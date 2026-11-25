@@ -50,6 +50,13 @@ Em *Table Editor → profiles*, o RH preenche para cada pessoa:
 - **job_title:** o cargo, exibido nas publicações e nos elogios.
 - **birth_date:** a data de nascimento. Só o dia e o mês aparecem nas comemorações, nunca o ano.
 - **hire_date:** a data de admissão, usada para os aniversários de empresa ("3 anos de Uchôa").
+- **role:** `admin` para quem pode publicar comunicados, fixar publicações no topo e excluir qualquer publicação. O padrão é `member`.
+
+Para tornar alguém admin pelo *SQL Editor*:
+
+```sql
+update public.profiles set role = 'admin' where email = 'pessoa@empresa.com.br';
+```
 
 ## Créditos
 
