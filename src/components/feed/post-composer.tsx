@@ -55,7 +55,7 @@ const COMPOSER_MODES = [
   },
 ] as const;
 
-type ComposerMode = (typeof COMPOSER_MODES)[number]["mode"];
+export type ComposerMode = (typeof COMPOSER_MODES)[number]["mode"];
 
 type SelectedImage = {
   file: File;
@@ -68,11 +68,14 @@ type PostComposerProps = {
   avatarUrl: string | null;
   colleagues: FeedAuthor[];
   isAdmin: boolean;
+  modes?: readonly ComposerMode[];
 };
 
-export function PostComposer({ currentUserId, fullName, avatarUrl, colleagues, isAdmin }: PostComposerProps) {
-  const availableModes = COMPOSER_MODES.filter((composerMode) => isAdmin || !composerMode.isAdminOnly);
-  const [mode, setMode] = useState<ComposerMode>("post");
+export function PostComposer({ currentUserId, fullName, avatarUrl, colleagues, isAdmin, modes }: PostComposerProps) {
+  const availableModes = COMPOSER_MODES.filter(
+    (composerMode) => (isAdmin || !composerMode.isAdminOnly) && (!modes || modes.includes(composerMode.mode)),
+  );
+  const [mode, setMode] = useState<ComposerMode>(availableModes[0].mode);
   const activeMode = COMPOSER_MODES.find((composerMode) => composerMode.mode === mode) ?? COMPOSER_MODES[0];
   const [postBody, setPostBody] = useState("");
   const [praisedColleague, setPraisedColleague] = useState<FeedAuthor | null>(null);
@@ -158,25 +161,27 @@ export function PostComposer({ currentUserId, fullName, avatarUrl, colleagues, i
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4 rounded-2xl bg-background p-4 shadow-xs ring-1 ring-black/5 sm:p-5">
-      <div role="group" aria-label="Tipo de publicação" className="inline-flex rounded-full bg-canvas p-1">
-        {availableModes.map(({ mode: composerMode, label, icon: ModeIcon }) => (
-          <button
-            key={composerMode}
-            type="button"
-            onClick={() => setMode(composerMode)}
-            aria-pressed={mode === composerMode}
-            className={cn(
-              "flex h-8 items-center gap-1.5 rounded-full px-3.5 text-sm font-medium transition-[background-color,color,box-shadow] duration-150 outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
-              mode === composerMode
-                ? "bg-background text-foreground shadow-xs"
-                : "text-muted-foreground hover:text-foreground",
-            )}
-          >
-            <ModeIcon className="size-4" />
-            {label}
-          </button>
-        ))}
-      </div>
+      {availableModes.length > 1 && (
+        <div role="group" aria-label="Tipo de publicação" className="inline-flex rounded-full bg-canvas p-1">
+          {availableModes.map(({ mode: composerMode, label, icon: ModeIcon }) => (
+            <button
+              key={composerMode}
+              type="button"
+              onClick={() => setMode(composerMode)}
+              aria-pressed={mode === composerMode}
+              className={cn(
+                "flex h-8 items-center gap-1.5 rounded-full px-3.5 text-sm font-medium transition-[background-color,color,box-shadow] duration-150 outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
+                mode === composerMode
+                  ? "bg-background text-foreground shadow-xs"
+                  : "text-muted-foreground hover:text-foreground",
+              )}
+            >
+              <ModeIcon className="size-4" />
+              {label}
+            </button>
+          ))}
+        </div>
+      )}
 
       <div className="flex gap-3">
         <UserAvatar fullName={fullName} avatarUrl={avatarUrl} size="lg" />
