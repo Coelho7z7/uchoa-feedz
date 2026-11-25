@@ -53,7 +53,10 @@ async function PraiseFeed({ searchParams }: Pick<PageProps<"/praise">, "searchPa
 
   return (
     <>
-      <PraiseValueFilter activeValue={activeValue} />
+      <div className="space-y-3 pt-4">
+        <h2 className="text-lg font-semibold tracking-tight">Últimos elogios</h2>
+        <PraiseValueFilter activeValue={activeValue} />
+      </div>
       {posts.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-black/10 px-6 py-14 text-center">
           <p className="font-semibold">
