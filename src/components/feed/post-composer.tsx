@@ -1,22 +1,43 @@
 "use client";
 
+import { Award, PenLine } from "lucide-react";
 import { useState, useTransition, type FormEvent, type KeyboardEvent } from "react";
 import { createPost } from "@/app/feed/actions";
+import { ColleaguePicker } from "@/components/feed/colleague-picker";
+import { PRAISE_VALUE_ICONS } from "@/components/feed/praise-value-icons";
 import { FormError } from "@/components/form-error";
 import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { UserAvatar } from "@/components/user-avatar";
+import type { FeedAuthor } from "@/lib/feed";
+import { PRAISE_VALUES, type PraiseValue } from "@/lib/praise";
+import { cn } from "@/lib/utils";
+
+type ComposerMode = "post" | "praise";
+
+const COMPOSER_MODES = [
+  { mode: "post", label: "Publicação", icon: PenLine },
+  { mode: "praise", label: "Elogio", icon: Award },
+] as const;
 
 type PostComposerProps = {
   fullName: string;
   avatarUrl: string | null;
+  colleagues: FeedAuthor[];
 };
 
-export function PostComposer({ fullName, avatarUrl }: PostComposerProps) {
+export function PostComposer({ fullName, avatarUrl, colleagues }: PostComposerProps) {
+  const [mode, setMode] = useState<ComposerMode>("post");
   const [postBody, setPostBody] = useState("");
+  const [praisedColleague, setPraisedColleague] = useState<FeedAuthor | null>(null);
+  const [praiseValue, setPraiseValue] = useState<PraiseValue | null>(null);
   const [errorMessage, setErrorMessage] = useState<string>();
   const [isPublishing, startPublishing] = useTransition();
-  const canPublish = postBody.trim().length > 0 && !isPublishing;
+
+  const isPraise = mode === "praise";
+  const hasPraiseDetails = Boolean(praisedColleague && praiseValue);
+  const canPublish = postBody.trim().length > 0 && (!isPraise || hasPraiseDetails) && !isPublishing;
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -24,13 +45,18 @@ export function PostComposer({ fullName, avatarUrl }: PostComposerProps) {
       return;
     }
 
+    const praise =
+      isPraise && praisedColleague && praiseValue ? { recipientId: praisedColleague.id, value: praiseValue } : undefined;
+
     startPublishing(async () => {
-      const result = await createPost(postBody);
+      const result = await createPost(postBody, praise);
       if (result) {
         setErrorMessage(result.errorMessage);
         return;
       }
       setPostBody("");
+      setPraisedColleague(null);
+      setPraiseValue(null);
       setErrorMessage(undefined);
     });
   }
@@ -42,19 +68,79 @@ export function PostComposer({ fullName, avatarUrl }: PostComposerProps) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="rounded-2xl bg-background p-4 shadow-xs ring-1 ring-black/5 sm:p-5">
+    <form onSubmit={handleSubmit} className="space-y-4 rounded-2xl bg-background p-4 shadow-xs ring-1 ring-black/5 sm:p-5">
+      <div role="group" aria-label="Tipo de publicação" className="inline-flex rounded-full bg-canvas p-1">
+        {COMPOSER_MODES.map(({ mode: composerMode, label, icon: ModeIcon }) => (
+          <button
+            key={composerMode}
+            type="button"
+            onClick={() => setMode(composerMode)}
+            aria-pressed={mode === composerMode}
+            className={cn(
+              "flex h-8 items-center gap-1.5 rounded-full px-3.5 text-sm font-medium transition-[background-color,color,box-shadow] duration-150 outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
+              mode === composerMode
+                ? "bg-background text-foreground shadow-xs"
+                : "text-muted-foreground hover:text-foreground",
+            )}
+          >
+            <ModeIcon className="size-4" />
+            {label}
+          </button>
+        ))}
+      </div>
+
       <div className="flex gap-3">
         <UserAvatar fullName={fullName} avatarUrl={avatarUrl} size="lg" />
-        <div className="min-w-0 flex-1 space-y-3">
+        <div className="min-w-0 flex-1 space-y-4">
+          {isPraise && (
+            <>
+              <div className="space-y-2">
+                <Label htmlFor="praise-recipient">Quem você quer elogiar?</Label>
+                <ColleaguePicker
+                  id="praise-recipient"
+                  colleagues={colleagues}
+                  selectedColleague={praisedColleague}
+                  onSelectedColleagueChange={setPraisedColleague}
+                />
+              </div>
+              <fieldset className="space-y-2">
+                <legend className="mb-2 text-sm font-medium">Qual valor essa pessoa mostrou?</legend>
+                <div className="flex flex-wrap gap-2">
+                  {PRAISE_VALUES.map(({ value, label }) => {
+                    const ValueIcon = PRAISE_VALUE_ICONS[value];
+                    const isSelected = praiseValue === value;
+                    return (
+                      <button
+                        key={value}
+                        type="button"
+                        onClick={() => setPraiseValue(value)}
+                        aria-pressed={isSelected}
+                        className={cn(
+                          "flex h-8 items-center gap-1.5 rounded-full px-3 text-sm ring-1 transition-[background-color,color,box-shadow] duration-150 outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
+                          isSelected
+                            ? "bg-primary font-medium text-primary-foreground ring-primary"
+                            : "text-muted-foreground ring-border hover:bg-muted hover:text-foreground",
+                        )}
+                      >
+                        <ValueIcon className="size-4" />
+                        {label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </fieldset>
+            </>
+          )}
+
           <label htmlFor="new-post-body" className="sr-only">
-            Nova publicação
+            {isPraise ? "Mensagem do elogio" : "Nova publicação"}
           </label>
           <Textarea
             id="new-post-body"
             value={postBody}
             onChange={(event) => setPostBody(event.target.value)}
             onKeyDown={handleKeyDown}
-            placeholder="Compartilhe uma novidade, um elogio ou uma conquista"
+            placeholder={isPraise ? "Conte o que essa pessoa fez" : "Compartilhe uma novidade ou uma conquista"}
             maxLength={2000}
             className="min-h-20 resize-none border-0 bg-transparent px-0 py-2 text-base shadow-none focus-visible:ring-0 md:text-base"
           />
@@ -62,7 +148,7 @@ export function PostComposer({ fullName, avatarUrl }: PostComposerProps) {
           <div className="flex items-center justify-between gap-3 border-t pt-3">
             <p className="hidden text-xs text-muted-foreground sm:block">Ctrl + Enter para publicar</p>
             <Button type="submit" disabled={!canPublish} className="ml-auto h-9 px-4">
-              {isPublishing ? "Publicando..." : "Publicar"}
+              {isPublishing ? "Publicando..." : isPraise ? "Enviar elogio" : "Publicar"}
             </Button>
           </div>
         </div>
