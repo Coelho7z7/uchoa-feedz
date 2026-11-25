@@ -23,8 +23,12 @@ export type FeedPraise = {
   value: PraiseValue;
 };
 
+export type PostKind = "post" | "praise" | "announcement";
+
 export type FeedPost = {
   id: string;
+  kind: PostKind;
+  isPinned: boolean;
   body: string;
   createdAt: string;
   author: FeedAuthor;
@@ -36,6 +40,8 @@ export type FeedPost = {
 
 type PostRow = {
   id: string;
+  kind: PostKind;
+  is_pinned: boolean;
   body: string;
   created_at: string;
   author: FeedAuthor;
@@ -52,12 +58,13 @@ export async function getFeedPosts(currentUserId: string): Promise<FeedPost[]> {
   const { data: postRows, error } = await supabase
     .from("posts")
     .select(
-      `id, body, created_at, praise_value,
+      `id, kind, is_pinned, body, created_at, praise_value,
       author:profiles!author_id (${AUTHOR_COLUMNS}),
       praised_user:profiles!praised_user_id (${AUTHOR_COLUMNS}),
       post_reactions (user_id, kind),
       comments (id, body, created_at, author:profiles!author_id (${AUTHOR_COLUMNS}))`,
     )
+    .order("is_pinned", { ascending: false })
     .order("created_at", { ascending: false })
     .order("created_at", { referencedTable: "comments", ascending: true })
     .limit(FEED_PAGE_SIZE)
@@ -69,6 +76,8 @@ export async function getFeedPosts(currentUserId: string): Promise<FeedPost[]> {
 
   return postRows.map((postRow) => ({
     id: postRow.id,
+    kind: postRow.kind,
+    isPinned: postRow.is_pinned,
     body: postRow.body,
     createdAt: postRow.created_at,
     author: postRow.author,
