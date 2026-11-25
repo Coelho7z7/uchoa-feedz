@@ -1,7 +1,11 @@
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
+import { connection } from "next/server";
 
 export async function createClient() {
+  // Supabase data is per person and changes all the time, and the auth client reads the clock,
+  // so it must never run during a (runtime) prerender.
+  await connection();
   const cookieStore = await cookies();
 
   return createServerClient(
