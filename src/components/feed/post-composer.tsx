@@ -1,9 +1,19 @@
 "use client";
 
-import { Award, Megaphone, PenLine } from "lucide-react";
-import { useState, useTransition, type FormEvent, type KeyboardEvent } from "react";
+import { Award, ImagePlus, Megaphone, PenLine, X } from "lucide-react";
+import Image from "next/image";
+import {
+  useEffect,
+  useRef,
+  useState,
+  useTransition,
+  type ChangeEvent,
+  type FormEvent,
+  type KeyboardEvent,
+} from "react";
 import { createPost, type NewPostDetails } from "@/app/feed/actions";
 import { ColleaguePicker } from "@/components/feed/colleague-picker";
+import { removeUnpublishedPostImage, uploadPostImage } from "@/components/feed/post-image-upload";
 import { PRAISE_VALUE_ICONS } from "@/components/feed/praise-value-icons";
 import { FormError } from "@/components/form-error";
 import { Button } from "@/components/ui/button";
@@ -11,6 +21,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { UserAvatar } from "@/components/user-avatar";
 import type { FeedAuthor } from "@/lib/feed";
+import { ALLOWED_POST_IMAGE_TYPES, describePostImageProblem } from "@/lib/post-images";
 import { PRAISE_VALUES, type PraiseValue } from "@/lib/praise";
 import { cn } from "@/lib/utils";
 
@@ -46,26 +57,59 @@ const COMPOSER_MODES = [
 
 type ComposerMode = (typeof COMPOSER_MODES)[number]["mode"];
 
+type SelectedImage = {
+  file: File;
+  previewUrl: string;
+};
+
 type PostComposerProps = {
+  currentUserId: string;
   fullName: string;
   avatarUrl: string | null;
   colleagues: FeedAuthor[];
   isAdmin: boolean;
 };
 
-export function PostComposer({ fullName, avatarUrl, colleagues, isAdmin }: PostComposerProps) {
+export function PostComposer({ currentUserId, fullName, avatarUrl, colleagues, isAdmin }: PostComposerProps) {
   const availableModes = COMPOSER_MODES.filter((composerMode) => isAdmin || !composerMode.isAdminOnly);
   const [mode, setMode] = useState<ComposerMode>("post");
   const activeMode = COMPOSER_MODES.find((composerMode) => composerMode.mode === mode) ?? COMPOSER_MODES[0];
   const [postBody, setPostBody] = useState("");
   const [praisedColleague, setPraisedColleague] = useState<FeedAuthor | null>(null);
   const [praiseValue, setPraiseValue] = useState<PraiseValue | null>(null);
+  const [selectedImage, setSelectedImage] = useState<SelectedImage | null>(null);
   const [errorMessage, setErrorMessage] = useState<string>();
   const [isPublishing, startPublishing] = useTransition();
+  const imageInputRef = useRef<HTMLInputElement>(null);
 
   const isPraise = mode === "praise";
   const hasPraiseDetails = Boolean(praisedColleague && praiseValue);
-  const canPublish = postBody.trim().length > 0 && (!isPraise || hasPraiseDetails) && !isPublishing;
+  const hasContent = postBody.trim().length > 0 || (mode === "post" && selectedImage !== null);
+  const canPublish = hasContent && (!isPraise || hasPraiseDetails) && !isPublishing;
+
+  useEffect(() => {
+    if (!selectedImage) {
+      return;
+    }
+    return () => URL.revokeObjectURL(selectedImage.previewUrl);
+  }, [selectedImage]);
+
+  function handleImageChange(event: ChangeEvent<HTMLInputElement>) {
+    const image = event.target.files?.[0];
+    event.target.value = "";
+    if (!image) {
+      return;
+    }
+
+    const imageProblem = describePostImageProblem(image);
+    if (imageProblem) {
+      setErrorMessage(imageProblem);
+      return;
+    }
+
+    setErrorMessage(undefined);
+    setSelectedImage({ file: image, previewUrl: URL.createObjectURL(image) });
+  }
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -79,14 +123,29 @@ export function PostComposer({ fullName, avatarUrl, colleagues, isAdmin }: PostC
         : { kind: mode === "announcement" ? "announcement" : "post" };
 
     startPublishing(async () => {
-      const result = await createPost(postBody, postDetails);
+      let uploadedImagePath: string | null = null;
+      if (selectedImage) {
+        try {
+          uploadedImagePath = await uploadPostImage(currentUserId, selectedImage.file);
+        } catch (error) {
+          console.error(error);
+          setErrorMessage("Não foi possível enviar a foto. Tente novamente.");
+          return;
+        }
+      }
+
+      const result = await createPost(postBody, postDetails, uploadedImagePath);
       if (result) {
+        if (uploadedImagePath) {
+          await removeUnpublishedPostImage(uploadedImagePath);
+        }
         setErrorMessage(result.errorMessage);
         return;
       }
       setPostBody("");
       setPraisedColleague(null);
       setPraiseValue(null);
+      setSelectedImage(null);
       setErrorMessage(undefined);
     });
   }
@@ -174,8 +233,46 @@ export function PostComposer({ fullName, avatarUrl, colleagues, isAdmin }: PostC
             maxLength={2000}
             className="min-h-20 resize-none border-0 bg-transparent px-0 py-2 text-base shadow-none focus-visible:ring-0 md:text-base"
           />
+          {selectedImage && (
+            <div className="relative w-fit">
+              <Image
+                src={selectedImage.previewUrl}
+                alt="Foto selecionada para a publicação"
+                width={0}
+                height={0}
+                unoptimized
+                className="h-auto max-h-64 w-auto max-w-full rounded-xl ring-1 ring-black/5"
+              />
+              <button
+                type="button"
+                onClick={() => setSelectedImage(null)}
+                aria-label="Remover foto"
+                className="absolute top-2 right-2 flex size-8 items-center justify-center rounded-full bg-black/60 text-white transition-colors outline-none hover:bg-black/80 focus-visible:ring-3 focus-visible:ring-ring/50"
+              >
+                <X className="size-4" />
+              </button>
+            </div>
+          )}
           <FormError message={errorMessage} />
-          <div className="flex items-center justify-between gap-3 border-t pt-3">
+          <div className="flex items-center gap-3 border-t pt-3">
+            <input
+              ref={imageInputRef}
+              type="file"
+              accept={ALLOWED_POST_IMAGE_TYPES.join(",")}
+              onChange={handleImageChange}
+              className="sr-only"
+              tabIndex={-1}
+              aria-hidden
+            />
+            <Button
+              type="button"
+              variant="ghost"
+              onClick={() => imageInputRef.current?.click()}
+              className="h-9 px-3 text-muted-foreground"
+            >
+              <ImagePlus />
+              {selectedImage ? "Trocar foto" : "Foto"}
+            </Button>
             <p className="hidden text-xs text-muted-foreground sm:block">
               {mode === "announcement"
                 ? "O comunicado fica fixado no topo do mural."

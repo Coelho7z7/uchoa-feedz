@@ -1,3 +1,4 @@
+import { POST_IMAGES_BUCKET } from "@/lib/post-images";
 import type { PraiseValue } from "@/lib/praise";
 import { createClient } from "@/lib/supabase/server";
 import { REACTIONS, type ReactionKind, type ReactionSummary } from "@/lib/reactions";
@@ -29,6 +30,7 @@ export type FeedPost = {
   id: string;
   kind: PostKind;
   isPinned: boolean;
+  imageUrl: string | null;
   body: string;
   createdAt: string;
   author: FeedAuthor;
@@ -42,6 +44,7 @@ type PostRow = {
   id: string;
   kind: PostKind;
   is_pinned: boolean;
+  image_path: string | null;
   body: string;
   created_at: string;
   author: FeedAuthor;
@@ -58,7 +61,7 @@ export async function getFeedPosts(currentUserId: string): Promise<FeedPost[]> {
   const { data: postRows, error } = await supabase
     .from("posts")
     .select(
-      `id, kind, is_pinned, body, created_at, praise_value,
+      `id, kind, is_pinned, image_path, body, created_at, praise_value,
       author:profiles!author_id (${AUTHOR_COLUMNS}),
       praised_user:profiles!praised_user_id (${AUTHOR_COLUMNS}),
       post_reactions (user_id, kind),
@@ -74,10 +77,13 @@ export async function getFeedPosts(currentUserId: string): Promise<FeedPost[]> {
     throw new Error(`Failed to load feed posts: ${error.message}`);
   }
 
+  const imageUrlsByPath = await createImageUrls(postRows.flatMap((postRow) => postRow.image_path ?? []));
+
   return postRows.map((postRow) => ({
     id: postRow.id,
     kind: postRow.kind,
     isPinned: postRow.is_pinned,
+    imageUrl: postRow.image_path ? (imageUrlsByPath.get(postRow.image_path) ?? null) : null,
     body: postRow.body,
     createdAt: postRow.created_at,
     author: postRow.author,
@@ -94,6 +100,29 @@ export async function getFeedPosts(currentUserId: string): Promise<FeedPost[]> {
       author: commentRow.author,
     })),
   }));
+}
+
+const IMAGE_URL_LIFETIME_IN_SECONDS = 60 * 60;
+
+async function createImageUrls(imagePaths: string[]): Promise<Map<string, string>> {
+  if (imagePaths.length === 0) {
+    return new Map();
+  }
+
+  const supabase = await createClient();
+  const { data: signedImages, error } = await supabase.storage
+    .from(POST_IMAGES_BUCKET)
+    .createSignedUrls(imagePaths, IMAGE_URL_LIFETIME_IN_SECONDS);
+
+  if (error) {
+    throw new Error(`Failed to sign post image URLs: ${error.message}`);
+  }
+
+  return new Map(
+    signedImages.flatMap((signedImage) =>
+      signedImage.path && signedImage.signedUrl ? [[signedImage.path, signedImage.signedUrl] as const] : [],
+    ),
+  );
 }
 
 export async function getColleagues(currentUserId: string): Promise<FeedAuthor[]> {
