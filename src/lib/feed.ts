@@ -56,17 +56,30 @@ type PostRow = {
 
 const AUTHOR_COLUMNS = "id, full_name, job_title, avatar_url";
 
-export async function getFeedPosts(currentUserId: string): Promise<FeedPost[]> {
+export type FeedFilters = {
+  kind?: PostKind;
+  praiseValue?: PraiseValue;
+};
+
+export async function getFeedPosts(currentUserId: string, filters: FeedFilters = {}): Promise<FeedPost[]> {
   const supabase = await createClient();
-  const { data: postRows, error } = await supabase
-    .from("posts")
-    .select(
-      `id, kind, is_pinned, image_path, body, created_at, praise_value,
-      author:profiles!author_id (${AUTHOR_COLUMNS}),
-      praised_user:profiles!praised_user_id (${AUTHOR_COLUMNS}),
-      post_reactions (user_id, kind),
-      comments (id, body, created_at, author:profiles!author_id (${AUTHOR_COLUMNS}))`,
-    )
+  let postsQuery = supabase.from("posts").select(
+    `id, kind, is_pinned, image_path, body, created_at, praise_value,
+    author:profiles!author_id (${AUTHOR_COLUMNS}),
+    praised_user:profiles!praised_user_id (${AUTHOR_COLUMNS}),
+    post_reactions (user_id, kind),
+    comments (id, body, created_at, author:profiles!author_id (${AUTHOR_COLUMNS}))`,
+  );
+
+  if (filters.kind) {
+    postsQuery = postsQuery.eq("kind", filters.kind);
+  }
+
+  if (filters.praiseValue) {
+    postsQuery = postsQuery.eq("praise_value", filters.praiseValue);
+  }
+
+  const { data: postRows, error } = await postsQuery
     .order("is_pinned", { ascending: false })
     .order("created_at", { ascending: false })
     .order("created_at", { referencedTable: "comments", ascending: true })
