@@ -3,6 +3,7 @@
 import { refresh } from "next/cache";
 import type { FormState } from "@/app/auth/actions";
 import type { PostKind } from "@/lib/feed";
+import { POST_IMAGES_BUCKET } from "@/lib/post-images";
 import { isPraiseValue } from "@/lib/praise";
 import { isReactionKind } from "@/lib/reactions";
 import { createClient } from "@/lib/supabase/server";
@@ -24,6 +25,7 @@ type NewPostRow = {
   praised_user_id?: string;
   praise_value?: string;
   is_pinned?: boolean;
+  image_path?: string | null;
 };
 
 function buildPostRow(body: string, postDetails: NewPostDetails): NewPostRow {
@@ -37,11 +39,16 @@ function buildPostRow(body: string, postDetails: NewPostDetails): NewPostRow {
   }
 }
 
-export async function createPost(rawBody: string, postDetails: NewPostDetails): Promise<FormState> {
+export async function createPost(
+  rawBody: string,
+  postDetails: NewPostDetails,
+  imagePath: string | null = null,
+): Promise<FormState> {
   const body = rawBody.trim();
   const isPraise = postDetails.kind === "praise";
+  const isPhotoOnlyPost = postDetails.kind === "post" && imagePath !== null;
 
-  if (!body) {
+  if (!body && !isPhotoOnlyPost) {
     return { errorMessage: isPraise ? "Escreva por que você está elogiando." : "Escreva algo antes de publicar." };
   }
 
@@ -58,7 +65,9 @@ export async function createPost(rawBody: string, postDetails: NewPostDetails): 
   }
 
   const supabase = await createClient();
-  const { error } = await supabase.from("posts").insert(buildPostRow(body, postDetails));
+  const { error } = await supabase
+    .from("posts")
+    .insert({ ...buildPostRow(body, postDetails), image_path: imagePath });
 
   if (error?.code === CHECK_VIOLATION_ERROR_CODE && error.message.includes("posts_no_self_praise_check")) {
     return { errorMessage: "Você não pode elogiar a si mesmo." };
@@ -79,11 +88,24 @@ export async function createPost(rawBody: string, postDetails: NewPostDetails): 
 
 export async function deletePost(postId: string): Promise<FormState> {
   const supabase = await createClient();
-  const { error } = await supabase.from("posts").delete().eq("id", postId);
+  const { data: deletedPosts, error } = await supabase
+    .from("posts")
+    .delete()
+    .eq("id", postId)
+    .select("image_path")
+    .overrideTypes<{ image_path: string | null }[], { merge: false }>();
 
   if (error) {
     console.error(`Failed to delete post ${postId}`, error);
     return { errorMessage: "Não foi possível excluir a publicação. Tente novamente." };
+  }
+
+  const deletedImagePaths = deletedPosts.flatMap((deletedPost) => deletedPost.image_path ?? []);
+  if (deletedImagePaths.length > 0) {
+    const { error: storageError } = await supabase.storage.from(POST_IMAGES_BUCKET).remove(deletedImagePaths);
+    if (storageError) {
+      console.error(`Post ${postId} was deleted but its image could not be removed`, storageError);
+    }
   }
 
   refresh();
