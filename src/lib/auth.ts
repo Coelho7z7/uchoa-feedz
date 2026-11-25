@@ -8,6 +8,7 @@ export type Profile = {
   email: string;
   job_title: string | null;
   avatar_url: string | null;
+  role: "member" | "admin";
 };
 
 export const getCurrentProfile = cache(async (): Promise<Profile> => {
@@ -21,7 +22,7 @@ export const getCurrentProfile = cache(async (): Promise<Profile> => {
 
   const { data: profile, error } = await supabase
     .from("profiles")
-    .select("id, full_name, email, job_title, avatar_url")
+    .select("id, full_name, email, job_title, avatar_url, role")
     .eq("id", userId)
     .single<Profile>();
 

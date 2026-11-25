@@ -2,6 +2,7 @@
 
 import { refresh } from "next/cache";
 import type { FormState } from "@/app/auth/actions";
+import type { PostKind } from "@/lib/feed";
 import { isPraiseValue } from "@/lib/praise";
 import { isReactionKind } from "@/lib/reactions";
 import { createClient } from "@/lib/supabase/server";
@@ -9,43 +10,62 @@ import { createClient } from "@/lib/supabase/server";
 const MAXIMUM_POST_LENGTH = 2000;
 const MAXIMUM_COMMENT_LENGTH = 1000;
 
-export type PraiseInput = {
-  recipientId: string;
-  value: string;
-};
+export type NewPostDetails =
+  | { kind: "post" }
+  | { kind: "praise"; recipientId: string; value: string }
+  | { kind: "announcement" };
 
 const CHECK_VIOLATION_ERROR_CODE = "23514";
+const ROW_LEVEL_SECURITY_ERROR_CODE = "42501";
 
-export async function createPost(rawBody: string, praise?: PraiseInput): Promise<FormState> {
+type NewPostRow = {
+  body: string;
+  kind?: PostKind;
+  praised_user_id?: string;
+  praise_value?: string;
+  is_pinned?: boolean;
+};
+
+function buildPostRow(body: string, postDetails: NewPostDetails): NewPostRow {
+  switch (postDetails.kind) {
+    case "praise":
+      return { body, kind: "praise", praised_user_id: postDetails.recipientId, praise_value: postDetails.value };
+    case "announcement":
+      return { body, kind: "announcement", is_pinned: true };
+    case "post":
+      return { body };
+  }
+}
+
+export async function createPost(rawBody: string, postDetails: NewPostDetails): Promise<FormState> {
   const body = rawBody.trim();
+  const isPraise = postDetails.kind === "praise";
 
   if (!body) {
-    return { errorMessage: praise ? "Escreva por que você está elogiando." : "Escreva algo antes de publicar." };
+    return { errorMessage: isPraise ? "Escreva por que você está elogiando." : "Escreva algo antes de publicar." };
   }
 
   if (body.length > MAXIMUM_POST_LENGTH) {
     return { errorMessage: `A publicação pode ter no máximo ${MAXIMUM_POST_LENGTH} caracteres.` };
   }
 
-  if (praise && !praise.recipientId) {
+  if (isPraise && !postDetails.recipientId) {
     return { errorMessage: "Escolha quem você quer elogiar." };
   }
 
-  if (praise && !isPraiseValue(praise.value)) {
+  if (isPraise && !isPraiseValue(postDetails.value)) {
     return { errorMessage: "Escolha um dos valores da Uchôa para o elogio." };
   }
 
   const supabase = await createClient();
-  const { error } = await supabase
-    .from("posts")
-    .insert(
-      praise
-        ? { body, kind: "praise", praised_user_id: praise.recipientId, praise_value: praise.value }
-        : { body },
-    );
+  const { error } = await supabase.from("posts").insert(buildPostRow(body, postDetails));
 
   if (error?.code === CHECK_VIOLATION_ERROR_CODE && error.message.includes("posts_no_self_praise_check")) {
     return { errorMessage: "Você não pode elogiar a si mesmo." };
+  }
+
+  if (error?.code === ROW_LEVEL_SECURITY_ERROR_CODE && postDetails.kind === "announcement") {
+    return { errorMessage: "Só o RH pode publicar comunicados." };
   }
 
   if (error) {
@@ -64,6 +84,28 @@ export async function deletePost(postId: string): Promise<FormState> {
   if (error) {
     console.error(`Failed to delete post ${postId}`, error);
     return { errorMessage: "Não foi possível excluir a publicação. Tente novamente." };
+  }
+
+  refresh();
+  return null;
+}
+
+export async function setPostPinned(postId: string, isPinned: boolean): Promise<FormState> {
+  const supabase = await createClient();
+  const { data: updatedPosts, error } = await supabase
+    .from("posts")
+    .update({ is_pinned: isPinned })
+    .eq("id", postId)
+    .select("id");
+
+  if (error) {
+    console.error(`Failed to ${isPinned ? "pin" : "unpin"} post ${postId}`, error);
+    return { errorMessage: "Não foi possível atualizar a publicação. Tente novamente." };
+  }
+
+  // RLS silently skips rows the viewer may not update, so no updated row means "not allowed".
+  if (updatedPosts.length === 0) {
+    return { errorMessage: "Só o RH pode fixar publicações no topo." };
   }
 
   refresh();

@@ -38,7 +38,14 @@ async function UpcomingCelebrations() {
 async function CurrentUserComposer() {
   const profile = await getCurrentProfile();
   const colleagues = await getColleagues(profile.id);
-  return <PostComposer fullName={profile.full_name} avatarUrl={profile.avatar_url} colleagues={colleagues} />;
+  return (
+    <PostComposer
+      fullName={profile.full_name}
+      avatarUrl={profile.avatar_url}
+      colleagues={colleagues}
+      isAdmin={profile.role === "admin"}
+    />
+  );
 }
 
 async function Feed() {
@@ -57,7 +64,7 @@ async function Feed() {
   return (
     <div className="space-y-4">
       {posts.map((post) => (
-        <PostCard key={post.id} post={post} />
+        <PostCard key={post.id} post={post} viewerIsAdmin={profile.role === "admin"} />
       ))}
     </div>
   );

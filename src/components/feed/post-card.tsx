@@ -1,17 +1,45 @@
+import { Megaphone, Pin } from "lucide-react";
 import { PostFooter } from "@/components/feed/post-footer";
 import { PostMenu } from "@/components/feed/post-menu";
 import { PraiseBanner } from "@/components/feed/praise-banner";
 import { RelativeTime } from "@/components/relative-time";
 import { UserAvatar } from "@/components/user-avatar";
 import type { FeedPost } from "@/lib/feed";
+import { cn } from "@/lib/utils";
 
 type PostCardProps = {
   post: FeedPost;
+  viewerIsAdmin: boolean;
 };
 
-export function PostCard({ post }: PostCardProps) {
+export function PostCard({ post, viewerIsAdmin }: PostCardProps) {
+  const isAnnouncement = post.kind === "announcement";
+  const canDelete = post.isMine || viewerIsAdmin;
+
   return (
-    <article className="space-y-4 rounded-2xl bg-background p-4 shadow-xs ring-1 ring-black/5 sm:p-5">
+    <article
+      className={cn(
+        "space-y-4 rounded-2xl bg-background p-4 shadow-xs sm:p-5",
+        isAnnouncement ? "ring-2 ring-primary/35" : "ring-1 ring-black/5",
+      )}
+    >
+      {(isAnnouncement || post.isPinned) && (
+        <div className="flex flex-wrap items-center gap-3 text-xs font-medium">
+          {isAnnouncement && (
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-2.5 py-1 text-primary">
+              <Megaphone className="size-3.5" />
+              Comunicado
+            </span>
+          )}
+          {post.isPinned && (
+            <span className="inline-flex items-center gap-1 text-muted-foreground">
+              <Pin className="size-3.5" />
+              Fixado no topo
+            </span>
+          )}
+        </div>
+      )}
+
       <header className="flex items-start gap-3">
         <UserAvatar fullName={post.author.full_name} avatarUrl={post.author.avatar_url} size="lg" />
         <div className="min-w-0 flex-1">
@@ -21,12 +49,21 @@ export function PostCard({ post }: PostCardProps) {
             <RelativeTime isoDate={post.createdAt} />
           </p>
         </div>
-        {post.isMine && <PostMenu postId={post.id} />}
+        {canDelete && (
+          <PostMenu postId={post.id} isPinned={post.isPinned} canPin={viewerIsAdmin} canDelete={canDelete} />
+        )}
       </header>
 
       {post.praise && <PraiseBanner praise={post.praise} />}
 
-      <p className="text-[0.95rem] leading-relaxed break-words whitespace-pre-wrap">{post.body}</p>
+      <p
+        className={cn(
+          "leading-relaxed break-words whitespace-pre-wrap",
+          isAnnouncement ? "text-base font-medium" : "text-[0.95rem]",
+        )}
+      >
+        {post.body}
+      </p>
 
       <PostFooter postId={post.id} reactions={post.reactions} comments={post.comments} />
     </article>
