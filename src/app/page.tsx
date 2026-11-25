@@ -3,7 +3,7 @@ import { AppHeader } from "@/components/app-header";
 import { PostCard } from "@/components/feed/post-card";
 import { PostComposer } from "@/components/feed/post-composer";
 import { getCurrentProfile } from "@/lib/auth";
-import { getFeedPosts } from "@/lib/feed";
+import { getColleagues, getFeedPosts } from "@/lib/feed";
 
 export default function Home() {
   return (
@@ -23,7 +23,8 @@ export default function Home() {
 
 async function CurrentUserComposer() {
   const profile = await getCurrentProfile();
-  return <PostComposer fullName={profile.full_name} avatarUrl={profile.avatar_url} />;
+  const colleagues = await getColleagues(profile.id);
+  return <PostComposer fullName={profile.full_name} avatarUrl={profile.avatar_url} colleagues={colleagues} />;
 }
 
 async function Feed() {
