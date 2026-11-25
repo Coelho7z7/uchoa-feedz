@@ -31,7 +31,7 @@ export function AuthShell({ title, description, children }: AuthShellProps) {
         </div>
 
         <main
-          className={`w-full space-y-8 rounded-2xl bg-[#eef2f7] p-7 shadow-2xl shadow-black/60 ring-1 ring-white/10 sm:p-10 ${ENTRANCE_ANIMATION} slide-in-from-bottom-8 zoom-in-98 delay-550`}
+          className={`w-full space-y-8 rounded-2xl bg-canvas p-7 shadow-2xl shadow-black/60 ring-1 ring-white/10 sm:p-10 ${ENTRANCE_ANIMATION} slide-in-from-bottom-8 zoom-in-98 delay-550`}
         >
           <div className="space-y-3">
             <BrandStripeMark className="mb-6" />

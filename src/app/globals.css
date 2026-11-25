@@ -130,6 +130,8 @@
 }
 
 @theme {
+  --color-canvas: #eef2f7;
+
   --animate-stripe-drift: stripe-drift 9s ease-in-out infinite alternate;
 
   @keyframes stripe-drift {

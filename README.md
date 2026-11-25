@@ -42,3 +42,7 @@ Rede de interação interna da Uchôa Construções: mural da empresa, reconheci
 Em *Authentication → Users*, clique em **Add user → Send invitation** e informe o e-mail. A pessoa recebe o convite, define o nome e a senha na tela de boas-vindas e já cai no Uchôa Feedz.
 
 > O servidor de e-mail padrão do Supabase só envia para membros da equipe do projeto e tem limite de poucos e-mails por hora. Para convidar o pessoal do escritório, configure um SMTP próprio em *Project Settings → Authentication → SMTP Settings*. Enquanto isso, dá para usar **Add user → Create new user**, que cria a conta já com uma senha.
+
+## Créditos
+
+As animações e os emojis das reações (`public/reactions/`) são do [Noto Animated Emoji](https://googlefonts.github.io/noto-emoji-animation/), do Google, sob a licença [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
