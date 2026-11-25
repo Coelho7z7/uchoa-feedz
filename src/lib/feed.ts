@@ -54,7 +54,7 @@ type PostRow = {
   comments: { id: string; body: string; created_at: string; author: FeedAuthor }[];
 };
 
-const AUTHOR_COLUMNS = "id, full_name, job_title, avatar_url";
+export const AUTHOR_COLUMNS = "id, full_name, job_title, avatar_url";
 
 export type FeedFilters = {
   kind?: PostKind;
