@@ -2,7 +2,7 @@
 
 import { Award, PenLine } from "lucide-react";
 import { useState, useTransition, type FormEvent, type KeyboardEvent } from "react";
-import { createPost } from "@/app/feed/actions";
+import { createPost, type NewPostDetails } from "@/app/feed/actions";
 import { ColleaguePicker } from "@/components/feed/colleague-picker";
 import { PRAISE_VALUE_ICONS } from "@/components/feed/praise-value-icons";
 import { FormError } from "@/components/form-error";
@@ -45,11 +45,13 @@ export function PostComposer({ fullName, avatarUrl, colleagues }: PostComposerPr
       return;
     }
 
-    const praise =
-      isPraise && praisedColleague && praiseValue ? { recipientId: praisedColleague.id, value: praiseValue } : undefined;
+    const postDetails: NewPostDetails =
+      isPraise && praisedColleague && praiseValue
+        ? { kind: "praise", recipientId: praisedColleague.id, value: praiseValue }
+        : { kind: "post" };
 
     startPublishing(async () => {
-      const result = await createPost(postBody, praise);
+      const result = await createPost(postBody, postDetails);
       if (result) {
         setErrorMessage(result.errorMessage);
         return;
