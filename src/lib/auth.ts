@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
 
 export type Profile = {
@@ -9,7 +10,7 @@ export type Profile = {
   avatar_url: string | null;
 };
 
-export async function getCurrentProfile(): Promise<Profile> {
+export const getCurrentProfile = cache(async (): Promise<Profile> => {
   const supabase = await createClient();
   const { data: claimsResult } = await supabase.auth.getClaims();
   const userId = claimsResult?.claims.sub;
@@ -29,4 +30,4 @@ export async function getCurrentProfile(): Promise<Profile> {
   }
 
   return profile;
-}
+});

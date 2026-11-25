@@ -1,0 +1,89 @@
+import { createClient } from "@/lib/supabase/server";
+import { REACTIONS, type ReactionKind, type ReactionSummary } from "@/lib/reactions";
+
+const FEED_PAGE_SIZE = 30;
+
+export type FeedAuthor = {
+  id: string;
+  full_name: string;
+  job_title: string | null;
+  avatar_url: string | null;
+};
+
+export type FeedComment = {
+  id: string;
+  body: string;
+  createdAt: string;
+  author: FeedAuthor;
+};
+
+export type FeedPost = {
+  id: string;
+  body: string;
+  createdAt: string;
+  author: FeedAuthor;
+  isMine: boolean;
+  reactions: ReactionSummary;
+  comments: FeedComment[];
+};
+
+type PostRow = {
+  id: string;
+  body: string;
+  created_at: string;
+  author: FeedAuthor;
+  post_reactions: { user_id: string; kind: ReactionKind }[];
+  comments: { id: string; body: string; created_at: string; author: FeedAuthor }[];
+};
+
+const AUTHOR_COLUMNS = "id, full_name, job_title, avatar_url";
+
+export async function getFeedPosts(currentUserId: string): Promise<FeedPost[]> {
+  const supabase = await createClient();
+  const { data: postRows, error } = await supabase
+    .from("posts")
+    .select(
+      `id, body, created_at,
+      author:profiles!author_id (${AUTHOR_COLUMNS}),
+      post_reactions (user_id, kind),
+      comments (id, body, created_at, author:profiles!author_id (${AUTHOR_COLUMNS}))`,
+    )
+    .order("created_at", { ascending: false })
+    .order("created_at", { referencedTable: "comments", ascending: true })
+    .limit(FEED_PAGE_SIZE)
+    .overrideTypes<PostRow[], { merge: false }>();
+
+  if (error) {
+    throw new Error(`Failed to load feed posts: ${error.message}`);
+  }
+
+  return postRows.map((postRow) => ({
+    id: postRow.id,
+    body: postRow.body,
+    createdAt: postRow.created_at,
+    author: postRow.author,
+    isMine: postRow.author.id === currentUserId,
+    reactions: summarizeReactions(postRow.post_reactions, currentUserId),
+    comments: postRow.comments.map((commentRow) => ({
+      id: commentRow.id,
+      body: commentRow.body,
+      createdAt: commentRow.created_at,
+      author: commentRow.author,
+    })),
+  }));
+}
+
+function summarizeReactions(reactionRows: PostRow["post_reactions"], currentUserId: string): ReactionSummary {
+  const summary = Object.fromEntries(
+    REACTIONS.map(({ kind }) => [kind, { count: 0, reactedByMe: false }]),
+  ) as ReactionSummary;
+
+  for (const reactionRow of reactionRows) {
+    summary[reactionRow.kind].count += 1;
+    if (reactionRow.user_id === currentUserId) {
+      summary[reactionRow.kind].reactedByMe = true;
+    }
+  }
+
+  return summary;
+}
