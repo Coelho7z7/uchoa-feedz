@@ -1,12 +1,13 @@
 import { Suspense } from "react";
 import { AppHeader } from "@/components/app-header";
 import { CelebrationsCard } from "@/components/celebrations-card";
+import { CurrentUserComposer } from "@/components/feed/current-user-composer";
 import { FeedLiveUpdates } from "@/components/feed/feed-live-updates";
+import { FeedSkeleton } from "@/components/feed/feed-skeleton";
 import { PostCard } from "@/components/feed/post-card";
-import { PostComposer } from "@/components/feed/post-composer";
 import { getCurrentProfile } from "@/lib/auth";
 import { getUpcomingCelebrations } from "@/lib/celebrations";
-import { getColleagues, getFeedPosts } from "@/lib/feed";
+import { getFeedPosts } from "@/lib/feed";
 
 export default function Home() {
   return (
@@ -37,20 +38,6 @@ async function UpcomingCelebrations() {
   return <CelebrationsCard celebrations={celebrations} />;
 }
 
-async function CurrentUserComposer() {
-  const profile = await getCurrentProfile();
-  const colleagues = await getColleagues(profile.id);
-  return (
-    <PostComposer
-      currentUserId={profile.id}
-      fullName={profile.full_name}
-      avatarUrl={profile.avatar_url}
-      colleagues={colleagues}
-      isAdmin={profile.role === "admin"}
-    />
-  );
-}
-
 async function Feed() {
   const profile = await getCurrentProfile();
   const posts = await getFeedPosts(profile.id);
@@ -68,16 +55,6 @@ async function Feed() {
     <div className="space-y-4">
       {posts.map((post) => (
         <PostCard key={post.id} post={post} viewerIsAdmin={profile.role === "admin"} />
-      ))}
-    </div>
-  );
-}
-
-function FeedSkeleton() {
-  return (
-    <div className="space-y-4">
-      {Array.from({ length: 3 }, (_, skeletonIndex) => (
-        <div key={skeletonIndex} className="h-44 animate-pulse rounded-2xl bg-background/70" />
       ))}
     </div>
   );
