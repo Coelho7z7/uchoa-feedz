@@ -1,3 +1,4 @@
+import type { PraiseValue } from "@/lib/praise";
 import { createClient } from "@/lib/supabase/server";
 import { REACTIONS, type ReactionKind, type ReactionSummary } from "@/lib/reactions";
 
@@ -17,12 +18,18 @@ export type FeedComment = {
   author: FeedAuthor;
 };
 
+export type FeedPraise = {
+  recipient: FeedAuthor;
+  value: PraiseValue;
+};
+
 export type FeedPost = {
   id: string;
   body: string;
   createdAt: string;
   author: FeedAuthor;
   isMine: boolean;
+  praise: FeedPraise | null;
   reactions: ReactionSummary;
   comments: FeedComment[];
 };
@@ -32,6 +39,8 @@ type PostRow = {
   body: string;
   created_at: string;
   author: FeedAuthor;
+  praise_value: PraiseValue | null;
+  praised_user: FeedAuthor | null;
   post_reactions: { user_id: string; kind: ReactionKind }[];
   comments: { id: string; body: string; created_at: string; author: FeedAuthor }[];
 };
@@ -43,8 +52,9 @@ export async function getFeedPosts(currentUserId: string): Promise<FeedPost[]> {
   const { data: postRows, error } = await supabase
     .from("posts")
     .select(
-      `id, body, created_at,
+      `id, body, created_at, praise_value,
       author:profiles!author_id (${AUTHOR_COLUMNS}),
+      praised_user:profiles!praised_user_id (${AUTHOR_COLUMNS}),
       post_reactions (user_id, kind),
       comments (id, body, created_at, author:profiles!author_id (${AUTHOR_COLUMNS}))`,
     )
@@ -63,6 +73,10 @@ export async function getFeedPosts(currentUserId: string): Promise<FeedPost[]> {
     createdAt: postRow.created_at,
     author: postRow.author,
     isMine: postRow.author.id === currentUserId,
+    praise:
+      postRow.praised_user && postRow.praise_value
+        ? { recipient: postRow.praised_user, value: postRow.praise_value }
+        : null,
     reactions: summarizeReactions(postRow.post_reactions, currentUserId),
     comments: postRow.comments.map((commentRow) => ({
       id: commentRow.id,
@@ -71,6 +85,22 @@ export async function getFeedPosts(currentUserId: string): Promise<FeedPost[]> {
       author: commentRow.author,
     })),
   }));
+}
+
+export async function getColleagues(currentUserId: string): Promise<FeedAuthor[]> {
+  const supabase = await createClient();
+  const { data: colleagues, error } = await supabase
+    .from("profiles")
+    .select(AUTHOR_COLUMNS)
+    .neq("id", currentUserId)
+    .order("full_name")
+    .overrideTypes<FeedAuthor[], { merge: false }>();
+
+  if (error) {
+    throw new Error(`Failed to load colleagues: ${error.message}`);
+  }
+
+  return colleagues;
 }
 
 function summarizeReactions(reactionRows: PostRow["post_reactions"], currentUserId: string): ReactionSummary {
