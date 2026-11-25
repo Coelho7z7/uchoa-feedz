@@ -1,4 +1,5 @@
 import { Megaphone, Pin } from "lucide-react";
+import Image from "next/image";
 import { PostFooter } from "@/components/feed/post-footer";
 import { PostMenu } from "@/components/feed/post-menu";
 import { PraiseBanner } from "@/components/feed/praise-banner";
@@ -56,14 +57,35 @@ export function PostCard({ post, viewerIsAdmin }: PostCardProps) {
 
       {post.praise && <PraiseBanner praise={post.praise} />}
 
-      <p
-        className={cn(
-          "leading-relaxed break-words whitespace-pre-wrap",
-          isAnnouncement ? "text-base font-medium" : "text-[0.95rem]",
-        )}
-      >
-        {post.body}
-      </p>
+      {post.body && (
+        <p
+          className={cn(
+            "leading-relaxed break-words whitespace-pre-wrap",
+            isAnnouncement ? "text-base font-medium" : "text-[0.95rem]",
+          )}
+        >
+          {post.body}
+        </p>
+      )}
+
+      {post.imageUrl && (
+        <a
+          href={post.imageUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="block overflow-hidden rounded-xl bg-canvas ring-1 ring-black/5 outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+        >
+          <Image
+            src={post.imageUrl}
+            alt={`Foto publicada por ${post.author.full_name}`}
+            width={0}
+            height={0}
+            sizes="(min-width: 1024px) 640px, 100vw"
+            unoptimized
+            className="mx-auto h-auto max-h-[32rem] w-auto max-w-full"
+          />
+        </a>
+      )}
 
       <PostFooter postId={post.id} reactions={post.reactions} comments={post.comments} />
     </article>
