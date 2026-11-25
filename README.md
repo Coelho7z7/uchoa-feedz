@@ -43,6 +43,14 @@ Em *Authentication → Users*, clique em **Add user → Send invitation** e info
 
 > O servidor de e-mail padrão do Supabase só envia para membros da equipe do projeto e tem limite de poucos e-mails por hora. Para convidar o pessoal do escritório, configure um SMTP próprio em *Project Settings → Authentication → SMTP Settings*. Enquanto isso, dá para usar **Add user → Create new user**, que cria a conta já com uma senha.
 
+## Dados que o RH mantém
+
+Em *Table Editor → profiles*, o RH preenche para cada pessoa:
+
+- **job_title:** o cargo, exibido nas publicações e nos elogios.
+- **birth_date:** a data de nascimento. Só o dia e o mês aparecem nas comemorações, nunca o ano.
+- **hire_date:** a data de admissão, usada para os aniversários de empresa ("3 anos de Uchôa").
+
 ## Créditos
 
 As animações e os emojis das reações (`public/reactions/`) são do [Noto Animated Emoji](https://googlefonts.github.io/noto-emoji-animation/), do Google, sob a licença [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
