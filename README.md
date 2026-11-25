@@ -25,3 +25,20 @@ Rede de interação interna da Uchôa Construções: mural da empresa, reconheci
    ```
 
 4. Acesse [http://localhost:3000](http://localhost:3000).
+
+## Configuração do Supabase
+
+1. **Banco de dados:** rode os arquivos de `supabase/migrations/`, em ordem, no *SQL Editor* do projeto.
+2. **Cadastro fechado:** em *Authentication → Sign In / Providers*, desative **Allow new users to sign up**. Só entra quem o RH convidar.
+3. **URL do site:** em *Authentication → URL Configuration*, defina **Site URL** (em desenvolvimento, `http://localhost:3000`).
+4. **E-mail de convite:** em *Authentication → Email Templates → Invite user*, troque o link do convite por:
+
+   ```html
+   <a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=invite">Aceitar convite</a>
+   ```
+
+## Como convidar uma pessoa
+
+Em *Authentication → Users*, clique em **Add user → Send invitation** e informe o e-mail. A pessoa recebe o convite, define o nome e a senha na tela de boas-vindas e já cai no Uchôa Feedz.
+
+> O servidor de e-mail padrão do Supabase só envia para membros da equipe do projeto e tem limite de poucos e-mails por hora. Para convidar o pessoal do escritório, configure um SMTP próprio em *Project Settings → Authentication → SMTP Settings*. Enquanto isso, dá para usar **Add user → Create new user**, que cria a conta já com uma senha.
