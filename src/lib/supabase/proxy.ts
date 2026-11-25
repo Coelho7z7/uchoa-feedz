@@ -24,7 +24,24 @@ export async function updateSession(request: NextRequest) {
   );
 
   // Calling getClaims() right after creating the client is what refreshes an expired session.
-  await supabase.auth.getClaims();
+  const { data: claimsResult } = await supabase.auth.getClaims();
+  const isSignedIn = Boolean(claimsResult?.claims.sub);
+  const { pathname } = request.nextUrl;
+  const isPublicPath = pathname === "/login" || pathname.startsWith("/auth/");
+
+  if (!isSignedIn && !isPublicPath) {
+    return redirectPreservingCookies(request, response, "/login");
+  }
+
+  if (isSignedIn && pathname === "/login") {
+    return redirectPreservingCookies(request, response, "/");
+  }
 
   return response;
+}
+
+function redirectPreservingCookies(request: NextRequest, response: NextResponse, pathname: string) {
+  const redirectResponse = NextResponse.redirect(new URL(pathname, request.url));
+  response.cookies.getAll().forEach((cookie) => redirectResponse.cookies.set(cookie));
+  return redirectResponse;
 }
