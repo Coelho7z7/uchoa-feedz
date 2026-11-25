@@ -40,6 +40,7 @@ async function CurrentUserComposer() {
   const colleagues = await getColleagues(profile.id);
   return (
     <PostComposer
+      currentUserId={profile.id}
       fullName={profile.full_name}
       avatarUrl={profile.avatar_url}
       colleagues={colleagues}
