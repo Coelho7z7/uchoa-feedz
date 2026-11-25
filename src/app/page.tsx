@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { AppHeader } from "@/components/app-header";
 import { CelebrationsCard } from "@/components/celebrations-card";
+import { FeedLiveUpdates } from "@/components/feed/feed-live-updates";
 import { PostCard } from "@/components/feed/post-card";
 import { PostComposer } from "@/components/feed/post-composer";
 import { getCurrentProfile } from "@/lib/auth";
@@ -13,6 +14,7 @@ export default function Home() {
       <AppHeader />
       <div className="mx-auto grid w-full max-w-5xl flex-1 items-start gap-4 px-4 py-6 sm:py-10 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-6">
         <main className="min-w-0 space-y-4">
+          <FeedLiveUpdates />
           <Suspense fallback={<div className="h-40 animate-pulse rounded-2xl bg-background/70" />}>
             <CurrentUserComposer />
           </Suspense>
