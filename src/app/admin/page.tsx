@@ -1,8 +1,10 @@
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { InvitePersonForm } from "@/components/admin/invite-person-form";
 import { TeamMemberRow } from "@/components/admin/team-member-row";
 import { AppHeader } from "@/components/app-header";
 import { getCurrentProfile } from "@/lib/auth";
+import { isAdminClientConfigured } from "@/lib/supabase/admin";
 import { getTeamMembers } from "@/lib/team";
 
 export default function AdminPage() {
@@ -31,16 +33,19 @@ async function Team() {
   const teamMembers = await getTeamMembers();
 
   return (
-    <section aria-labelledby="team-title" className="space-y-4">
-      <h2 id="team-title" className="text-lg font-semibold tracking-tight">
-        Equipe <span className="font-normal text-muted-foreground tabular-nums">({teamMembers.length})</span>
-      </h2>
-      <ul className="space-y-3">
-        {teamMembers.map((teamMember) => (
-          <TeamMemberRow key={teamMember.id} teamMember={teamMember} isCurrentUser={teamMember.id === profile.id} />
-        ))}
-      </ul>
-    </section>
+    <div className="space-y-8">
+      <InvitePersonForm isConfigured={isAdminClientConfigured()} />
+      <section aria-labelledby="team-title" className="space-y-4">
+        <h2 id="team-title" className="text-lg font-semibold tracking-tight">
+          Equipe <span className="font-normal text-muted-foreground tabular-nums">({teamMembers.length})</span>
+        </h2>
+        <ul className="space-y-3">
+          {teamMembers.map((teamMember) => (
+            <TeamMemberRow key={teamMember.id} teamMember={teamMember} isCurrentUser={teamMember.id === profile.id} />
+          ))}
+        </ul>
+      </section>
+    </div>
   );
 }
 
