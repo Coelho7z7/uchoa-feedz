@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useOptimistic, useState, useTransition } from "react";
 import { toggleReaction } from "@/app/feed/actions";
+import { AnimatedCount } from "@/components/animated-count";
 import { playReactionAnimation, preloadReactionAnimations } from "@/components/feed/reaction-animations";
 import { REACTIONS, type ReactionKind, type ReactionSummary } from "@/lib/reactions";
 import { cn } from "@/lib/utils";
@@ -75,7 +76,7 @@ export function ReactionBar({ postId, reactions }: ReactionBarProps) {
               data-reaction-emoji
               className="size-[18px]"
             />
-            {count > 0 && <span>{count}</span>}
+            {count > 0 && <AnimatedCount value={count} />}
           </button>
         );
       })}
