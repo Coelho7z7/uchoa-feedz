@@ -46,7 +46,7 @@ async function PersonProfileContent({ personId }: { personId: string }) {
 
   return (
     <div className="grid items-start gap-4 lg:grid-cols-[320px_minmax(0,1fr)] lg:gap-6">
-      <div className="lg:sticky lg:top-10">
+      <div className="lg:sticky lg:top-26">
         <PersonCard personProfile={personProfile} praiseCounts={praiseCounts} isViewer={isViewer} />
       </div>
       <div className="min-w-0 space-y-6">
