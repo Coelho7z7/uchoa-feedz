@@ -20,7 +20,7 @@ type PersonRow = FeedAuthor & {
   hire_date: string | null;
 };
 
-type BirthdayRow = {
+export type BirthdayRow = {
   profile_id: string;
   birth_month: number;
   birth_day: number;
