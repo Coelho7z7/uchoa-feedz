@@ -64,7 +64,6 @@ export const AUTHOR_COLUMNS = "id, full_name, job_title, department, avatar_url"
 
 export type FeedFilters = {
   kind?: PostKind;
-  praiseValue?: PraiseValue;
   praisedUserId?: string;
 };
 
@@ -80,10 +79,6 @@ export async function getFeedPosts(currentUserId: string, filters: FeedFilters =
 
   if (filters.kind) {
     postsQuery = postsQuery.eq("kind", filters.kind);
-  }
-
-  if (filters.praiseValue) {
-    postsQuery = postsQuery.eq("praise_value", filters.praiseValue);
   }
 
   if (filters.praisedUserId) {
