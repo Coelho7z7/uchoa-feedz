@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { AppHeader } from "@/components/app-header";
+import { AppShell } from "@/components/app-shell";
 import { CurrentUserComposer } from "@/components/feed/current-user-composer";
 import { FeedLiveUpdates } from "@/components/feed/feed-live-updates";
 import { FeedSkeleton } from "@/components/feed/feed-skeleton";
@@ -13,8 +13,7 @@ import { getMonthlyPraiseRanking } from "@/lib/praise-ranking";
 
 export default function PraisePage({ searchParams }: PageProps<"/praise">) {
   return (
-    <div className="flex flex-1 flex-col bg-canvas">
-      <AppHeader activeHref="/praise" />
+    <AppShell activeHref="/praise">
       <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 sm:py-10">
         <h1 className="text-2xl font-semibold tracking-tight font-stretch-[115%] sm:text-3xl">Elogios</h1>
         <p className="mt-1 text-muted-foreground">Reconheça um colega e veja quem tem feito a diferença na Uchôa.</p>
@@ -29,14 +28,14 @@ export default function PraisePage({ searchParams }: PageProps<"/praise">) {
               <PraiseFeed searchParams={searchParams} />
             </Suspense>
           </div>
-          <aside className="order-first lg:sticky lg:top-22 lg:order-none">
+          <aside className="order-first lg:sticky lg:top-10 lg:order-none">
             <Suspense fallback={<div className="h-48 animate-pulse rounded-2xl bg-background/70" />}>
               <MonthlyPraiseRanking />
             </Suspense>
           </aside>
         </div>
       </main>
-    </div>
+    </AppShell>
   );
 }
 

@@ -27,25 +27,22 @@ type AppNavigationProps = {
 
 export function AppNavigation({ activeHref }: AppNavigationProps) {
   return (
-    <nav
-      aria-label="Principal"
-      className="order-last -mx-4 w-[calc(100%+2rem)] overflow-x-auto border-t border-white/10 px-2 [scrollbar-width:none] md:order-none md:mx-0 md:w-auto md:flex-1 md:border-0 md:px-0"
-    >
-      <ul className="flex">
+    <nav aria-label="Principal" className="px-3">
+      <ul className="space-y-1">
         {NAVIGATION_ITEMS.map((navigationItem) => (
           <li key={navigationItem.href}>
-            <NavigationTab navigationItem={navigationItem} isActive={navigationItem.href === activeHref} />
+            <NavigationLink navigationItem={navigationItem} isActive={navigationItem.href === activeHref} />
           </li>
         ))}
         <Suspense fallback={null}>
-          <AdminNavigationTab isActive={activeHref === ADMIN_NAVIGATION_ITEM.href} />
+          <AdminNavigationLink isActive={activeHref === ADMIN_NAVIGATION_ITEM.href} />
         </Suspense>
       </ul>
     </nav>
   );
 }
 
-async function AdminNavigationTab({ isActive }: { isActive: boolean }) {
+async function AdminNavigationLink({ isActive }: { isActive: boolean }) {
   const profile = await getCurrentProfile();
   if (profile.role !== "admin") {
     return null;
@@ -53,31 +50,31 @@ async function AdminNavigationTab({ isActive }: { isActive: boolean }) {
 
   return (
     <li>
-      <NavigationTab navigationItem={ADMIN_NAVIGATION_ITEM} isActive={isActive} />
+      <NavigationLink navigationItem={ADMIN_NAVIGATION_ITEM} isActive={isActive} />
     </li>
   );
 }
 
-type NavigationTabProps = {
+type NavigationLinkProps = {
   navigationItem: NavigationItem;
   isActive: boolean;
 };
 
-function NavigationTab({ navigationItem, isActive }: NavigationTabProps) {
-  const { href, label, icon: TabIcon } = navigationItem;
+function NavigationLink({ navigationItem, isActive }: NavigationLinkProps) {
+  const { href, label, icon: LinkIcon } = navigationItem;
 
   return (
     <Link
       href={href}
+      title={label}
       aria-current={isActive ? "page" : undefined}
       className={cn(
-        "relative flex h-11 items-center gap-2 px-3 text-sm font-medium whitespace-nowrap transition-colors duration-150 outline-none focus-visible:ring-2 focus-visible:ring-white/60 focus-visible:ring-inset md:h-16",
-        isActive ? "text-white" : "text-white/60 hover:text-white",
+        "flex h-10 items-center gap-3 rounded-lg px-3 text-sm font-medium whitespace-nowrap transition-colors duration-150 outline-none focus-visible:ring-2 focus-visible:ring-white/60 lg:max-xl:justify-center lg:max-xl:px-0",
+        isActive ? "bg-primary text-white" : "text-white/65 hover:bg-white/8 hover:text-white",
       )}
     >
-      <TabIcon className="size-4" />
-      {label}
-      {isActive && <span aria-hidden className="absolute inset-x-3 bottom-0 h-0.5 rounded-full bg-primary" />}
+      <LinkIcon className="size-[1.125rem] shrink-0" />
+      <span className="lg:max-xl:sr-only">{label}</span>
     </Link>
   );
 }

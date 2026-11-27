@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { AppHeader } from "@/components/app-header";
+import { AppShell } from "@/components/app-shell";
 import { CelebrationsCard } from "@/components/celebrations-card";
 import { CurrentUserComposer } from "@/components/feed/current-user-composer";
 import { FeedLiveUpdates } from "@/components/feed/feed-live-updates";
@@ -11,8 +11,7 @@ import { getFeedPosts } from "@/lib/feed";
 
 export default function Home() {
   return (
-    <div className="flex flex-1 flex-col bg-canvas">
-      <AppHeader activeHref="/" />
+    <AppShell activeHref="/">
       <div className="mx-auto grid w-full max-w-5xl flex-1 items-start gap-4 px-4 py-6 sm:py-10 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-6">
         <main className="min-w-0 space-y-4">
           <FeedLiveUpdates />
@@ -23,13 +22,13 @@ export default function Home() {
             <Feed />
           </Suspense>
         </main>
-        <aside className="order-first space-y-4 lg:sticky lg:top-22 lg:order-none">
+        <aside className="order-first space-y-4 lg:sticky lg:top-10 lg:order-none">
           <Suspense fallback={<div className="h-48 animate-pulse rounded-2xl bg-background/70" />}>
             <UpcomingCelebrations />
           </Suspense>
         </aside>
       </div>
-    </div>
+    </AppShell>
   );
 }
 
