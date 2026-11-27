@@ -257,7 +257,7 @@ export function PostComposer({
 
   if (!isExpanded) {
     return (
-      <div className="flex items-center gap-2 rounded-2xl bg-background p-3 shadow-xs ring-1 ring-black/5 sm:gap-3 sm:p-4">
+      <div className="flex items-center gap-2 rounded-2xl bg-background p-3 shadow-xs ring-1 ring-foreground/5 sm:gap-3 sm:p-4">
         <UserAvatar fullName={fullName} avatarUrl={avatarUrl} size="lg" />
         <button
           ref={(promptButton) => {
@@ -297,7 +297,7 @@ export function PostComposer({
   return (
     <form
       onSubmit={handleSubmit}
-      className="space-y-4 rounded-2xl bg-background p-4 shadow-xs ring-1 ring-black/5 animate-in fade-in-0 duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] sm:p-5"
+      className="space-y-4 rounded-2xl bg-background p-4 shadow-xs ring-1 ring-foreground/5 animate-in fade-in-0 duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] sm:p-5"
     >
       {availableModes.length > 1 && (
         <div role="group" aria-label="Tipo de publicação" className="inline-flex rounded-full bg-canvas p-1">
@@ -422,7 +422,7 @@ export function PostComposer({
                 width={0}
                 height={0}
                 unoptimized
-                className="h-auto max-h-64 w-auto max-w-full rounded-xl ring-1 ring-black/5"
+                className="h-auto max-h-64 w-auto max-w-full rounded-xl ring-1 ring-foreground/5"
               />
               <button
                 type="button"

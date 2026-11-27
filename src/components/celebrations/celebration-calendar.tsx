@@ -41,7 +41,7 @@ export function CelebrationCalendarGrid({ calendar }: CelebrationCalendarProps) 
   return (
     <section
       aria-labelledby="calendar-title"
-      className="rounded-2xl bg-background p-3 shadow-xs ring-1 ring-black/5 sm:p-5"
+      className="rounded-2xl bg-background p-3 shadow-xs ring-1 ring-foreground/5 sm:p-5"
     >
       <div className="flex items-center justify-between gap-3 px-1 sm:px-0">
         <h2 id="calendar-title" className="text-lg font-semibold tracking-tight first-letter:uppercase">
@@ -139,7 +139,7 @@ export function MonthCelebrationList({ calendar }: CelebrationCalendarProps) {
   return (
     <section
       aria-labelledby="month-celebrations-title"
-      className="rounded-2xl bg-background p-4 shadow-xs ring-1 ring-black/5 sm:p-5"
+      className="rounded-2xl bg-background p-4 shadow-xs ring-1 ring-foreground/5 sm:p-5"
     >
       <h2 id="month-celebrations-title" className="flex items-center gap-2 font-semibold">
         <PartyPopper className="size-4 text-primary" />

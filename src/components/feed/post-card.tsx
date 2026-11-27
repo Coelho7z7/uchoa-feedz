@@ -26,7 +26,7 @@ export function PostCard({ post, viewerIsAdmin, areCommentsInitiallyOpen = false
     <article
       className={cn(
         "space-y-4 rounded-2xl bg-background p-4 shadow-xs sm:p-5",
-        isAnnouncement ? "ring-2 ring-primary/35" : "ring-1 ring-black/5",
+        isAnnouncement ? "ring-2 ring-primary/35" : "ring-1 ring-foreground/5",
         post.isRecent &&
           "animate-in fade-in-0 duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] motion-safe:slide-in-from-top-3",
       )}
@@ -92,7 +92,7 @@ export function PostCard({ post, viewerIsAdmin, areCommentsInitiallyOpen = false
           href={post.imageUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="block overflow-hidden rounded-xl bg-canvas ring-1 ring-black/5 outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+          className="block overflow-hidden rounded-xl bg-canvas ring-1 ring-foreground/5 outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
         >
           <Image
             src={post.imageUrl}

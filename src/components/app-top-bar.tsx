@@ -17,7 +17,7 @@ export function AppTopBar({ activeHref, sidebar }: AppTopBarProps) {
   const { label, icon: SectionIcon } = getNavigationItem(activeHref);
 
   return (
-    <header className="sticky top-0 z-40 flex h-14 items-center gap-1 border-b border-black/5 bg-background/85 px-2 backdrop-blur-md lg:h-16 lg:px-6">
+    <header className="sticky top-0 z-40 flex h-14 items-center gap-1 border-b border-foreground/5 bg-background/85 px-2 backdrop-blur-md lg:h-16 lg:px-6">
       <div className="flex items-center gap-1 lg:hidden">
         <MobileNavigation>{sidebar}</MobileNavigation>
         <Link

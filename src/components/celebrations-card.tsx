@@ -16,7 +16,7 @@ export function CelebrationsCard({ celebrations }: CelebrationsCardProps) {
   return (
     <section
       aria-labelledby="celebrations-title"
-      className="rounded-2xl bg-background p-4 shadow-xs ring-1 ring-black/5 sm:p-5"
+      className="rounded-2xl bg-background p-4 shadow-xs ring-1 ring-foreground/5 sm:p-5"
     >
       {todayCelebration && <TodayConfetti date={todayCelebration.date} />}
       <div className="flex items-center justify-between gap-3">

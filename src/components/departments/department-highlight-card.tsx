@@ -24,7 +24,7 @@ export function DepartmentHighlightCard({ ranking, monthName }: DepartmentHighli
   return (
     <section
       aria-labelledby="department-highlight-title"
-      className="rounded-2xl bg-background p-4 shadow-xs ring-1 ring-black/5 sm:p-5"
+      className="rounded-2xl bg-background p-4 shadow-xs ring-1 ring-foreground/5 sm:p-5"
     >
       <h2 id="department-highlight-title" className="flex items-center gap-2 font-semibold">
         <Trophy className="size-4 text-primary" />
@@ -63,7 +63,7 @@ function LeaderLink({ leader }: { leader: DepartmentRankingEntry }) {
         badgeClassName,
       )}
     >
-      <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-white/70">
+      <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-white/70 dark:bg-white/10">
         <DepartmentIcon aria-hidden className="size-5" />
       </span>
       <span className="min-w-0 flex-1">

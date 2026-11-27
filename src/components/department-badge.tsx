@@ -26,40 +26,40 @@ type DepartmentStyle = {
 };
 
 export const DEPARTMENT_STYLES: Record<Department, DepartmentStyle> = {
-  board: { icon: Crown, badgeClassName: "bg-amber-100 text-amber-700", bannerClassName: "from-amber-400 to-amber-600" },
+  board: { icon: Crown, badgeClassName: "bg-amber-100 text-amber-700 dark:bg-amber-400/15 dark:text-amber-300", bannerClassName: "from-amber-400 to-amber-600" },
   engineering: {
     icon: Building2,
-    badgeClassName: "bg-orange-100 text-orange-700",
+    badgeClassName: "bg-orange-100 text-orange-700 dark:bg-orange-400/15 dark:text-orange-300",
     bannerClassName: "from-orange-400 to-orange-600",
   },
   projects: {
     icon: DraftingCompass,
-    badgeClassName: "bg-indigo-100 text-indigo-700",
+    badgeClassName: "bg-indigo-100 text-indigo-700 dark:bg-indigo-400/15 dark:text-indigo-300",
     bannerClassName: "from-indigo-400 to-indigo-600",
   },
-  budgeting: { icon: Calculator, badgeClassName: "bg-teal-100 text-teal-700", bannerClassName: "from-teal-400 to-teal-600" },
-  planning: { icon: CalendarRange, badgeClassName: "bg-cyan-100 text-cyan-700", bannerClassName: "from-cyan-400 to-cyan-600" },
+  budgeting: { icon: Calculator, badgeClassName: "bg-teal-100 text-teal-700 dark:bg-teal-400/15 dark:text-teal-300", bannerClassName: "from-teal-400 to-teal-600" },
+  planning: { icon: CalendarRange, badgeClassName: "bg-cyan-100 text-cyan-700 dark:bg-cyan-400/15 dark:text-cyan-300", bannerClassName: "from-cyan-400 to-cyan-600" },
   procurement: {
     icon: PackageSearch,
-    badgeClassName: "bg-yellow-100 text-yellow-800",
+    badgeClassName: "bg-yellow-100 text-yellow-800 dark:bg-yellow-400/15 dark:text-yellow-300",
     bannerClassName: "from-yellow-400 to-yellow-600",
   },
-  finance: { icon: Landmark, badgeClassName: "bg-emerald-100 text-emerald-700", bannerClassName: "from-emerald-400 to-emerald-600" },
+  finance: { icon: Landmark, badgeClassName: "bg-emerald-100 text-emerald-700 dark:bg-emerald-400/15 dark:text-emerald-300", bannerClassName: "from-emerald-400 to-emerald-600" },
   human_resources: {
     icon: HeartHandshake,
-    badgeClassName: "bg-pink-100 text-pink-700",
+    badgeClassName: "bg-pink-100 text-pink-700 dark:bg-pink-400/15 dark:text-pink-300",
     bannerClassName: "from-pink-400 to-pink-600",
   },
-  sales: { icon: KeyRound, badgeClassName: "bg-rose-100 text-rose-700", bannerClassName: "from-rose-400 to-rose-600" },
-  marketing: { icon: Palette, badgeClassName: "bg-violet-100 text-violet-700", bannerClassName: "from-violet-400 to-violet-600" },
-  legal: { icon: Scale, badgeClassName: "bg-slate-200 text-slate-700", bannerClassName: "from-slate-400 to-slate-600" },
-  technology: { icon: Cpu, badgeClassName: "bg-sky-100 text-sky-700", bannerClassName: "from-sky-400 to-sky-600" },
+  sales: { icon: KeyRound, badgeClassName: "bg-rose-100 text-rose-700 dark:bg-rose-400/15 dark:text-rose-300", bannerClassName: "from-rose-400 to-rose-600" },
+  marketing: { icon: Palette, badgeClassName: "bg-violet-100 text-violet-700 dark:bg-violet-400/15 dark:text-violet-300", bannerClassName: "from-violet-400 to-violet-600" },
+  legal: { icon: Scale, badgeClassName: "bg-slate-200 text-slate-700 dark:bg-slate-400/15 dark:text-slate-300", bannerClassName: "from-slate-400 to-slate-600" },
+  technology: { icon: Cpu, badgeClassName: "bg-sky-100 text-sky-700 dark:bg-sky-400/15 dark:text-sky-300", bannerClassName: "from-sky-400 to-sky-600" },
   administration: {
     icon: FolderKanban,
-    badgeClassName: "bg-blue-100 text-blue-700",
+    badgeClassName: "bg-blue-100 text-blue-700 dark:bg-blue-400/15 dark:text-blue-300",
     bannerClassName: "from-blue-400 to-blue-600",
   },
-  quality_safety: { icon: HardHat, badgeClassName: "bg-lime-100 text-lime-800", bannerClassName: "from-lime-400 to-lime-600" },
+  quality_safety: { icon: HardHat, badgeClassName: "bg-lime-100 text-lime-800 dark:bg-lime-400/15 dark:text-lime-300", bannerClassName: "from-lime-400 to-lime-600" },
 };
 
 type DepartmentBadgeProps = {
