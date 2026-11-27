@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import type { NavigationHref } from "@/components/app-navigation";
 import { AppSidebar } from "@/components/app-sidebar";
-import { MobileNavigation } from "@/components/mobile-navigation";
+import { AppTopBar } from "@/components/app-top-bar";
 
 type AppShellProps = {
   activeHref: NavigationHref;
@@ -17,7 +17,7 @@ export function AppShell({ activeHref, children }: AppShellProps) {
         {sidebar}
       </aside>
       <div className="flex min-w-0 flex-1 flex-col self-stretch">
-        <MobileNavigation>{sidebar}</MobileNavigation>
+        <AppTopBar sidebar={sidebar} />
         {children}
       </div>
     </div>
