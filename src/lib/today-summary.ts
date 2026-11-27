@@ -5,7 +5,20 @@ import { createClient } from "@/lib/supabase/server";
 const OPEN_POLL_PERIOD_IN_DAYS = 14;
 const DAY_IN_MILLISECONDS = 24 * 60 * 60 * 1000;
 
-export type TodayItemKind = "praise" | "feedback" | "poll" | "birthday" | "work_anniversary";
+export type TodayItemKind =
+  | "praise"
+  | "feedback"
+  | "feedback_reply"
+  | "mention"
+  | "poll"
+  | "birthday"
+  | "work_anniversary";
+
+type UnreadNotificationRow = {
+  kind: "praise" | "department_praise" | "feedback" | "feedback_reply" | "mention";
+  post_id: string | null;
+  feedback: { recipient_id: string } | null;
+};
 
 export type TodayItem = {
   key: string;
@@ -24,11 +37,12 @@ export async function getTodaySummary(viewerId: string): Promise<TodayItem[]> {
   const [notificationsResult, pollsResult, celebrations] = await Promise.all([
     supabase
       .from("notifications")
-      .select("kind")
+      .select("kind, post_id, feedback:feedbacks (recipient_id)")
       .eq("recipient_id", viewerId)
       .is("read_at", null)
-      .in("kind", ["praise", "department_praise", "feedback"])
-      .overrideTypes<{ kind: string }[], { merge: false }>(),
+      .in("kind", ["praise", "department_praise", "feedback", "feedback_reply", "mention"])
+      .order("created_at", { ascending: false })
+      .overrideTypes<UnreadNotificationRow[], { merge: false }>(),
     supabase
       .from("posts")
       .select("id, poll_votes!poll_votes_post_id_fkey (user_id)")
@@ -49,8 +63,11 @@ export async function getTodaySummary(viewerId: string): Promise<TodayItem[]> {
   }
 
   const items: TodayItem[] = [];
-  const unreadPraiseCount = notificationsResult.data.filter(({ kind }) => kind !== "feedback").length;
-  const unreadFeedbackCount = notificationsResult.data.length - unreadPraiseCount;
+  const unreadNotifications = notificationsResult.data;
+  const unreadPraiseCount = unreadNotifications.filter(({ kind }) => kind === "praise" || kind === "department_praise").length;
+  const unreadFeedbackCount = unreadNotifications.filter(({ kind }) => kind === "feedback").length;
+  const unreadReplies = unreadNotifications.filter(({ kind }) => kind === "feedback_reply");
+  const unreadMentions = unreadNotifications.filter(({ kind }) => kind === "mention");
   const pendingPolls = pollsResult.data.filter((poll) => !poll.poll_votes.some(({ user_id }) => user_id === viewerId));
 
   if (unreadPraiseCount > 0) {
@@ -68,6 +85,26 @@ export async function getTodaySummary(viewerId: string): Promise<TodayItem[]> {
       kind: "feedback",
       label: pluralize(unreadFeedbackCount, "feedback novo", "feedbacks novos"),
       href: "/feedback",
+    });
+  }
+
+  if (unreadReplies.length > 0) {
+    // Replies to feedback the viewer wrote live under "Enviados"; the shortcut follows the newest one.
+    const isNewestReplyOnReceivedFeedback = unreadReplies[0].feedback?.recipient_id === viewerId;
+    items.push({
+      key: "feedback_reply",
+      kind: "feedback_reply",
+      label: pluralize(unreadReplies.length, "resposta nova em feedback", "respostas novas em feedbacks"),
+      href: isNewestReplyOnReceivedFeedback ? "/feedback" : "/feedback?box=sent",
+    });
+  }
+
+  if (unreadMentions.length > 0) {
+    items.push({
+      key: "mention",
+      kind: "mention",
+      label: pluralize(unreadMentions.length, "menção a você", "menções a você"),
+      href: unreadMentions[0].post_id ? `/posts/${unreadMentions[0].post_id}` : "/",
     });
   }
 
