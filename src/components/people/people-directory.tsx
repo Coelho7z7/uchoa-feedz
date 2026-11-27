@@ -8,11 +8,8 @@ import { IconInput } from "@/components/icon-input";
 import { UserAvatar } from "@/components/user-avatar";
 import { DEPARTMENTS, getDepartmentHref, getDepartmentLabel, type Department } from "@/lib/departments";
 import type { FeedAuthor } from "@/lib/feed";
+import { normalizeForSearch } from "@/lib/search";
 import { cn } from "@/lib/utils";
-
-function normalizeForSearch(text: string) {
-  return text.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
-}
 
 type PeopleDirectoryProps = {
   people: FeedAuthor[];
