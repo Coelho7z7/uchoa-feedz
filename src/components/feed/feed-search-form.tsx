@@ -1,7 +1,9 @@
+"use client";
+
 import { Search } from "lucide-react";
 import Form from "next/form";
 import { IconInput } from "@/components/icon-input";
-import { MAXIMUM_FEED_SEARCH_LENGTH } from "@/lib/feed";
+import { MAXIMUM_FEED_SEARCH_LENGTH } from "@/lib/feed-search";
 
 type FeedSearchFormProps = {
   searchQuery: string;
