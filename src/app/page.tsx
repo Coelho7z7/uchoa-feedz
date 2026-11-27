@@ -15,7 +15,7 @@ export default function Home() {
       <div className="mx-auto grid w-full max-w-5xl flex-1 items-start gap-4 px-4 py-6 sm:py-10 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-6">
         <main className="min-w-0 space-y-4">
           <FeedLiveUpdates />
-          <Suspense fallback={<div className="h-40 animate-pulse rounded-2xl bg-background/70" />}>
+          <Suspense fallback={<div className="h-17 animate-pulse rounded-2xl bg-background/70 sm:h-19" />}>
             <CurrentUserComposer />
           </Suspense>
           <Suspense fallback={<FeedSkeleton />}>
