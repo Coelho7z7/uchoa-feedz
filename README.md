@@ -18,6 +18,8 @@ Rede de interação interna da Uchôa Construções: mural da empresa, reconheci
 
 2. Copie `.env.example` para `.env.local` e preencha com a URL e a chave publicável do projeto Supabase (em *Project Settings → API Keys*).
 
+   A `SUPABASE_SECRET_KEY` é opcional: só é necessária para o RH enviar convites pelo painel. Ela dá acesso total ao banco, então fica só no servidor (nunca com o prefixo `NEXT_PUBLIC_`) e nunca vai para o Git.
+
 3. Inicie o servidor de desenvolvimento:
 
    ```bash
@@ -39,20 +41,24 @@ Rede de interação interna da Uchôa Construções: mural da empresa, reconheci
 
 ## Como convidar uma pessoa
 
-Em *Authentication → Users*, clique em **Add user → Send invitation** e informe o e-mail. A pessoa recebe o convite, define o nome e a senha na tela de boas-vindas e já cai no Uchôa Feedz.
+Na aba **RH** do Uchôa Feedz (só para admins), preencha o e-mail em **Convidar pessoa**. Isso exige a `SUPABASE_SECRET_KEY` configurada no servidor.
+
+Sem a chave, convide pelo Supabase: em *Authentication → Users*, clique em **Add user → Send invitation** e informe o e-mail.
+
+Nos dois casos, a pessoa recebe o convite, define o nome e a senha na tela de boas-vindas e já cai no Uchôa Feedz.
 
 > O servidor de e-mail padrão do Supabase só envia para membros da equipe do projeto e tem limite de poucos e-mails por hora. Para convidar o pessoal do escritório, configure um SMTP próprio em *Project Settings → Authentication → SMTP Settings*. Enquanto isso, dá para usar **Add user → Create new user**, que cria a conta já com uma senha.
 
 ## Dados que o RH mantém
 
-Em *Table Editor → profiles*, o RH preenche para cada pessoa:
+Na aba **RH**, clique em **Editar** ao lado de cada pessoa. O RH preenche:
 
 - **job_title:** o cargo, exibido nas publicações e nos elogios.
 - **birth_date:** a data de nascimento. Só o dia e o mês aparecem nas comemorações, nunca o ano.
 - **hire_date:** a data de admissão, usada para os aniversários de empresa ("3 anos de Uchôa").
 - **role:** `admin` para quem pode publicar comunicados, fixar publicações no topo e excluir qualquer publicação. O padrão é `member`.
 
-Para tornar alguém admin pelo *SQL Editor*:
+No painel, `role` aparece como **Permissão**. Um admin não consegue tirar a própria permissão, para o RH nunca ficar sem acesso. O primeiro admin precisa ser criado pelo *SQL Editor*:
 
 ```sql
 update public.profiles set role = 'admin' where email = 'pessoa@empresa.com.br';
