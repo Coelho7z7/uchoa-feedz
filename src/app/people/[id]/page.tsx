@@ -33,7 +33,7 @@ async function PersonProfileContent({ personId }: { personId: string }) {
   const [personProfile, praiseCounts, receivedPraise] = await Promise.all([
     getPersonProfile(personId),
     getReceivedPraiseCounts(personId),
-    getFeedPosts(viewer.id, { kind: "praise", praisedUserId: personId }),
+    getFeedPosts(viewer.id, { kind: "praise", praisedUserIds: [personId] }),
   ]);
 
   if (!personProfile) {
