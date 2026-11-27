@@ -87,7 +87,7 @@ export function PeopleDirectory({ people, currentUserId }: PeopleDirectoryProps)
       )}
 
       {visiblePeople.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-black/10 px-6 py-14 text-center">
+        <div className="rounded-2xl border border-dashed border-foreground/10 px-6 py-14 text-center">
           <p className="font-semibold">Ninguém encontrado</p>
           <p className="mt-1 text-sm text-muted-foreground">Confira a grafia, busque pelo cargo ou troque o setor.</p>
         </div>
@@ -97,7 +97,7 @@ export function PeopleDirectory({ people, currentUserId }: PeopleDirectoryProps)
             <li key={person.id}>
               <Link
                 href={`/people/${person.id}`}
-                className="flex items-center gap-3 rounded-2xl bg-background p-4 shadow-xs ring-1 ring-black/5 transition-shadow duration-150 outline-none hover:ring-primary/40 focus-visible:ring-3 focus-visible:ring-ring/50"
+                className="flex items-center gap-3 rounded-2xl bg-background p-4 shadow-xs ring-1 ring-foreground/5 transition-shadow duration-150 outline-none hover:ring-primary/40 focus-visible:ring-3 focus-visible:ring-ring/50"
               >
                 <UserAvatar fullName={person.full_name} avatarUrl={person.avatar_url} size="lg" />
                 <div className="min-w-0 flex-1">
@@ -138,7 +138,7 @@ function DepartmentFilterButton({ isSelected, selectedClassName, onClick, childr
         "flex h-8 items-center gap-1.5 rounded-full px-3 text-sm transition-[background-color,color,box-shadow] duration-150 outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
         isSelected
           ? cn("font-medium ring-1 ring-current/20", selectedClassName ?? "bg-primary text-primary-foreground")
-          : "bg-background text-muted-foreground ring-1 ring-black/10 hover:text-foreground",
+          : "bg-background text-muted-foreground ring-1 ring-foreground/10 hover:text-foreground",
       )}
     >
       {children}

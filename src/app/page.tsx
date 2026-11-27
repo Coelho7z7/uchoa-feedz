@@ -96,7 +96,7 @@ async function Feed({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
 
   if (posts.length === 0) {
     return (
-      <div className="rounded-2xl border border-dashed border-black/10 px-6 py-14 text-center">
+      <div className="rounded-2xl border border-dashed border-foreground/10 px-6 py-14 text-center">
         <p className="font-semibold">O mural ainda está vazio</p>
         <p className="mt-1 text-sm text-muted-foreground">Faça a primeira publicação e dê o pontapé inicial.</p>
       </div>

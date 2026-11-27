@@ -58,7 +58,7 @@ async function DepartmentContent({ department, searchParams }: DepartmentContent
           {teamCelebrations.length > 0 && (
             <section
               aria-labelledby="department-celebrations-title"
-              className="rounded-2xl bg-background p-4 shadow-xs ring-1 ring-black/5 sm:p-5"
+              className="rounded-2xl bg-background p-4 shadow-xs ring-1 ring-foreground/5 sm:p-5"
             >
               <h2 id="department-celebrations-title" className="font-semibold">
                 Comemorações do time
@@ -125,7 +125,7 @@ async function DepartmentFeed({ department, memberIds, viewerId, viewerIsAdmin, 
     <div className="space-y-4">
       <DepartmentFeedTabs department={department} activeView={activeView} />
       {posts.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-black/10 px-6 py-14 text-center">
+        <div className="rounded-2xl border border-dashed border-foreground/10 px-6 py-14 text-center">
           <p className="font-semibold">
             {activeView === "praise" ? "O time ainda não recebeu elogios" : "O time ainda não publicou no mural"}
           </p>
