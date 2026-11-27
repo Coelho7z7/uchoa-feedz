@@ -1,6 +1,6 @@
 "use client";
 
-import { Award, ImagePlus, Megaphone, PenLine, X } from "lucide-react";
+import { Award, ImagePlus, ListChecks, Megaphone, PenLine, X } from "lucide-react";
 import Image from "next/image";
 import {
   useEffect,
@@ -12,10 +12,11 @@ import {
   type KeyboardEvent,
 } from "react";
 import { toast } from "sonner";
-import { createPost, type NewPostDetails, type PraiseTarget } from "@/app/feed/actions";
+import { createPoll, createPost, type NewPostDetails, type PraiseTarget } from "@/app/feed/actions";
 import { burstConfetti, getConfettiOrigin } from "@/components/confetti";
 import { ColleaguePicker } from "@/components/feed/colleague-picker";
 import { DepartmentPicker } from "@/components/feed/department-picker";
+import { PollOptionsEditor } from "@/components/feed/poll-options-editor";
 import { removeUnpublishedPostImage, uploadPostImage } from "@/components/feed/post-image-upload";
 import { PRAISE_VALUE_ICONS } from "@/components/feed/praise-value-icons";
 import { FormError } from "@/components/form-error";
@@ -26,6 +27,7 @@ import { UserAvatar } from "@/components/user-avatar";
 import { getDepartmentLabel, type Department } from "@/lib/departments";
 import type { FeedAuthor } from "@/lib/feed";
 import { ALLOWED_POST_IMAGE_TYPES, describePostImageProblem } from "@/lib/post-images";
+import { MINIMUM_POLL_OPTIONS } from "@/lib/polls";
 import { PRAISE_VALUES, type PraiseValue } from "@/lib/praise";
 import { cn } from "@/lib/utils";
 
@@ -47,6 +49,15 @@ const COMPOSER_MODES = [
     bodyLabel: "Mensagem do elogio",
     placeholder: "Conte o que essa pessoa fez",
     submitLabel: "Enviar elogio",
+  },
+  {
+    mode: "poll",
+    label: "Enquete",
+    icon: ListChecks,
+    isAdminOnly: false,
+    bodyLabel: "Pergunta da enquete",
+    placeholder: "Faça uma pergunta para o time",
+    submitLabel: "Publicar enquete",
   },
   {
     mode: "announcement",
@@ -97,6 +108,7 @@ export function PostComposer({
   const [praisedColleague, setPraisedColleague] = useState<FeedAuthor | null>(null);
   const [praisedDepartment, setPraisedDepartment] = useState<Department | null>(null);
   const [praiseValue, setPraiseValue] = useState<PraiseValue | null>(null);
+  const [pollOptions, setPollOptions] = useState(["", ""]);
   const [selectedImage, setSelectedImage] = useState<SelectedImage | null>(null);
   const [errorMessage, setErrorMessage] = useState<string>();
   const [isPublishing, startPublishing] = useTransition();
@@ -110,7 +122,9 @@ export function PostComposer({
     : praisedColleague && { kind: "person", personId: praisedColleague.id };
   const hasPraiseDetails = Boolean(praiseTarget && praiseValue);
   const hasContent = postBody.trim().length > 0 || (mode === "post" && selectedImage !== null);
-  const canPublish = hasContent && (!isPraise || hasPraiseDetails) && !isPublishing;
+  const isPoll = mode === "poll";
+  const hasPollOptions = pollOptions.filter((pollOption) => pollOption.trim()).length >= MINIMUM_POLL_OPTIONS;
+  const canPublish = hasContent && (!isPraise || hasPraiseDetails) && (!isPoll || hasPollOptions) && !isPublishing;
   const firstName = fullName.split(" ")[0];
 
   useEffect(() => {
@@ -132,6 +146,7 @@ export function PostComposer({
     setPraisedColleague(null);
     setPraisedDepartment(null);
     setPraiseValue(null);
+    setPollOptions(["", ""]);
     setSelectedImage(null);
     setErrorMessage(undefined);
     setMode("post");
@@ -159,6 +174,19 @@ export function PostComposer({
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!canPublish) {
+      return;
+    }
+
+    if (isPoll) {
+      startPublishing(async () => {
+        const result = await createPoll(postBody, pollOptions);
+        if (result) {
+          setErrorMessage(result.errorMessage);
+          return;
+        }
+        resetComposer();
+        toast.success("Enquete publicada");
+      });
       return;
     }
 
@@ -247,6 +275,10 @@ export function PostComposer({
         <Button type="button" variant="ghost" onClick={() => expandComposer("praise")} className="h-10 px-3 text-muted-foreground">
           <Award />
           <span className="sr-only sm:not-sr-only">Elogio</span>
+        </Button>
+        <Button type="button" variant="ghost" onClick={() => expandComposer("poll")} className="h-10 px-3 text-muted-foreground">
+          <ListChecks />
+          <span className="sr-only sm:not-sr-only">Enquete</span>
         </Button>
         <Button
           type="button"
@@ -380,7 +412,8 @@ export function PostComposer({
             autoFocus={!isPraise}
             className="min-h-20 resize-none border-0 bg-transparent px-0 py-2 text-base shadow-none focus-visible:ring-0 md:text-base"
           />
-          {selectedImage && (
+          {isPoll && <PollOptionsEditor options={pollOptions} onOptionsChange={setPollOptions} />}
+          {selectedImage && !isPoll && (
             <div className="relative w-fit animate-in fade-in-0 duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] motion-safe:zoom-in-95">
               <Image
                 src={selectedImage.previewUrl}
@@ -403,15 +436,17 @@ export function PostComposer({
           <FormError message={errorMessage} />
           <div className="flex items-center gap-2 border-t pt-3 sm:gap-3">
             {imageInput}
-            <Button
-              type="button"
-              variant="ghost"
-              onClick={() => imageInputRef.current?.click()}
-              className="h-9 px-3 text-muted-foreground"
-            >
-              <ImagePlus />
-              {selectedImage ? "Trocar foto" : "Foto"}
-            </Button>
+            {!isPoll && (
+              <Button
+                type="button"
+                variant="ghost"
+                onClick={() => imageInputRef.current?.click()}
+                className="h-9 px-3 text-muted-foreground"
+              >
+                <ImagePlus />
+                {selectedImage ? "Trocar foto" : "Foto"}
+              </Button>
+            )}
             <p className="hidden text-xs text-muted-foreground lg:block">
               {mode === "announcement"
                 ? "O comunicado fica fixado no topo do mural."
