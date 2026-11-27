@@ -66,7 +66,7 @@ update public.profiles set role = 'admin' where email = 'pessoa@empresa.com.br';
 
 ## Dados de exemplo
 
-Para testar o app com movimento, rode `supabase/seed/demo-data.sql` no *SQL Editor*. Ele cria 14 pessoas fictícias, com publicações, elogios, enquete, feedbacks e respostas de humor. Essas pessoas não conseguem entrar no app.
+Para testar o app com movimento, rode `supabase/seed/demo-data.sql` no *SQL Editor*. Ele cria 14 pessoas fictícias, com publicações, elogios, enquete, menções, feedbacks com respostas e respostas de humor. Essas pessoas não conseguem entrar no app.
 
 Para apagar tudo, rode `supabase/seed/remove-demo-data.sql`. Ele remove só as pessoas com e-mail `@demo.uchoa.local` e tudo o que elas criaram.
 
