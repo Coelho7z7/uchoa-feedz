@@ -1,6 +1,6 @@
 "use client";
 
-import { LogOut, UserRound } from "lucide-react";
+import { ChevronsUpDown, LogOut, UserRound } from "lucide-react";
 import Link from "next/link";
 import { useTransition } from "react";
 import { signOut } from "@/app/auth/actions";
@@ -28,11 +28,17 @@ export function UserMenu({ profileId, fullName, email, avatarUrl }: UserMenuProp
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger className="flex items-center gap-2.5 rounded-full py-1 pr-3 pl-1 text-sm font-medium transition-colors outline-none hover:bg-white/10 focus-visible:ring-3 focus-visible:ring-ring/50 data-popup-open:bg-white/10">
+      <DropdownMenuTrigger
+        className="flex w-full items-center gap-3 rounded-lg p-2 text-left text-sm transition-colors duration-150 outline-none hover:bg-white/8 focus-visible:ring-2 focus-visible:ring-white/60 data-popup-open:bg-white/8 lg:max-xl:justify-center"
+      >
         <UserAvatar fullName={fullName} avatarUrl={avatarUrl} />
-        <span className="hidden sm:inline">{fullName.split(" ")[0]}</span>
+        <span className="min-w-0 flex-1 lg:max-xl:sr-only">
+          <span className="block truncate font-medium">{fullName}</span>
+          <span className="block truncate text-xs text-white/55">{email}</span>
+        </span>
+        <ChevronsUpDown className="size-4 shrink-0 text-white/55 lg:max-xl:hidden" />
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-60">
+      <DropdownMenuContent side="top" align="start" className="w-60">
         <DropdownMenuGroup>
           <DropdownMenuLabel className="space-y-0.5 px-2 py-1.5">
             <span className="block truncate text-sm font-semibold text-foreground">{fullName}</span>

@@ -1,12 +1,11 @@
 import { Suspense } from "react";
-import { AppHeader } from "@/components/app-header";
+import { AppShell } from "@/components/app-shell";
 import { CelebrationCalendarGrid, MonthCelebrationList } from "@/components/celebrations/celebration-calendar";
 import { getCelebrationCalendar } from "@/lib/celebrations";
 
 export default function CelebrationsPage({ searchParams }: PageProps<"/celebrations">) {
   return (
-    <div className="flex flex-1 flex-col bg-canvas">
-      <AppHeader activeHref="/celebrations" />
+    <AppShell activeHref="/celebrations">
       <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 sm:py-10">
         <h1 className="text-2xl font-semibold tracking-tight font-stretch-[115%] sm:text-3xl">Comemorações</h1>
         <p className="mt-1 text-muted-foreground">Aniversários e tempo de casa de toda a equipe, mês a mês.</p>
@@ -16,7 +15,7 @@ export default function CelebrationsPage({ searchParams }: PageProps<"/celebrati
           </Suspense>
         </div>
       </main>
-    </div>
+    </AppShell>
   );
 }
 
