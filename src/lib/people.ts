@@ -2,8 +2,6 @@ import { AUTHOR_COLUMNS, type FeedAuthor } from "@/lib/feed";
 import { PRAISE_VALUES, type PraiseValue } from "@/lib/praise";
 import { createClient } from "@/lib/supabase/server";
 
-const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
 export type Birthday = {
   month: number;
   day: number;
@@ -25,10 +23,6 @@ export type BirthdayRow = {
   birth_month: number;
   birth_day: number;
 };
-
-export function isPersonId(value: string) {
-  return UUID_PATTERN.test(value);
-}
 
 export async function getPeople(): Promise<FeedAuthor[]> {
   const supabase = await createClient();
