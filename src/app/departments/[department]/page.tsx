@@ -95,13 +95,13 @@ type DepartmentFeedProps = {
 async function DepartmentFeed({ department, memberIds, viewerId, viewerIsAdmin, searchParams }: DepartmentFeedProps) {
   const { view } = await searchParams;
   const activeView: DepartmentFeedView = view === "posts" ? "posts" : "praise";
-  const posts =
-    memberIds.length === 0
-      ? []
-      : await getFeedPosts(
-          viewerId,
-          activeView === "praise" ? { kind: "praise", praisedUserIds: memberIds } : { authorIds: memberIds },
-        );
+  const isEmptyTeamFeed = activeView === "posts" && memberIds.length === 0;
+  const posts = isEmptyTeamFeed
+    ? []
+    : await getFeedPosts(
+        viewerId,
+        activeView === "praise" ? { kind: "praise", praisedTeam: { department, memberIds } } : { authorIds: memberIds },
+      );
 
   return (
     <div className="min-w-0 space-y-4">
@@ -113,7 +113,7 @@ async function DepartmentFeed({ department, memberIds, viewerId, viewerIsAdmin, 
           </p>
           <p className="mt-1 text-sm text-muted-foreground">
             {activeView === "praise"
-              ? "Reconheça o trabalho de alguém do setor pelo Mural."
+              ? "Elogie o setor inteiro ou alguém do time pelo Mural."
               : "As publicações de quem faz parte do setor aparecem aqui."}
           </p>
         </div>
