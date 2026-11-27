@@ -1,6 +1,6 @@
 "use client";
 
-import { Search } from "lucide-react";
+import { ChevronLeft, ChevronRight, Search } from "lucide-react";
 import { useState } from "react";
 import { SELECT_CLASS_NAME, TeamMemberRow } from "@/components/admin/team-member-row";
 import { IconInput } from "@/components/icon-input";
@@ -11,6 +11,7 @@ import type { TeamMember } from "@/lib/team";
 import { cn } from "@/lib/utils";
 
 const NO_DEPARTMENT = "none";
+const TEAM_PAGE_SIZE = 5;
 
 const STATUS_FILTERS = [
   { value: "all", label: "Todas as situações", matches: () => true },
@@ -35,6 +36,7 @@ export function TeamDirectory({ teamMembers, currentUserId }: TeamDirectoryProps
   const [searchQuery, setSearchQuery] = useState("");
   const [departmentFilter, setDepartmentFilter] = useState("");
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
+  const [pageIndex, setPageIndex] = useState(0);
   const normalizedQuery = normalizeForSearch(searchQuery.trim());
   const matchesStatus = STATUS_FILTERS.find(({ value }) => value === statusFilter)?.matches ?? (() => true);
   const visibleTeamMembers = teamMembers.filter(
@@ -46,12 +48,18 @@ export function TeamDirectory({ teamMembers, currentUserId }: TeamDirectoryProps
           normalizedQuery,
         )),
   );
+  const pageCount = Math.max(1, Math.ceil(visibleTeamMembers.length / TEAM_PAGE_SIZE));
+  // Saving someone can move them out of the current filters, so the page is kept within the pages that still exist.
+  const currentPageIndex = Math.min(pageIndex, pageCount - 1);
+  const firstShownIndex = currentPageIndex * TEAM_PAGE_SIZE;
+  const pageTeamMembers = visibleTeamMembers.slice(firstShownIndex, firstShownIndex + TEAM_PAGE_SIZE);
   const hasActiveFilters = Boolean(searchQuery.trim() || departmentFilter || statusFilter !== "all");
 
   function clearFilters() {
     setSearchQuery("");
     setDepartmentFilter("");
     setStatusFilter("all");
+    setPageIndex(0);
   }
 
   return (
@@ -61,13 +69,19 @@ export function TeamDirectory({ teamMembers, currentUserId }: TeamDirectoryProps
           icon={Search}
           type="search"
           value={searchQuery}
-          onChange={(event) => setSearchQuery(event.target.value)}
+          onChange={(event) => {
+            setSearchQuery(event.target.value);
+            setPageIndex(0);
+          }}
           placeholder="Buscar por nome, e-mail ou cargo"
           aria-label="Buscar por nome, e-mail ou cargo"
         />
         <select
           value={departmentFilter}
-          onChange={(event) => setDepartmentFilter(event.target.value)}
+          onChange={(event) => {
+            setDepartmentFilter(event.target.value);
+            setPageIndex(0);
+          }}
           aria-label="Filtrar por setor"
           className={cn(SELECT_CLASS_NAME, "h-11 bg-background shadow-xs")}
         >
@@ -81,7 +95,10 @@ export function TeamDirectory({ teamMembers, currentUserId }: TeamDirectoryProps
         </select>
         <select
           value={statusFilter}
-          onChange={(event) => setStatusFilter(event.target.value as StatusFilter)}
+          onChange={(event) => {
+            setStatusFilter(event.target.value as StatusFilter);
+            setPageIndex(0);
+          }}
           aria-label="Filtrar por situação"
           className={cn(SELECT_CLASS_NAME, "h-11 bg-background shadow-xs")}
         >
@@ -111,11 +128,43 @@ export function TeamDirectory({ teamMembers, currentUserId }: TeamDirectoryProps
           <p className="mt-1 text-sm text-muted-foreground">Confira a grafia ou mude os filtros.</p>
         </div>
       ) : (
-        <ul className="space-y-3">
-          {visibleTeamMembers.map((teamMember) => (
-            <TeamMemberRow key={teamMember.id} teamMember={teamMember} isCurrentUser={teamMember.id === currentUserId} />
-          ))}
-        </ul>
+        <>
+          <ul className="space-y-3">
+            {pageTeamMembers.map((teamMember) => (
+              <TeamMemberRow key={teamMember.id} teamMember={teamMember} isCurrentUser={teamMember.id === currentUserId} />
+            ))}
+          </ul>
+          {pageCount > 1 && (
+            <nav aria-label="Páginas da equipe" className="flex flex-wrap items-center justify-between gap-3 text-sm">
+              <p className="text-muted-foreground tabular-nums">
+                {firstShownIndex + 1}–{firstShownIndex + pageTeamMembers.length} de {visibleTeamMembers.length}
+              </p>
+              <div className="flex items-center gap-2">
+                <Button
+                  variant="outline"
+                  onClick={() => setPageIndex(currentPageIndex - 1)}
+                  disabled={currentPageIndex === 0}
+                  className="h-9"
+                >
+                  <ChevronLeft />
+                  Anterior
+                </Button>
+                <span className="px-1 text-muted-foreground tabular-nums">
+                  {currentPageIndex + 1} de {pageCount}
+                </span>
+                <Button
+                  variant="outline"
+                  onClick={() => setPageIndex(currentPageIndex + 1)}
+                  disabled={currentPageIndex === pageCount - 1}
+                  className="h-9"
+                >
+                  Próxima
+                  <ChevronRight />
+                </Button>
+              </div>
+            </nav>
+          )}
+        </>
       )}
     </div>
   );
