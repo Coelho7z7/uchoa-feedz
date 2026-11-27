@@ -1,13 +1,15 @@
 import { Suspense } from "react";
 import { AppShell } from "@/components/app-shell";
 import { CelebrationsCard } from "@/components/celebrations-card";
+import { DepartmentHighlightCard } from "@/components/departments/department-highlight-card";
 import { CurrentUserComposer } from "@/components/feed/current-user-composer";
 import { FeedLiveUpdates } from "@/components/feed/feed-live-updates";
 import { FeedSkeleton } from "@/components/feed/feed-skeleton";
 import { PostCard } from "@/components/feed/post-card";
 import { getCurrentProfile } from "@/lib/auth";
 import { getUpcomingCelebrations } from "@/lib/celebrations";
-import { formatCompanyToday, getCompanyGreeting } from "@/lib/company-calendar";
+import { formatCompanyMonth, formatCompanyToday, getCompanyGreeting } from "@/lib/company-calendar";
+import { getMonthlyDepartmentRanking } from "@/lib/department-ranking";
 import { getFeedPosts } from "@/lib/feed";
 
 export default function Home() {
@@ -28,6 +30,9 @@ export default function Home() {
             </Suspense>
           </main>
           <aside className="order-first space-y-4 lg:sticky lg:top-26 lg:order-none">
+            <Suspense fallback={<div className="h-40 animate-pulse rounded-2xl bg-background/70" />}>
+              <DepartmentHighlight />
+            </Suspense>
             <Suspense fallback={<div className="h-48 animate-pulse rounded-2xl bg-background/70" />}>
               <UpcomingCelebrations />
             </Suspense>
@@ -48,6 +53,11 @@ async function Greeting() {
       <p className="mt-1 text-muted-foreground first-letter:uppercase">{formatCompanyToday()}</p>
     </div>
   );
+}
+
+async function DepartmentHighlight() {
+  const ranking = await getMonthlyDepartmentRanking();
+  return <DepartmentHighlightCard ranking={ranking} monthName={formatCompanyMonth()} />;
 }
 
 async function UpcomingCelebrations() {
