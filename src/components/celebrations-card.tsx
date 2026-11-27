@@ -1,4 +1,5 @@
 import { PartyPopper } from "lucide-react";
+import Link from "next/link";
 import { CelebrationListItem } from "@/components/celebrations/celebration-list-item";
 import type { Celebration } from "@/lib/celebrations";
 
@@ -14,10 +15,18 @@ export function CelebrationsCard({ celebrations }: CelebrationsCardProps) {
       aria-labelledby="celebrations-title"
       className="rounded-2xl bg-background p-4 shadow-xs ring-1 ring-black/5 sm:p-5"
     >
-      <h2 id="celebrations-title" className="flex items-center gap-2 font-semibold">
-        <PartyPopper className="size-4 text-primary" />
-        Comemorações
-      </h2>
+      <div className="flex items-center justify-between gap-3">
+        <h2 id="celebrations-title" className="flex items-center gap-2 font-semibold">
+          <PartyPopper className="size-4 text-primary" />
+          Comemorações
+        </h2>
+        <Link
+          href="/celebrations"
+          className="text-sm text-primary underline-offset-4 outline-none hover:underline focus-visible:underline"
+        >
+          Ver calendário
+        </Link>
+      </div>
 
       {celebrations.length === 0 ? (
         <p className="mt-3 text-sm text-muted-foreground">Nenhuma comemoração nos próximos 30 dias.</p>
