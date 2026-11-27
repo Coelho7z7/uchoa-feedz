@@ -14,7 +14,7 @@ import { UserAvatar } from "@/components/user-avatar";
 import { DEPARTMENTS } from "@/lib/departments";
 import type { TeamMember } from "@/lib/team";
 
-const SELECT_CLASS_NAME =
+export const SELECT_CLASS_NAME =
   "h-10 w-full rounded-lg border border-input bg-transparent px-2.5 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 md:text-sm";
 
 const fullDateFormatter = new Intl.DateTimeFormat("pt-BR", { timeZone: "UTC" });
