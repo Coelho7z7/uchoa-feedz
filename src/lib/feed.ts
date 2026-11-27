@@ -81,6 +81,7 @@ export const AUTHOR_COLUMNS = "id, full_name, job_title, department, avatar_url"
 
 export type FeedFilters = {
   limit?: number;
+  postId?: string;
   kind?: PostKind;
   praisedUserIds?: string[];
   praisedTeam?: { department: Department; memberIds: string[] };
@@ -117,6 +118,10 @@ export async function getFeedPosts(currentUserId: string, filters: FeedFilters =
     poll_votes!poll_votes_post_id_fkey (option_id, user_id),
     comments (id, body, created_at, author:profiles!author_id (${AUTHOR_COLUMNS}))`,
   );
+
+  if (filters.postId) {
+    postsQuery = postsQuery.eq("id", filters.postId);
+  }
 
   if (filters.kind) {
     postsQuery = postsQuery.eq("kind", filters.kind);

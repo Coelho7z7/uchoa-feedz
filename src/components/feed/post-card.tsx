@@ -14,9 +14,10 @@ import { cn } from "@/lib/utils";
 type PostCardProps = {
   post: FeedPost;
   viewerIsAdmin: boolean;
+  areCommentsInitiallyOpen?: boolean;
 };
 
-export function PostCard({ post, viewerIsAdmin }: PostCardProps) {
+export function PostCard({ post, viewerIsAdmin, areCommentsInitiallyOpen = false }: PostCardProps) {
   const isAnnouncement = post.kind === "announcement";
   const canDelete = post.isMine || viewerIsAdmin;
 
@@ -109,6 +110,7 @@ export function PostCard({ post, viewerIsAdmin }: PostCardProps) {
         reactions={post.reactions}
         comments={post.comments}
         canModerateComments={viewerIsAdmin}
+        isCommentSectionInitiallyOpen={areCommentsInitiallyOpen}
       />
     </article>
   );

@@ -8,7 +8,8 @@ import { PersonCard } from "@/components/people/person-card";
 import { getCurrentProfile } from "@/lib/auth";
 import { getPersonBadges } from "@/lib/badges";
 import { getFeedPosts } from "@/lib/feed";
-import { getPersonProfile, getReceivedPraiseCounts, isPersonId } from "@/lib/people";
+import { getPersonProfile, getReceivedPraiseCounts } from "@/lib/people";
+import { isUuid } from "@/lib/uuid";
 
 export default function PersonPage({ params }: PageProps<"/people/[id]">) {
   return (
@@ -25,7 +26,7 @@ export default function PersonPage({ params }: PageProps<"/people/[id]">) {
 }
 
 async function PersonProfileContent({ personId }: { personId: string }) {
-  if (!isPersonId(personId)) {
+  if (!isUuid(personId)) {
     notFound();
   }
 
