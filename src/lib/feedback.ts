@@ -1,4 +1,5 @@
 export const MAXIMUM_FEEDBACK_LENGTH = 2000;
+export const MAXIMUM_FEEDBACK_REPLY_LENGTH = 1000;
 
 export const FEEDBACK_KINDS = [
   { value: "recognition", label: "Reconhecimento" },

@@ -4,6 +4,13 @@ import { createClient } from "@/lib/supabase/server";
 
 export type FeedbackBox = "received" | "sent";
 
+export type FeedbackReply = {
+  id: string;
+  body: string;
+  createdAt: string;
+  author: FeedAuthor;
+};
+
 export type Feedback = {
   id: string;
   kind: FeedbackKind;
@@ -11,6 +18,7 @@ export type Feedback = {
   createdAt: string;
   // The other person: who wrote it for received feedback, who got it for sent feedback.
   person: FeedAuthor;
+  replies: FeedbackReply[];
 };
 
 type FeedbackRow = {
@@ -19,6 +27,7 @@ type FeedbackRow = {
   body: string;
   created_at: string;
   person: FeedAuthor;
+  feedback_replies: { id: string; body: string; created_at: string; author: FeedAuthor }[];
 };
 
 export async function getFeedbacks(viewerId: string, box: FeedbackBox): Promise<Feedback[]> {
@@ -27,15 +36,21 @@ export async function getFeedbacks(viewerId: string, box: FeedbackBox): Promise<
   const { data: feedbackRows, error } = await supabase
     .from("feedbacks")
     .select(
-      `id, kind, body, created_at, person:profiles!${isReceived ? "author_id" : "recipient_id"} (${AUTHOR_COLUMNS})`,
+      `id, kind, body, created_at, person:profiles!${isReceived ? "author_id" : "recipient_id"} (${AUTHOR_COLUMNS}),
+      feedback_replies (id, body, created_at, author:profiles!author_id (${AUTHOR_COLUMNS}))`,
     )
     .eq(isReceived ? "recipient_id" : "author_id", viewerId)
     .order("created_at", { ascending: false })
+    .order("created_at", { referencedTable: "feedback_replies", ascending: true })
     .overrideTypes<FeedbackRow[], { merge: false }>();
 
   if (error) {
     throw new Error(`Failed to load the ${box} feedback of ${viewerId}: ${error.message}`);
   }
 
-  return feedbackRows.map(({ created_at: createdAt, ...feedback }) => ({ ...feedback, createdAt }));
+  return feedbackRows.map(({ created_at: createdAt, feedback_replies: replyRows, ...feedback }) => ({
+    ...feedback,
+    createdAt,
+    replies: replyRows.map(({ created_at: replyCreatedAt, ...reply }) => ({ ...reply, createdAt: replyCreatedAt })),
+  }));
 }
