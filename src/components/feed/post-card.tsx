@@ -1,5 +1,6 @@
 import { Megaphone, Pin } from "lucide-react";
 import Image from "next/image";
+import Link from "next/link";
 import { PostFooter } from "@/components/feed/post-footer";
 import { PostMenu } from "@/components/feed/post-menu";
 import { PraiseBanner } from "@/components/feed/praise-banner";
@@ -42,9 +43,18 @@ export function PostCard({ post, viewerIsAdmin }: PostCardProps) {
       )}
 
       <header className="flex items-start gap-3">
-        <UserAvatar fullName={post.author.full_name} avatarUrl={post.author.avatar_url} size="lg" />
+        <Link href={`/people/${post.author.id}`} tabIndex={-1} aria-hidden className="shrink-0">
+          <UserAvatar fullName={post.author.full_name} avatarUrl={post.author.avatar_url} size="lg" />
+        </Link>
         <div className="min-w-0 flex-1">
-          <p className="truncate font-semibold">{post.author.full_name}</p>
+          <p className="truncate font-semibold">
+            <Link
+              href={`/people/${post.author.id}`}
+              className="underline-offset-4 outline-none hover:underline focus-visible:underline"
+            >
+              {post.author.full_name}
+            </Link>
+          </p>
           <p className="truncate text-sm text-muted-foreground">
             {post.author.job_title && <span>{post.author.job_title} · </span>}
             <RelativeTime isoDate={post.createdAt} />
