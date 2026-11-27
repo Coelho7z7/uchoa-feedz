@@ -1,4 +1,4 @@
-import { getCompanyToday } from "@/lib/company-calendar";
+import { getCompanyMonthStart } from "@/lib/company-calendar";
 import { AUTHOR_COLUMNS, type FeedAuthor } from "@/lib/feed";
 import { createClient } from "@/lib/supabase/server";
 
@@ -10,20 +10,17 @@ export type PraiseRankingEntry = {
 };
 
 export type PraiseRanking = {
-  monthStartDate: string;
   entries: PraiseRankingEntry[];
 };
 
 export async function getMonthlyPraiseRanking(): Promise<PraiseRanking> {
   const supabase = await createClient();
-  const monthStartDate = `${getCompanyToday().slice(0, 7)}-01`;
   const { data: praiseRows, error } = await supabase
     .from("posts")
     .select(`recipient:profiles!praised_user_id (${AUTHOR_COLUMNS})`)
     .eq("kind", "praise")
     .not("praised_user_id", "is", null)
-    // The month follows the company's local calendar (Brasília time has no daylight saving time).
-    .gte("created_at", `${monthStartDate}T00:00:00-03:00`)
+    .gte("created_at", getCompanyMonthStart())
     .overrideTypes<{ recipient: FeedAuthor }[], { merge: false }>();
 
   if (error) {
@@ -44,5 +41,5 @@ export async function getMonthlyPraiseRanking(): Promise<PraiseRanking> {
     )
     .slice(0, RANKING_SIZE);
 
-  return { monthStartDate, entries };
+  return { entries };
 }

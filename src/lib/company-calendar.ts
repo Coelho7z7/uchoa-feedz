@@ -34,3 +34,14 @@ export function getCompanyGreeting() {
 export function formatCompanyToday() {
   return companyLongDateFormatter.format(new Date());
 }
+
+const companyMonthFormatter = new Intl.DateTimeFormat("pt-BR", { timeZone: "America/Sao_Paulo", month: "long" });
+
+export function formatCompanyMonth() {
+  return companyMonthFormatter.format(new Date());
+}
+
+// Brasília time has no daylight saving time, so the month always starts at midnight UTC-3.
+export function getCompanyMonthStart() {
+  return `${getCompanyToday().slice(0, 7)}-01T00:00:00-03:00`;
+}
