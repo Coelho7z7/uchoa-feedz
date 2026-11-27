@@ -187,7 +187,7 @@ export function PostComposer({ currentUserId, fullName, avatarUrl, colleagues, i
         <UserAvatar fullName={fullName} avatarUrl={avatarUrl} size="lg" />
         <div className="min-w-0 flex-1 space-y-4">
           {isPraise && (
-            <>
+            <div className="space-y-4 animate-in fade-in-0 duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] motion-safe:slide-in-from-top-1">
               <div className="space-y-2">
                 <Label htmlFor="praise-recipient">Quem você quer elogiar?</Label>
                 <ColleaguePicker
@@ -223,7 +223,7 @@ export function PostComposer({ currentUserId, fullName, avatarUrl, colleagues, i
                   })}
                 </div>
               </fieldset>
-            </>
+            </div>
           )}
 
           <label htmlFor="new-post-body" className="sr-only">
@@ -239,7 +239,7 @@ export function PostComposer({ currentUserId, fullName, avatarUrl, colleagues, i
             className="min-h-20 resize-none border-0 bg-transparent px-0 py-2 text-base shadow-none focus-visible:ring-0 md:text-base"
           />
           {selectedImage && (
-            <div className="relative w-fit">
+            <div className="relative w-fit animate-in fade-in-0 duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] motion-safe:zoom-in-95">
               <Image
                 src={selectedImage.previewUrl}
                 alt="Foto selecionada para a publicação"
