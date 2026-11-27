@@ -7,28 +7,46 @@ import { FeedSkeleton } from "@/components/feed/feed-skeleton";
 import { PostCard } from "@/components/feed/post-card";
 import { getCurrentProfile } from "@/lib/auth";
 import { getUpcomingCelebrations } from "@/lib/celebrations";
+import { formatCompanyToday, getCompanyGreeting } from "@/lib/company-calendar";
 import { getFeedPosts } from "@/lib/feed";
 
 export default function Home() {
   return (
     <AppShell activeHref="/">
-      <div className="mx-auto grid w-full max-w-5xl flex-1 items-start gap-4 px-4 py-6 sm:py-10 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-6">
-        <main className="min-w-0 space-y-4">
-          <FeedLiveUpdates />
-          <Suspense fallback={<div className="h-17 animate-pulse rounded-2xl bg-background/70 sm:h-19" />}>
-            <CurrentUserComposer />
-          </Suspense>
-          <Suspense fallback={<FeedSkeleton />}>
-            <Feed />
-          </Suspense>
-        </main>
-        <aside className="order-first space-y-4 lg:sticky lg:top-10 lg:order-none">
-          <Suspense fallback={<div className="h-48 animate-pulse rounded-2xl bg-background/70" />}>
-            <UpcomingCelebrations />
-          </Suspense>
-        </aside>
+      <div className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 sm:py-10">
+        <Suspense fallback={<div className="h-15 sm:h-16" />}>
+          <Greeting />
+        </Suspense>
+        <div className="mt-6 grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-6">
+          <main className="min-w-0 space-y-4">
+            <FeedLiveUpdates />
+            <Suspense fallback={<div className="h-17 animate-pulse rounded-2xl bg-background/70 sm:h-19" />}>
+              <CurrentUserComposer />
+            </Suspense>
+            <Suspense fallback={<FeedSkeleton />}>
+              <Feed />
+            </Suspense>
+          </main>
+          <aside className="order-first space-y-4 lg:sticky lg:top-10 lg:order-none">
+            <Suspense fallback={<div className="h-48 animate-pulse rounded-2xl bg-background/70" />}>
+              <UpcomingCelebrations />
+            </Suspense>
+          </aside>
+        </div>
       </div>
     </AppShell>
+  );
+}
+
+async function Greeting() {
+  const profile = await getCurrentProfile();
+  return (
+    <div>
+      <h1 className="text-2xl font-semibold tracking-tight font-stretch-[115%] sm:text-3xl">
+        {getCompanyGreeting()}, {profile.full_name.split(" ")[0]}
+      </h1>
+      <p className="mt-1 text-muted-foreground first-letter:uppercase">{formatCompanyToday()}</p>
+    </div>
   );
 }
 

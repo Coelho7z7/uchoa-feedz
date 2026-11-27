@@ -13,6 +13,7 @@ import {
 } from "react";
 import { toast } from "sonner";
 import { createPost, type NewPostDetails } from "@/app/feed/actions";
+import { burstConfetti, getConfettiOrigin } from "@/components/confetti";
 import { ColleaguePicker } from "@/components/feed/colleague-picker";
 import { removeUnpublishedPostImage, uploadPostImage } from "@/components/feed/post-image-upload";
 import { PRAISE_VALUE_ICONS } from "@/components/feed/praise-value-icons";
@@ -152,6 +153,7 @@ export function PostComposer({ currentUserId, fullName, avatarUrl, colleagues, i
       announcement: "Comunicado publicado e fixado no topo",
       post: "Publicado no mural",
     }[postDetails.kind];
+    const confettiOrigin = isPraise ? getConfettiOrigin(event.currentTarget) : null;
 
     startPublishing(async () => {
       let uploadedImagePath: string | null = null;
@@ -175,6 +177,9 @@ export function PostComposer({ currentUserId, fullName, avatarUrl, colleagues, i
       }
       resetComposer();
       toast.success(publishedMessage);
+      if (confettiOrigin) {
+        void burstConfetti(confettiOrigin);
+      }
     });
   }
 

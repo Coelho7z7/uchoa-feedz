@@ -1,6 +1,7 @@
 import { PartyPopper } from "lucide-react";
 import Link from "next/link";
 import { CelebrationListItem } from "@/components/celebrations/celebration-list-item";
+import { TodayConfetti } from "@/components/celebrations/today-confetti";
 import type { Celebration } from "@/lib/celebrations";
 
 const MAXIMUM_VISIBLE_CELEBRATIONS = 8;
@@ -10,11 +11,14 @@ type CelebrationsCardProps = {
 };
 
 export function CelebrationsCard({ celebrations }: CelebrationsCardProps) {
+  const todayCelebration = celebrations.find((celebration) => celebration.isToday);
+
   return (
     <section
       aria-labelledby="celebrations-title"
       className="rounded-2xl bg-background p-4 shadow-xs ring-1 ring-black/5 sm:p-5"
     >
+      {todayCelebration && <TodayConfetti date={todayCelebration.date} />}
       <div className="flex items-center justify-between gap-3">
         <h2 id="celebrations-title" className="flex items-center gap-2 font-semibold">
           <PartyPopper className="size-4 text-primary" />
