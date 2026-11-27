@@ -1,4 +1,5 @@
 import type { Profile } from "@/lib/auth";
+import type { Department } from "@/lib/departments";
 import { createClient } from "@/lib/supabase/server";
 
 export type TeamMember = {
@@ -6,6 +7,7 @@ export type TeamMember = {
   full_name: string;
   email: string;
   job_title: string | null;
+  department: Department | null;
   avatar_url: string | null;
   birth_date: string | null;
   hire_date: string | null;
