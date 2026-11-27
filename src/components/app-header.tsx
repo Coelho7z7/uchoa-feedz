@@ -30,5 +30,12 @@ export function AppHeader({ activeHref }: AppHeaderProps) {
 
 async function CurrentUserMenu() {
   const profile = await getCurrentProfile();
-  return <UserMenu fullName={profile.full_name} email={profile.email} avatarUrl={profile.avatar_url} />;
+  return (
+    <UserMenu
+      profileId={profile.id}
+      fullName={profile.full_name}
+      email={profile.email}
+      avatarUrl={profile.avatar_url}
+    />
+  );
 }

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { PRAISE_VALUE_ICONS } from "@/components/feed/praise-value-icons";
 import { UserAvatar } from "@/components/user-avatar";
 import type { FeedPraise } from "@/lib/feed";
@@ -20,7 +21,14 @@ export function PraiseBanner({ praise }: PraiseBannerProps) {
         />
         <div className="min-w-0 flex-1">
           <p className="text-sm text-white/70">Elogio para</p>
-          <p className="truncate text-xl font-semibold tracking-tight font-stretch-[110%]">{praise.recipient.full_name}</p>
+          <p className="truncate text-xl font-semibold tracking-tight font-stretch-[110%]">
+            <Link
+              href={`/people/${praise.recipient.id}`}
+              className="underline-offset-4 outline-none hover:underline focus-visible:underline"
+            >
+              {praise.recipient.full_name}
+            </Link>
+          </p>
           {praise.recipient.job_title && <p className="truncate text-sm text-white/70">{praise.recipient.job_title}</p>}
         </div>
       </div>

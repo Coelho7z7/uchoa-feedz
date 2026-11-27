@@ -1,6 +1,7 @@
 "use client";
 
-import { LogOut } from "lucide-react";
+import { LogOut, UserRound } from "lucide-react";
+import Link from "next/link";
 import { useTransition } from "react";
 import { signOut } from "@/app/auth/actions";
 import { UserAvatar } from "@/components/user-avatar";
@@ -10,17 +11,19 @@ import {
   DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
+  DropdownMenuLinkItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
 type UserMenuProps = {
+  profileId: string;
   fullName: string;
   email: string;
   avatarUrl: string | null;
 };
 
-export function UserMenu({ fullName, email, avatarUrl }: UserMenuProps) {
+export function UserMenu({ profileId, fullName, email, avatarUrl }: UserMenuProps) {
   const [isSigningOut, startSignOut] = useTransition();
 
   return (
@@ -37,6 +40,10 @@ export function UserMenu({ fullName, email, avatarUrl }: UserMenuProps) {
           </DropdownMenuLabel>
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
+        <DropdownMenuLinkItem closeOnClick render={<Link href={`/people/${profileId}`} />}>
+          <UserRound />
+          Meu perfil
+        </DropdownMenuLinkItem>
         <DropdownMenuItem disabled={isSigningOut} onClick={() => startSignOut(() => signOut())}>
           <LogOut />
           {isSigningOut ? "Saindo..." : "Sair"}
