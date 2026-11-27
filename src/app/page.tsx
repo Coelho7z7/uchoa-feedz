@@ -15,13 +15,8 @@ import { getCurrentProfile } from "@/lib/auth";
 import { getUpcomingCelebrations } from "@/lib/celebrations";
 import { formatCompanyMonth, formatCompanyToday, getCompanyGreeting } from "@/lib/company-calendar";
 import { getMonthlyDepartmentRanking } from "@/lib/department-ranking";
-import {
-  canLoadMorePosts,
-  FEED_PAGE_SIZE,
-  getFeedPosts,
-  MAXIMUM_FEED_SEARCH_LENGTH,
-  parseFeedSize,
-} from "@/lib/feed";
+import { canLoadMorePosts, FEED_PAGE_SIZE, getFeedPosts, parseFeedSize } from "@/lib/feed";
+import { MAXIMUM_FEED_SEARCH_LENGTH } from "@/lib/feed-search";
 import { getTodayMood } from "@/lib/mood-checkins";
 import { getTodaySummary } from "@/lib/today-summary";
 
