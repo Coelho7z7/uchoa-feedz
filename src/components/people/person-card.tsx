@@ -1,8 +1,10 @@
-import { BriefcaseBusiness, Cake, Mail, type LucideIcon } from "lucide-react";
+import { BriefcaseBusiness, Cake, Mail, MessageSquareHeart, type LucideIcon } from "lucide-react";
+import Link from "next/link";
 import type { ReactNode } from "react";
 import { DEPARTMENT_STYLES, DepartmentBadge } from "@/components/department-badge";
 import { PRAISE_VALUE_ICONS } from "@/components/feed/praise-value-icons";
 import { AvatarUploader } from "@/components/people/avatar-uploader";
+import { buttonVariants } from "@/components/ui/button";
 import { UserAvatar } from "@/components/user-avatar";
 import type { Birthday, PersonProfile } from "@/lib/people";
 import { PRAISE_VALUES, type PraiseValue } from "@/lib/praise";
@@ -82,6 +84,16 @@ export function PersonCard({ personProfile, praiseCounts, isViewer }: PersonCard
             </a>
           </PersonDetail>
         </dl>
+
+        {!isViewer && (
+          <Link
+            href={`/feedback?to=${personProfile.id}`}
+            className={cn(buttonVariants({ variant: "outline" }), "mt-5 h-10 w-full rounded-xl")}
+          >
+            <MessageSquareHeart />
+            Enviar feedback privado
+          </Link>
+        )}
 
         <div className="mt-5 border-t pt-5">
           <p className="text-sm font-medium">
