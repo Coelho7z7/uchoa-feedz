@@ -6,6 +6,7 @@ import { PostFooter } from "@/components/feed/post-footer";
 import { PostMenu } from "@/components/feed/post-menu";
 import { PostPoll } from "@/components/feed/post-poll";
 import { PraiseBanner } from "@/components/feed/praise-banner";
+import { MentionText } from "@/components/mention-text";
 import { RelativeTime } from "@/components/relative-time";
 import { UserAvatar } from "@/components/user-avatar";
 import type { FeedPost } from "@/lib/feed";
@@ -80,7 +81,7 @@ export function PostCard({ post, viewerIsAdmin, areCommentsInitiallyOpen = false
             isAnnouncement ? "text-base font-medium" : "text-[0.95rem]",
           )}
         >
-          {post.body}
+          <MentionText text={post.body} mentionedPeople={post.mentionedPeople} />
         </p>
       )}
 

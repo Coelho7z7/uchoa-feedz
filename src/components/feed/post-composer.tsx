@@ -16,13 +16,13 @@ import { createPoll, createPost, type NewPostDetails, type PraiseTarget } from "
 import { burstConfetti, getConfettiOrigin } from "@/components/confetti";
 import { ColleaguePicker } from "@/components/feed/colleague-picker";
 import { DepartmentPicker } from "@/components/feed/department-picker";
+import { MentionTextarea } from "@/components/feed/mention-textarea";
 import { PollOptionsEditor } from "@/components/feed/poll-options-editor";
 import { removeUnpublishedPostImage, uploadPostImage } from "@/components/feed/post-image-upload";
 import { PRAISE_VALUE_ICONS } from "@/components/feed/praise-value-icons";
 import { FormError } from "@/components/form-error";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
 import { UserAvatar } from "@/components/user-avatar";
 import { getDepartmentLabel, type Department } from "@/lib/departments";
 import type { FeedAuthor } from "@/lib/feed";
@@ -402,10 +402,11 @@ export function PostComposer({
           <label htmlFor="new-post-body" className="sr-only">
             {activeMode.bodyLabel}
           </label>
-          <Textarea
+          <MentionTextarea
             id="new-post-body"
             value={postBody}
-            onChange={(event) => setPostBody(event.target.value)}
+            onValueChange={setPostBody}
+            areMentionsEnabled={!isPoll}
             onKeyDown={handleKeyDown}
             placeholder={isPraise && isDepartmentPraise ? "Conte o que o time fez" : activeMode.placeholder}
             maxLength={2000}
