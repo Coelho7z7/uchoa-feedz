@@ -2,6 +2,7 @@ import { Megaphone, Pin } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { DepartmentBadge } from "@/components/department-badge";
+import { AnnouncementReadBar } from "@/components/feed/announcement-read-bar";
 import { PostBody } from "@/components/feed/post-body";
 import { EditablePostArticle } from "@/components/feed/post-editing";
 import { PostFooter } from "@/components/feed/post-footer";
@@ -109,6 +110,15 @@ export function PostCard({ post, viewerIsAdmin, areCommentsInitiallyOpen = false
             className="mx-auto h-auto max-h-[32rem] w-auto max-w-full"
           />
         </a>
+      )}
+
+      {post.readConfirmation && (
+        <AnnouncementReadBar
+          postId={post.id}
+          readConfirmation={post.readConfirmation}
+          isAuthor={post.isMine}
+          viewerIsAdmin={viewerIsAdmin}
+        />
       )}
 
       <PostFooter

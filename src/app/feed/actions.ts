@@ -334,6 +334,38 @@ export async function addComment(postId: string, rawBody: string): Promise<FormS
   return null;
 }
 
+export async function confirmAnnouncementRead(postId: string): Promise<FormState> {
+  const supabase = await createClient();
+  const { error } = await supabase.from("announcement_reads").insert({ post_id: postId });
+
+  // A duplicate means the confirmation is already saved (e.g. a double click), which is the desired state.
+  if (error && error.code !== "23505") {
+    console.error(`Failed to confirm reading announcement ${postId}`, error);
+    return { errorMessage: "Não foi possível confirmar a leitura. Tente novamente." };
+  }
+
+  refresh();
+  return null;
+}
+
+export type ReminderResult = { remindedCount: number } | { errorMessage: string };
+
+export async function remindAnnouncementReaders(postId: string): Promise<ReminderResult> {
+  const supabase = await createClient();
+  const { data: remindedCount, error } = await supabase.rpc("remind_announcement_readers", { target_post_id: postId });
+
+  if (error?.code === ROW_LEVEL_SECURITY_ERROR_CODE) {
+    return { errorMessage: "Só o RH pode enviar lembretes." };
+  }
+
+  if (error) {
+    console.error(`Failed to remind the readers of announcement ${postId}`, error);
+    return { errorMessage: "Não foi possível enviar os lembretes. Tente novamente." };
+  }
+
+  return { remindedCount };
+}
+
 export async function editPost(postId: string, rawBody: string): Promise<FormState> {
   const body = rawBody.trim();
 
