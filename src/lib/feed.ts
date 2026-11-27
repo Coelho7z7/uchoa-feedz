@@ -6,7 +6,6 @@ import { createClient } from "@/lib/supabase/server";
 import { REACTIONS, type ReactionKind, type ReactionSummary } from "@/lib/reactions";
 
 export const FEED_PAGE_SIZE = 30;
-export const MAXIMUM_FEED_SEARCH_LENGTH = 100;
 const MAXIMUM_FEED_SIZE = 300;
 // Posts and comments this fresh arrived while the page was open, so they animate in.
 const RECENT_ITEM_WINDOW_IN_MILLISECONDS = 15_000;
