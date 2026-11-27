@@ -62,7 +62,7 @@ async function PersonProfileContent({ personId }: { personId: string }) {
               </p>
               {!isViewer && (
                 <Link
-                  href="/praise"
+                  href="/"
                   className="mt-1 inline-block text-sm text-primary underline-offset-4 outline-none hover:underline focus-visible:underline"
                 >
                   Que tal ser a primeira pessoa a elogiar?
