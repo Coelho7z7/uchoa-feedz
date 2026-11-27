@@ -4,6 +4,7 @@ import { useId, useLayoutEffect, useRef, useState, type ComponentProps, type Key
 import { Textarea } from "@/components/ui/textarea";
 import { UserAvatar } from "@/components/user-avatar";
 import type { MentionablePerson } from "@/lib/mentions";
+import { normalizeForSearch } from "@/lib/search";
 import { createClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
 
@@ -55,10 +56,6 @@ function findMentionQuery(text: string, caretPosition: number): MentionQuery | n
   }
 
   return { start: caretPosition - match[1].length - 1, text: match[1] };
-}
-
-function normalizeForSearch(text: string) {
-  return text.normalize("NFD").replace(/\p{M}/gu, "").toLocaleLowerCase("pt-BR");
 }
 
 function matchesQuery(candidate: MentionCandidate, queryText: string) {
