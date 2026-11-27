@@ -7,9 +7,11 @@ import { DepartmentHeader } from "@/components/departments/department-header";
 import { DepartmentMembers } from "@/components/departments/department-members";
 import { FeedSkeleton } from "@/components/feed/feed-skeleton";
 import { PostCard } from "@/components/feed/post-card";
+import { BadgeCollection } from "@/components/people/badge-collection";
 import { getCurrentProfile } from "@/lib/auth";
+import { getDepartmentBadges } from "@/lib/badges";
 import { getUpcomingCelebrations } from "@/lib/celebrations";
-import { getDepartmentTeam } from "@/lib/department-team";
+import { getDepartmentTeam, type DepartmentTeam } from "@/lib/department-team";
 import { isDepartment, type Department } from "@/lib/departments";
 import { getFeedPosts } from "@/lib/feed";
 
@@ -70,17 +72,33 @@ async function DepartmentContent({ department, searchParams }: DepartmentContent
             </section>
           )}
         </div>
-        <Suspense fallback={<FeedSkeleton />}>
-          <DepartmentFeed
-            department={department}
-            memberIds={memberIds}
-            viewerId={viewer.id}
-            viewerIsAdmin={viewer.role === "admin"}
-            searchParams={searchParams}
-          />
-        </Suspense>
+        <div className="min-w-0 space-y-6">
+          <Suspense fallback={<div className="h-48 animate-pulse rounded-2xl bg-background/70" />}>
+            <DepartmentBadges department={department} team={team} />
+          </Suspense>
+          <Suspense fallback={<FeedSkeleton />}>
+            <DepartmentFeed
+              department={department}
+              memberIds={memberIds}
+              viewerId={viewer.id}
+              viewerIsAdmin={viewer.role === "admin"}
+              searchParams={searchParams}
+            />
+          </Suspense>
+        </div>
       </div>
     </div>
+  );
+}
+
+async function DepartmentBadges({ department, team }: { department: Department; team: DepartmentTeam }) {
+  const badges = await getDepartmentBadges(department, team);
+  return (
+    <BadgeCollection
+      title="Conquistas do time"
+      badges={badges}
+      emptyMessage="O time ainda não tem conquistas. Os elogios e as publicações de cada pessoa do setor contam para todos."
+    />
   );
 }
 
@@ -104,7 +122,7 @@ async function DepartmentFeed({ department, memberIds, viewerId, viewerIsAdmin, 
       );
 
   return (
-    <div className="min-w-0 space-y-4">
+    <div className="space-y-4">
       <DepartmentFeedTabs department={department} activeView={activeView} />
       {posts.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-black/10 px-6 py-14 text-center">

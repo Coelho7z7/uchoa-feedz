@@ -50,7 +50,15 @@ async function PersonProfileContent({ personId }: { personId: string }) {
         <PersonCard personProfile={personProfile} praiseCounts={praiseCounts} isViewer={isViewer} />
       </div>
       <div className="min-w-0 space-y-6">
-        <BadgeCollection badges={badges} firstName={firstName} isViewer={isViewer} />
+        <BadgeCollection
+          title="Insígnias"
+          badges={badges}
+          emptyMessage={
+            isViewer
+              ? "Você ainda não tem insígnias. Elogie colegas e participe do mural para conquistar as primeiras."
+              : `${firstName} ainda não conquistou insígnias.`
+          }
+        />
         <section aria-labelledby="received-praise-title" className="space-y-4">
           <h2 id="received-praise-title" className="text-lg font-semibold tracking-tight">
             Elogios recebidos
