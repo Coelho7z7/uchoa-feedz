@@ -1,4 +1,4 @@
--- The text keeps "@Full Name" and these columns keep who it points to, so renaming someone never breaks a link.
+-- The text keeps "@Full Name" as it was written; these columns keep who it pointed to, found by the server when saving.
 alter table public.posts
   add column mentioned_user_ids uuid[] not null default '{}' check (cardinality(mentioned_user_ids) <= 10);
 
