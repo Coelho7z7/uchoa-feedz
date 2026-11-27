@@ -1,5 +1,6 @@
 import { Trophy } from "lucide-react";
 import Link from "next/link";
+import { DepartmentBadge } from "@/components/department-badge";
 import { UserAvatar } from "@/components/user-avatar";
 import type { PraiseRanking } from "@/lib/praise-ranking";
 import { cn } from "@/lib/utils";
@@ -51,7 +52,10 @@ export function PraiseRankingCard({ ranking }: PraiseRankingCardProps) {
                   </span>
                   <UserAvatar fullName={recipient.full_name} avatarUrl={recipient.avatar_url} />
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-medium">{recipient.full_name}</p>
+                    <p className="flex min-w-0 items-center gap-1.5 text-sm font-medium">
+                      <span className="truncate">{recipient.full_name}</span>
+                      <DepartmentBadge department={recipient.department} />
+                    </p>
                     {recipient.job_title && (
                       <p className="truncate text-xs text-muted-foreground">{recipient.job_title}</p>
                     )}
