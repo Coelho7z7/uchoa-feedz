@@ -2,6 +2,7 @@
 
 import { Camera, LoaderCircle } from "lucide-react";
 import { useRef, useState, useTransition, type ChangeEvent } from "react";
+import { toast } from "sonner";
 import { updateAvatar } from "@/app/people/actions";
 import { removeUnusedAvatar, resizeAvatarImage, uploadAvatar } from "@/components/people/avatar-upload";
 import { FormError } from "@/components/form-error";
@@ -42,6 +43,7 @@ export function AvatarUploader({ userId, fullName, avatarUrl }: AvatarUploaderPr
         return;
       }
       setErrorMessage(undefined);
+      toast.success("Foto atualizada");
     });
   }
 
