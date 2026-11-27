@@ -5,12 +5,17 @@ import { useActionState, useState } from "react";
 import { toast } from "sonner";
 import { updateTeamMember } from "@/app/admin/actions";
 import type { FormState } from "@/app/auth/actions";
+import { DepartmentBadge } from "@/components/department-badge";
 import { FormError } from "@/components/form-error";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { UserAvatar } from "@/components/user-avatar";
+import { DEPARTMENTS } from "@/lib/departments";
 import type { TeamMember } from "@/lib/team";
+
+const SELECT_CLASS_NAME =
+  "h-10 w-full rounded-lg border border-input bg-transparent px-2.5 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 md:text-sm";
 
 const fullDateFormatter = new Intl.DateTimeFormat("pt-BR", { timeZone: "UTC" });
 
@@ -89,6 +94,22 @@ export function TeamMemberRow({ teamMember, isCurrentUser }: TeamMemberRowProps)
               />
             </div>
             <div className="space-y-2">
+              <Label htmlFor={`${fieldIdPrefix}-department`}>Setor</Label>
+              <select
+                id={`${fieldIdPrefix}-department`}
+                name="department"
+                defaultValue={teamMember.department ?? ""}
+                className={SELECT_CLASS_NAME}
+              >
+                <option value="">Sem setor</option>
+                {DEPARTMENTS.map(({ value, label }) => (
+                  <option key={value} value={value}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="space-y-2">
               <Label htmlFor={`${fieldIdPrefix}-birth-date`}>Data de nascimento</Label>
               <Input
                 id={`${fieldIdPrefix}-birth-date`}
@@ -115,7 +136,7 @@ export function TeamMemberRow({ teamMember, isCurrentUser }: TeamMemberRowProps)
                 name="role"
                 defaultValue={teamMember.role}
                 disabled={isCurrentUser}
-                className="h-10 w-full rounded-lg border border-input bg-transparent px-2.5 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 md:text-sm"
+                className={SELECT_CLASS_NAME}
               >
                 <option value="member">Colaborador</option>
                 <option value="admin">RH (publica comunicados e acessa este painel)</option>
@@ -138,10 +159,16 @@ export function TeamMemberRow({ teamMember, isCurrentUser }: TeamMemberRowProps)
           </div>
         </form>
       ) : (
-        <dl className="mt-4 grid gap-3 border-t pt-4 text-sm sm:grid-cols-3">
+        <dl className="mt-4 grid gap-3 border-t pt-4 text-sm sm:grid-cols-2 lg:grid-cols-4">
           <div>
             <dt className="text-xs text-muted-foreground">Cargo</dt>
             <dd className="font-medium">{teamMember.job_title ?? "Não informado"}</dd>
+          </div>
+          <div>
+            <dt className="text-xs text-muted-foreground">Setor</dt>
+            <dd className="mt-0.5 font-medium">
+              {teamMember.department ? <DepartmentBadge department={teamMember.department} withLabel /> : "Não informado"}
+            </dd>
           </div>
           <div>
             <dt className="text-xs text-muted-foreground">Admissão</dt>

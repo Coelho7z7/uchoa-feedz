@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { DepartmentBadge } from "@/components/department-badge";
 import { PRAISE_VALUE_ICONS } from "@/components/feed/praise-value-icons";
 import { UserAvatar } from "@/components/user-avatar";
 import type { FeedPraise } from "@/lib/feed";
@@ -21,13 +22,14 @@ export function PraiseBanner({ praise }: PraiseBannerProps) {
         />
         <div className="min-w-0 flex-1">
           <p className="text-sm text-white/70">Elogio para</p>
-          <p className="truncate text-xl font-semibold tracking-tight font-stretch-[110%]">
+          <p className="flex min-w-0 items-center gap-2 text-xl font-semibold tracking-tight font-stretch-[110%]">
             <Link
               href={`/people/${praise.recipient.id}`}
-              className="underline-offset-4 outline-none hover:underline focus-visible:underline"
+              className="truncate underline-offset-4 outline-none hover:underline focus-visible:underline"
             >
               {praise.recipient.full_name}
             </Link>
+            <DepartmentBadge department={praise.recipient.department} className="font-stretch-normal tracking-normal" />
           </p>
           {praise.recipient.job_title && <p className="truncate text-sm text-white/70">{praise.recipient.job_title}</p>}
         </div>

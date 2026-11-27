@@ -3,6 +3,7 @@
 import { refresh } from "next/cache";
 import type { FormState } from "@/app/auth/actions";
 import { getCurrentProfile } from "@/lib/auth";
+import { isDepartment } from "@/lib/departments";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
@@ -38,6 +39,7 @@ export async function updateTeamMember(
 ): Promise<FormState> {
   const fullName = readOptionalText(formData, "fullName");
   const jobTitle = readOptionalText(formData, "jobTitle");
+  const department = readOptionalText(formData, "department");
   const role = formData.get("role");
 
   if (!fullName) {
@@ -46,6 +48,10 @@ export async function updateTeamMember(
 
   if (fullName.length > MAXIMUM_NAME_LENGTH || (jobTitle?.length ?? 0) > MAXIMUM_JOB_TITLE_LENGTH) {
     return { errorMessage: `Nome e cargo podem ter no máximo ${MAXIMUM_NAME_LENGTH} caracteres.` };
+  }
+
+  if (department && !isDepartment(department)) {
+    return { errorMessage: "Escolha um setor da lista." };
   }
 
   if (role !== "member" && role !== "admin") {
@@ -57,6 +63,7 @@ export async function updateTeamMember(
     target_profile_id: teamMemberId,
     new_full_name: fullName,
     new_job_title: jobTitle,
+    new_department: department,
     new_birth_date: readOptionalDate(formData, "birthDate"),
     new_hire_date: readOptionalDate(formData, "hireDate"),
     new_role: role,
