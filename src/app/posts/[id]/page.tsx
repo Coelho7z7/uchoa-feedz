@@ -3,7 +3,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { AppShell } from "@/components/app-shell";
+import { AnnouncementReadersPanel } from "@/components/feed/announcement-readers-panel";
 import { PostCard } from "@/components/feed/post-card";
+import { getAnnouncementReaders } from "@/lib/announcement-reads";
 import { getCurrentProfile } from "@/lib/auth";
 import { getFeedPosts } from "@/lib/feed";
 import { isUuid } from "@/lib/uuid";
@@ -41,5 +43,20 @@ async function PostContent({ postId }: { postId: string }) {
     notFound();
   }
 
-  return <PostCard post={post} viewerIsAdmin={viewer.role === "admin"} areCommentsInitiallyOpen />;
+  const viewerIsAdmin = viewer.role === "admin";
+  return (
+    <>
+      <PostCard post={post} viewerIsAdmin={viewerIsAdmin} areCommentsInitiallyOpen />
+      {viewerIsAdmin && post.kind === "announcement" && (
+        <Suspense fallback={<div className="h-48 animate-pulse rounded-2xl bg-background/70" />}>
+          <AnnouncementReaders postId={post.id} authorId={post.author.id} />
+        </Suspense>
+      )}
+    </>
+  );
+}
+
+async function AnnouncementReaders({ postId, authorId }: { postId: string; authorId: string }) {
+  const readers = await getAnnouncementReaders(postId, authorId);
+  return <AnnouncementReadersPanel postId={postId} readers={readers} />;
 }

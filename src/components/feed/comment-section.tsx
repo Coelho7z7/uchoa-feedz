@@ -1,9 +1,9 @@
 "use client";
 
-import { SendHorizontal, Trash2 } from "lucide-react";
+import { Pencil, SendHorizontal, Trash2 } from "lucide-react";
 import { useState, useTransition, type FormEvent, type KeyboardEvent } from "react";
 import { toast } from "sonner";
-import { addComment, deleteComment } from "@/app/feed/actions";
+import { addComment, deleteComment, editComment } from "@/app/feed/actions";
 import { DepartmentBadge } from "@/components/department-badge";
 import { MentionTextarea } from "@/components/feed/mention-textarea";
 import { FormError } from "@/components/form-error";
@@ -35,6 +35,7 @@ export function CommentSection({ postId, comments, canModerate }: CommentSection
   const [commentBody, setCommentBody] = useState("");
   const [errorMessage, setErrorMessage] = useState<string>();
   const [isSending, startSending] = useTransition();
+  const [editingCommentId, setEditingCommentId] = useState<string | null>(null);
   const canSend = commentBody.trim().length > 0 && !isSending;
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -81,12 +82,33 @@ export function CommentSection({ postId, comments, canModerate }: CommentSection
                   <DepartmentBadge department={comment.author.department} isLinked className="size-4 self-center [&_svg]:size-2.5" />
                   <span className="shrink-0 text-xs text-muted-foreground">
                     <RelativeTime isoDate={comment.createdAt} />
+                    {comment.editedAt && " · editado"}
                   </span>
-                  {(comment.isMine || canModerate) && <DeleteCommentButton commentId={comment.id} />}
+                  <span className="ml-auto flex shrink-0 items-center self-center">
+                    {comment.isMine && editingCommentId !== comment.id && (
+                      <button
+                        type="button"
+                        onClick={() => setEditingCommentId(comment.id)}
+                        aria-label="Editar comentário"
+                        className="flex size-6 items-center justify-center rounded-full text-muted-foreground transition-colors duration-150 outline-none hover:bg-background hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
+                      >
+                        <Pencil className="size-3.5" />
+                      </button>
+                    )}
+                    {(comment.isMine || canModerate) && <DeleteCommentButton commentId={comment.id} />}
+                  </span>
                 </p>
-                <p className="text-sm break-words whitespace-pre-wrap">
-                  <MentionText text={comment.body} mentionedPeople={comment.mentionedPeople} />
-                </p>
+                {editingCommentId === comment.id ? (
+                  <CommentEditor
+                    commentId={comment.id}
+                    initialBody={comment.body}
+                    onDone={() => setEditingCommentId(null)}
+                  />
+                ) : (
+                  <p className="text-sm break-words whitespace-pre-wrap">
+                    <MentionText text={comment.body} mentionedPeople={comment.mentionedPeople} />
+                  </p>
+                )}
               </div>
             </li>
           ))}
@@ -117,6 +139,72 @@ export function CommentSection({ postId, comments, canModerate }: CommentSection
   );
 }
 
+type CommentEditorProps = {
+  commentId: string;
+  initialBody: string;
+  onDone: () => void;
+};
+
+function CommentEditor({ commentId, initialBody, onDone }: CommentEditorProps) {
+  const [editedBody, setEditedBody] = useState(initialBody);
+  const [errorMessage, setErrorMessage] = useState<string>();
+  const [isSaving, startSaving] = useTransition();
+
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (isSaving) {
+      return;
+    }
+
+    startSaving(async () => {
+      const result = await editComment(commentId, editedBody);
+      if (result) {
+        setErrorMessage(result.errorMessage);
+        return;
+      }
+      onDone();
+    });
+  }
+
+  function handleKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
+    if (event.key === "Enter" && !event.shiftKey) {
+      event.preventDefault();
+      event.currentTarget.form?.requestSubmit();
+    }
+
+    if (event.key === "Escape") {
+      onDone();
+    }
+  }
+
+  return (
+    <form onSubmit={handleSubmit} className="mt-1.5 space-y-2">
+      <label htmlFor={`edit-comment-${commentId}`} className="sr-only">
+        Editar comentário
+      </label>
+      <MentionTextarea
+        id={`edit-comment-${commentId}`}
+        value={editedBody}
+        onValueChange={setEditedBody}
+        onKeyDown={handleKeyDown}
+        maxLength={1000}
+        rows={1}
+        autoFocus
+        className="min-h-9 resize-none rounded-xl bg-background px-3 py-2 text-sm"
+      />
+      <FormError message={errorMessage} />
+      <div className="flex justify-end gap-1.5">
+        <Button type="button" variant="ghost" size="sm" onClick={onDone} disabled={isSaving}>
+          Cancelar
+        </Button>
+        <Button type="submit" size="sm" disabled={isSaving}>
+          {isSaving ? "Salvando..." : "Salvar"}
+        </Button>
+      </div>
+    </form>
+  );
+}
+
 function DeleteCommentButton({ commentId }: { commentId: string }) {
   const [isDeleting, startDeleting] = useTransition();
 
@@ -136,7 +224,7 @@ function DeleteCommentButton({ commentId }: { commentId: string }) {
       <AlertDialogTrigger
         disabled={isDeleting}
         aria-label="Excluir comentário"
-        className="ml-auto flex size-6 shrink-0 items-center justify-center self-center rounded-full text-muted-foreground transition-colors duration-150 outline-none hover:bg-background hover:text-destructive focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-50"
+        className="flex size-6 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors duration-150 outline-none hover:bg-background hover:text-destructive focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-50"
       >
         <Trash2 className="size-3.5" />
       </AlertDialogTrigger>

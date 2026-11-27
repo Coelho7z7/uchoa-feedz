@@ -1,9 +1,10 @@
 "use client";
 
-import { Ellipsis, Pin, PinOff, Trash2 } from "lucide-react";
+import { Ellipsis, Pencil, Pin, PinOff, Trash2 } from "lucide-react";
 import { useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { deletePost, setPostPinned } from "@/app/feed/actions";
+import { usePostEditing } from "@/components/feed/post-editing";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -36,10 +37,12 @@ type PostMenuProps = {
   postId: string;
   isPinned: boolean;
   canPin: boolean;
+  canEdit: boolean;
   canDelete: boolean;
 };
 
-export function PostMenu({ postId, isPinned, canPin, canDelete }: PostMenuProps) {
+export function PostMenu({ postId, isPinned, canPin, canEdit, canDelete }: PostMenuProps) {
+  const { setIsEditing } = usePostEditing();
   const [isUpdating, startUpdating] = useTransition();
   const menuTriggerRef = useRef<HTMLButtonElement>(null);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
@@ -82,6 +85,12 @@ export function PostMenu({ postId, isPinned, canPin, canDelete }: PostMenuProps)
           <Ellipsis className="size-4" />
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-52">
+          {canEdit && (
+            <DropdownMenuItem disabled={isUpdating} onClick={() => setIsEditing(true)}>
+              <Pencil />
+              Editar publicação
+            </DropdownMenuItem>
+          )}
           {canPin && (
             <DropdownMenuItem disabled={isUpdating} onClick={handleTogglePinned}>
               {isPinned ? <PinOff /> : <Pin />}

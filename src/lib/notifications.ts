@@ -10,7 +10,8 @@ export type NotificationKind =
   | "reaction"
   | "feedback"
   | "feedback_reply"
-  | "mention";
+  | "mention"
+  | "announcement_reminder";
 
 export type UserNotification = {
   id: string;

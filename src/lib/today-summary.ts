@@ -3,6 +3,8 @@ import { createClient } from "@/lib/supabase/server";
 
 // Polls older than this have usually been decided, so they stop asking for a vote.
 const OPEN_POLL_PERIOD_IN_DAYS = 14;
+// Older announcements have usually been acted on, so they stop asking for a confirmation.
+const PENDING_ANNOUNCEMENT_PERIOD_IN_DAYS = 30;
 const DAY_IN_MILLISECONDS = 24 * 60 * 60 * 1000;
 
 export type TodayItemKind =
@@ -11,6 +13,7 @@ export type TodayItemKind =
   | "feedback_reply"
   | "mention"
   | "poll"
+  | "announcement"
   | "birthday"
   | "work_anniversary";
 
@@ -34,7 +37,10 @@ function pluralize(count: number, singular: string, plural: string) {
 export async function getTodaySummary(viewerId: string): Promise<TodayItem[]> {
   const supabase = await createClient();
   const openPollsSince = new Date(Date.now() - OPEN_POLL_PERIOD_IN_DAYS * DAY_IN_MILLISECONDS).toISOString();
-  const [notificationsResult, pollsResult, celebrations] = await Promise.all([
+  const pendingAnnouncementsSince = new Date(
+    Date.now() - PENDING_ANNOUNCEMENT_PERIOD_IN_DAYS * DAY_IN_MILLISECONDS,
+  ).toISOString();
+  const [notificationsResult, pollsResult, announcementsResult, celebrations] = await Promise.all([
     supabase
       .from("notifications")
       .select("kind, post_id, feedback:feedbacks (recipient_id)")
@@ -51,6 +57,14 @@ export async function getTodaySummary(viewerId: string): Promise<TodayItem[]> {
       .gte("created_at", openPollsSince)
       .order("created_at", { ascending: false })
       .overrideTypes<{ id: string; poll_votes: { user_id: string }[] }[], { merge: false }>(),
+    supabase
+      .from("posts")
+      .select("id, announcement_reads (user_id)")
+      .eq("kind", "announcement")
+      .neq("author_id", viewerId)
+      .gte("created_at", pendingAnnouncementsSince)
+      .order("created_at", { ascending: false })
+      .overrideTypes<{ id: string; announcement_reads: { user_id: string }[] }[], { merge: false }>(),
     getUpcomingCelebrations(),
   ]);
 
@@ -62,6 +76,10 @@ export async function getTodaySummary(viewerId: string): Promise<TodayItem[]> {
     throw new Error(`Failed to load the open polls: ${pollsResult.error.message}`);
   }
 
+  if (announcementsResult.error) {
+    throw new Error(`Failed to load the recent announcements: ${announcementsResult.error.message}`);
+  }
+
   const items: TodayItem[] = [];
   const unreadNotifications = notificationsResult.data;
   const unreadPraiseCount = unreadNotifications.filter(({ kind }) => kind === "praise" || kind === "department_praise").length;
@@ -69,6 +87,9 @@ export async function getTodaySummary(viewerId: string): Promise<TodayItem[]> {
   const unreadReplies = unreadNotifications.filter(({ kind }) => kind === "feedback_reply");
   const unreadMentions = unreadNotifications.filter(({ kind }) => kind === "mention");
   const pendingPolls = pollsResult.data.filter((poll) => !poll.poll_votes.some(({ user_id }) => user_id === viewerId));
+  const pendingAnnouncements = announcementsResult.data.filter(
+    (announcement) => !announcement.announcement_reads.some(({ user_id }) => user_id === viewerId),
+  );
 
   if (unreadPraiseCount > 0) {
     items.push({
@@ -114,6 +135,15 @@ export async function getTodaySummary(viewerId: string): Promise<TodayItem[]> {
       kind: "poll",
       label: `${pluralize(pendingPolls.length, "enquete esperando", "enquetes esperando")} seu voto`,
       href: `/posts/${pendingPolls[0].id}`,
+    });
+  }
+
+  if (pendingAnnouncements.length > 0) {
+    items.push({
+      key: "announcement",
+      kind: "announcement",
+      label: `${pluralize(pendingAnnouncements.length, "comunicado", "comunicados")} para confirmar`,
+      href: `/posts/${pendingAnnouncements[0].id}`,
     });
   }
 
