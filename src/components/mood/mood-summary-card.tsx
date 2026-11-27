@@ -41,7 +41,7 @@ export function MoodSummaryCard({ periodInDays, rows }: MoodSummaryCardProps) {
         </p>
       </div>
 
-      {!companyTotal ? (
+      {rows.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-black/10 px-6 py-10 text-center">
           <p className="font-semibold">Ainda não há respostas suficientes</p>
           <p className="mt-1 text-sm text-muted-foreground">
@@ -50,18 +50,22 @@ export function MoodSummaryCard({ periodInDays, rows }: MoodSummaryCardProps) {
         </div>
       ) : (
         <div className="overflow-hidden rounded-2xl bg-background shadow-xs ring-1 ring-black/5">
-          <div className="flex items-center gap-4 p-4 sm:p-5">
-            <span aria-hidden className="text-4xl leading-none">
-              {getAverageMoodEmoji(companyTotal.averageMood)}
-            </span>
-            <div className="min-w-0 flex-1">
-              <p className="font-semibold">Uchôa inteira</p>
-              <p className="text-sm text-muted-foreground">{describePeople(companyTotal)}</p>
+          {companyTotal && (
+            <div className="flex items-center gap-4 p-4 sm:p-5">
+              <span aria-hidden className="text-4xl leading-none">
+                {getAverageMoodEmoji(companyTotal.averageMood)}
+              </span>
+              <div className="min-w-0 flex-1">
+                <p className="font-semibold">Uchôa inteira</p>
+                <p className="text-sm text-muted-foreground">{describePeople(companyTotal)}</p>
+              </div>
+              <p className="text-2xl font-semibold tabular-nums">
+                {averageMoodFormatter.format(companyTotal.averageMood)}
+              </p>
             </div>
-            <p className="text-2xl font-semibold tabular-nums">{averageMoodFormatter.format(companyTotal.averageMood)}</p>
-          </div>
+          )}
           {departmentRows.length > 0 && (
-            <ul className="divide-y border-t">
+            <ul className={cn("divide-y", companyTotal && "border-t")}>
               {departmentRows.map((row) => {
                 const departmentStyle = row.department ? DEPARTMENT_STYLES[row.department] : null;
                 const DepartmentIcon = departmentStyle?.icon ?? Users;
