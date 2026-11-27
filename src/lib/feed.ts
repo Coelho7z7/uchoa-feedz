@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { REACTIONS, type ReactionKind, type ReactionSummary } from "@/lib/reactions";
 
 export const FEED_PAGE_SIZE = 30;
+export const MAXIMUM_FEED_SEARCH_LENGTH = 100;
 const MAXIMUM_FEED_SIZE = 300;
 // Posts and comments this fresh arrived while the page was open, so they animate in.
 const RECENT_ITEM_WINDOW_IN_MILLISECONDS = 15_000;
@@ -90,6 +91,7 @@ export type FeedFilters = {
   praisedUserIds?: string[];
   praisedTeam?: { department: Department; memberIds: string[] };
   authorIds?: string[];
+  search?: string;
 };
 
 // A team is praised both as a whole department and through each of its members.
@@ -105,6 +107,11 @@ export function parseFeedSize(requestedSize: string | string[] | undefined) {
     return FEED_PAGE_SIZE;
   }
   return Math.min(Math.ceil(size / FEED_PAGE_SIZE) * FEED_PAGE_SIZE, MAXIMUM_FEED_SIZE);
+}
+
+// "%" and "_" are wildcards in ilike, so searching for "50%" must match that literal text.
+function escapeLikePattern(text: string) {
+  return text.replace(/[\\%_]/g, (character) => `\\${character}`);
 }
 
 export function canLoadMorePosts(feedSize: number, loadedPostCount: number) {
@@ -141,6 +148,10 @@ export async function getFeedPosts(currentUserId: string, filters: FeedFilters =
 
   if (filters.authorIds) {
     postsQuery = postsQuery.in("author_id", filters.authorIds);
+  }
+
+  if (filters.search) {
+    postsQuery = postsQuery.ilike("body", `%${escapeLikePattern(filters.search)}%`);
   }
 
   const { data: postRows, error } = await postsQuery
