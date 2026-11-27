@@ -365,3 +365,77 @@ export async function remindAnnouncementReaders(postId: string): Promise<Reminde
 
   return { remindedCount };
 }
+
+export async function editPost(postId: string, rawBody: string): Promise<FormState> {
+  const body = rawBody.trim();
+
+  if (body.length > MAXIMUM_POST_LENGTH) {
+    return { errorMessage: `A publicação pode ter no máximo ${MAXIMUM_POST_LENGTH} caracteres.` };
+  }
+
+  const mentionLookup = await lookUpMentions(body);
+  if ("errorMessage" in mentionLookup) {
+    return mentionLookup;
+  }
+
+  const supabase = await createClient();
+  const { data: editedPosts, error } = await supabase
+    .from("posts")
+    .update({ body, mentioned_user_ids: mentionLookup.mentionedUserIds })
+    .eq("id", postId)
+    .select("id");
+
+  // Only a post with a photo may be left without text.
+  if (error?.code === CHECK_VIOLATION_ERROR_CODE) {
+    return { errorMessage: "Escreva algo antes de salvar." };
+  }
+
+  if (error) {
+    console.error(`Failed to edit post ${postId}`, error);
+    return { errorMessage: "Não foi possível salvar a edição. Tente novamente." };
+  }
+
+  // RLS silently skips rows the viewer may not update, so no edited row means "not allowed".
+  if (editedPosts.length === 0) {
+    return { errorMessage: "Você só pode editar as suas publicações, e enquetes não podem ser editadas." };
+  }
+
+  refresh();
+  return null;
+}
+
+export async function editComment(commentId: string, rawBody: string): Promise<FormState> {
+  const body = rawBody.trim();
+
+  if (!body) {
+    return { errorMessage: "Escreva o comentário antes de salvar." };
+  }
+
+  if (body.length > MAXIMUM_COMMENT_LENGTH) {
+    return { errorMessage: `O comentário pode ter no máximo ${MAXIMUM_COMMENT_LENGTH} caracteres.` };
+  }
+
+  const mentionLookup = await lookUpMentions(body);
+  if ("errorMessage" in mentionLookup) {
+    return mentionLookup;
+  }
+
+  const supabase = await createClient();
+  const { data: editedComments, error } = await supabase
+    .from("comments")
+    .update({ body, mentioned_user_ids: mentionLookup.mentionedUserIds })
+    .eq("id", commentId)
+    .select("id");
+
+  if (error) {
+    console.error(`Failed to edit comment ${commentId}`, error);
+    return { errorMessage: "Não foi possível salvar a edição. Tente novamente." };
+  }
+
+  if (editedComments.length === 0) {
+    return { errorMessage: "Você só pode editar os seus próprios comentários." };
+  }
+
+  refresh();
+  return null;
+}
