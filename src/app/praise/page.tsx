@@ -21,7 +21,7 @@ export default function PraisePage({ searchParams }: PageProps<"/praise">) {
         <div className="mt-6 grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-6">
           <div className="min-w-0 space-y-4">
             <FeedLiveUpdates />
-            <Suspense fallback={<div className="h-72 animate-pulse rounded-2xl bg-background/70" />}>
+            <Suspense fallback={<div className="h-17 animate-pulse rounded-2xl bg-background/70 sm:h-19" />}>
               <CurrentUserComposer modes={["praise"]} />
             </Suspense>
             <Suspense fallback={<FeedSkeleton />}>
