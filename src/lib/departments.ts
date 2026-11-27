@@ -24,3 +24,7 @@ export function isDepartment(value: string): value is Department {
 export function getDepartmentLabel(department: Department) {
   return DEPARTMENTS.find(({ value }) => value === department)?.label ?? department;
 }
+
+export function getDepartmentHref(department: Department) {
+  return `/departments/${department}`;
+}
