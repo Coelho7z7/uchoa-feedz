@@ -32,7 +32,7 @@ export function PersonCard({ personProfile, praiseCounts, isViewer }: PersonCard
   const DepartmentIcon = departmentStyle?.icon;
 
   return (
-    <section className="overflow-hidden rounded-2xl bg-background shadow-xs ring-1 ring-black/5">
+    <section className="overflow-hidden rounded-2xl bg-background shadow-xs ring-1 ring-foreground/5">
       <div
         aria-hidden
         className={cn(

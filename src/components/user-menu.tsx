@@ -1,9 +1,10 @@
 "use client";
 
-import { ChevronDown, LogOut, UserRound } from "lucide-react";
+import { ChevronDown, LogOut, Monitor, Moon, Sun, UserRound, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { useTransition } from "react";
 import { signOut } from "@/app/auth/actions";
+import { saveThemePreference, useThemePreference } from "@/components/theme-preference";
 import { UserAvatar } from "@/components/user-avatar";
 import {
   DropdownMenu,
@@ -12,9 +13,18 @@ import {
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuLinkItem,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { isThemePreference, THEME_PREFERENCES, type ThemePreference } from "@/lib/theme";
+
+const THEME_ICONS: Record<ThemePreference, LucideIcon> = {
+  light: Sun,
+  dark: Moon,
+  system: Monitor,
+};
 
 type UserMenuProps = {
   profileId: string;
@@ -25,6 +35,7 @@ type UserMenuProps = {
 
 export function UserMenu({ profileId, fullName, email, avatarUrl }: UserMenuProps) {
   const [isSigningOut, startSignOut] = useTransition();
+  const themePreference = useThemePreference();
 
   return (
     <DropdownMenu>
@@ -45,6 +56,27 @@ export function UserMenu({ profileId, fullName, email, avatarUrl }: UserMenuProp
           <UserRound />
           Meu perfil
         </DropdownMenuLinkItem>
+        <DropdownMenuSeparator />
+        <DropdownMenuRadioGroup
+          value={themePreference}
+          onValueChange={(value: string) => {
+            if (isThemePreference(value)) {
+              saveThemePreference(value);
+            }
+          }}
+        >
+          <DropdownMenuLabel>Tema</DropdownMenuLabel>
+          {THEME_PREFERENCES.map(({ value, label }) => {
+            const ThemeIcon = THEME_ICONS[value];
+            return (
+              <DropdownMenuRadioItem key={value} value={value}>
+                <ThemeIcon />
+                {label}
+              </DropdownMenuRadioItem>
+            );
+          })}
+        </DropdownMenuRadioGroup>
+        <DropdownMenuSeparator />
         <DropdownMenuItem disabled={isSigningOut} onClick={() => startSignOut(() => signOut())}>
           <LogOut />
           {isSigningOut ? "Saindo..." : "Sair"}
