@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { createClient } from "@/lib/supabase/client";
 
-const WATCHED_TABLES = ["posts", "post_reactions", "comments"];
+const WATCHED_TABLES = ["posts", "post_reactions", "comments", "poll_votes"];
 const REFRESH_DELAY_IN_MILLISECONDS = 400;
 
 export function FeedLiveUpdates() {
