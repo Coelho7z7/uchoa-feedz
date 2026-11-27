@@ -3,6 +3,7 @@ import type { Department } from "@/lib/departments";
 import type { MoodValue } from "@/lib/mood";
 import { createClient } from "@/lib/supabase/server";
 
+// Must match the fixed window in the get_mood_summary database function.
 const MOOD_SUMMARY_PERIOD_IN_DAYS = 30;
 
 export type MoodSummaryRow = {
@@ -39,7 +40,7 @@ export async function getTodayMood(viewerId: string): Promise<MoodValue | null> 
 
 export async function getMoodSummary(): Promise<{ periodInDays: number; rows: MoodSummaryRow[] }> {
   const supabase = await createClient();
-  const { data, error } = await supabase.rpc("get_mood_summary", { days_back: MOOD_SUMMARY_PERIOD_IN_DAYS });
+  const { data, error } = await supabase.rpc("get_mood_summary");
 
   if (error) {
     throw new Error(`Failed to load the mood summary: ${error.message}`);
