@@ -162,7 +162,7 @@ where profiles.email not like '%@demo.uchoa.local';
 
 insert into public.feedbacks (author_id, recipient_id, kind, body, created_at)
 select
-  'de000000-0000-4000-8000-000000000004',
+  'de000000-0000-4000-8000-000000000004'::uuid,
   profiles.id,
   'recognition',
   'Gostei muito de como você conduziu a reunião de alinhamento: objetivo, ouviu todo mundo e saímos com os próximos passos claros.',
@@ -171,7 +171,7 @@ from public.profiles
 where profiles.email not like '%@demo.uchoa.local'
 union all
 select
-  'de000000-0000-4000-8000-000000000002',
+  'de000000-0000-4000-8000-000000000002'::uuid,
   profiles.id,
   'suggestion',
   'Quando mudar alguma prioridade, avisa a obra também pelo grupo? Às vezes a informação chega só no dia seguinte.',
