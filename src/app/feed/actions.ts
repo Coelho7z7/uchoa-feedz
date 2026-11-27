@@ -4,6 +4,7 @@ import { refresh } from "next/cache";
 import type { FormState } from "@/app/auth/actions";
 import { isDepartment } from "@/lib/departments";
 import type { PostKind } from "@/lib/feed";
+import { findMentions, MAXIMUM_MENTIONS, type MentionablePerson } from "@/lib/mentions";
 import { MAXIMUM_POLL_OPTION_LENGTH, MAXIMUM_POLL_OPTIONS, MINIMUM_POLL_OPTIONS } from "@/lib/polls";
 import { POST_IMAGES_BUCKET } from "@/lib/post-images";
 import { isPraiseValue } from "@/lib/praise";
@@ -22,6 +23,32 @@ export type NewPostDetails =
 
 const CHECK_VIOLATION_ERROR_CODE = "23514";
 const ROW_LEVEL_SECURITY_ERROR_CODE = "42501";
+
+type MentionLookup = { mentionedUserIds: string[] } | { errorMessage: string };
+
+async function lookUpMentions(body: string): Promise<MentionLookup> {
+  if (!body.includes("@")) {
+    return { mentionedUserIds: [] };
+  }
+
+  const supabase = await createClient();
+  const { data: people, error } = await supabase
+    .from("profiles")
+    .select("id, full_name")
+    .overrideTypes<MentionablePerson[], { merge: false }>();
+
+  if (error) {
+    console.error("Failed to load people to find mentions", error);
+    return { errorMessage: "Não foi possível identificar as menções. Tente novamente." };
+  }
+
+  const mentionedUserIds = [...new Set(findMentions(body, people).map(({ person }) => person.id))];
+  if (mentionedUserIds.length > MAXIMUM_MENTIONS) {
+    return { errorMessage: `Você pode mencionar no máximo ${MAXIMUM_MENTIONS} pessoas.` };
+  }
+
+  return { mentionedUserIds };
+}
 
 type NewPostRow = {
   body: string;
@@ -80,10 +107,17 @@ export async function createPost(
     return { errorMessage: "Escolha um dos valores da Uchôa para o elogio." };
   }
 
+  const mentionLookup = await lookUpMentions(body);
+  if ("errorMessage" in mentionLookup) {
+    return mentionLookup;
+  }
+
   const supabase = await createClient();
-  const { error } = await supabase
-    .from("posts")
-    .insert({ ...buildPostRow(body, postDetails), image_path: imagePath });
+  const { error } = await supabase.from("posts").insert({
+    ...buildPostRow(body, postDetails),
+    image_path: imagePath,
+    mentioned_user_ids: mentionLookup.mentionedUserIds,
+  });
 
   if (error?.code === CHECK_VIOLATION_ERROR_CODE && error.message.includes("posts_no_self_praise_check")) {
     return { errorMessage: "Você não pode elogiar a si mesmo." };
@@ -281,8 +315,15 @@ export async function addComment(postId: string, rawBody: string): Promise<FormS
     return { errorMessage: `O comentário pode ter no máximo ${MAXIMUM_COMMENT_LENGTH} caracteres.` };
   }
 
+  const mentionLookup = await lookUpMentions(body);
+  if ("errorMessage" in mentionLookup) {
+    return mentionLookup;
+  }
+
   const supabase = await createClient();
-  const { error } = await supabase.from("comments").insert({ post_id: postId, body });
+  const { error } = await supabase
+    .from("comments")
+    .insert({ post_id: postId, body, mentioned_user_ids: mentionLookup.mentionedUserIds });
 
   if (error) {
     console.error(`Failed to add comment to post ${postId}`, error);
