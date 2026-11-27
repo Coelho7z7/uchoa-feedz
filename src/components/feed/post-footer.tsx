@@ -12,6 +12,7 @@ type PostFooterProps = {
   postId: string;
   reactions: ReactionSummary;
   comments: FeedComment[];
+  canModerateComments: boolean;
 };
 
 function describeCommentCount(commentCount: number) {
@@ -21,7 +22,7 @@ function describeCommentCount(commentCount: number) {
   return commentCount === 1 ? "1 comentário" : `${commentCount} comentários`;
 }
 
-export function PostFooter({ postId, reactions, comments }: PostFooterProps) {
+export function PostFooter({ postId, reactions, comments, canModerateComments }: PostFooterProps) {
   const [isCommentSectionOpen, setIsCommentSectionOpen] = useState(false);
 
   return (
@@ -41,7 +42,9 @@ export function PostFooter({ postId, reactions, comments }: PostFooterProps) {
           {describeCommentCount(comments.length)}
         </button>
       </div>
-      {isCommentSectionOpen && <CommentSection postId={postId} comments={comments} />}
+      {isCommentSectionOpen && (
+        <CommentSection postId={postId} comments={comments} canModerate={canModerateComments} />
+      )}
     </div>
   );
 }
