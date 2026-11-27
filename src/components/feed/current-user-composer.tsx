@@ -1,12 +1,8 @@
-import { PostComposer, type ComposerMode } from "@/components/feed/post-composer";
+import { PostComposer } from "@/components/feed/post-composer";
 import { getCurrentProfile } from "@/lib/auth";
 import { getColleagues } from "@/lib/feed";
 
-type CurrentUserComposerProps = {
-  modes?: readonly ComposerMode[];
-};
-
-export async function CurrentUserComposer({ modes }: CurrentUserComposerProps) {
+export async function CurrentUserComposer() {
   const profile = await getCurrentProfile();
   const colleagues = await getColleagues(profile.id);
   return (
@@ -16,7 +12,6 @@ export async function CurrentUserComposer({ modes }: CurrentUserComposerProps) {
       avatarUrl={profile.avatar_url}
       colleagues={colleagues}
       isAdmin={profile.role === "admin"}
-      modes={modes}
     />
   );
 }

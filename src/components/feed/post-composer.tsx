@@ -57,7 +57,7 @@ const COMPOSER_MODES = [
   },
 ] as const;
 
-export type ComposerMode = (typeof COMPOSER_MODES)[number]["mode"];
+type ComposerMode = (typeof COMPOSER_MODES)[number]["mode"];
 
 type SelectedImage = {
   file: File;
@@ -70,16 +70,12 @@ type PostComposerProps = {
   avatarUrl: string | null;
   colleagues: FeedAuthor[];
   isAdmin: boolean;
-  modes?: readonly ComposerMode[];
 };
 
-export function PostComposer({ currentUserId, fullName, avatarUrl, colleagues, isAdmin, modes }: PostComposerProps) {
-  const availableModes = COMPOSER_MODES.filter(
-    (composerMode) => (isAdmin || !composerMode.isAdminOnly) && (!modes || modes.includes(composerMode.mode)),
-  );
-  const defaultMode = availableModes[0].mode;
+export function PostComposer({ currentUserId, fullName, avatarUrl, colleagues, isAdmin }: PostComposerProps) {
+  const availableModes = COMPOSER_MODES.filter((composerMode) => isAdmin || !composerMode.isAdminOnly);
   const [isExpanded, setIsExpanded] = useState(false);
-  const [mode, setMode] = useState<ComposerMode>(defaultMode);
+  const [mode, setMode] = useState<ComposerMode>("post");
   const activeMode = COMPOSER_MODES.find((composerMode) => composerMode.mode === mode) ?? COMPOSER_MODES[0];
   const [postBody, setPostBody] = useState("");
   const [praisedColleague, setPraisedColleague] = useState<FeedAuthor | null>(null);
@@ -95,7 +91,6 @@ export function PostComposer({ currentUserId, fullName, avatarUrl, colleagues, i
   const hasContent = postBody.trim().length > 0 || (mode === "post" && selectedImage !== null);
   const canPublish = hasContent && (!isPraise || hasPraiseDetails) && !isPublishing;
   const firstName = fullName.split(" ")[0];
-  const canSwitchToPraise = defaultMode !== "praise" && availableModes.some(({ mode: composerMode }) => composerMode === "praise");
 
   useEffect(() => {
     if (!selectedImage) {
@@ -104,7 +99,7 @@ export function PostComposer({ currentUserId, fullName, avatarUrl, colleagues, i
     return () => URL.revokeObjectURL(selectedImage.previewUrl);
   }, [selectedImage]);
 
-  function expandComposer(nextMode: ComposerMode = defaultMode) {
+  function expandComposer(nextMode: ComposerMode = "post") {
     setMode(nextMode);
     setIsExpanded(true);
   }
@@ -116,7 +111,7 @@ export function PostComposer({ currentUserId, fullName, avatarUrl, colleagues, i
     setPraiseValue(null);
     setSelectedImage(null);
     setErrorMessage(undefined);
-    setMode(defaultMode);
+    setMode("post");
     setIsExpanded(false);
   }
 
@@ -220,14 +215,12 @@ export function PostComposer({ currentUserId, fullName, avatarUrl, colleagues, i
           onClick={() => expandComposer()}
           className="h-11 min-w-0 flex-1 truncate rounded-full bg-canvas px-4 text-left text-[0.95rem] text-muted-foreground transition-colors duration-150 outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50"
         >
-          {defaultMode === "praise" ? `Quem merece um elogio hoje, ${firstName}?` : `Compartilhe uma novidade, ${firstName}`}
+          Compartilhe uma novidade, {firstName}
         </button>
-        {canSwitchToPraise && (
-          <Button type="button" variant="ghost" onClick={() => expandComposer("praise")} className="h-10 px-3 text-muted-foreground">
-            <Award />
-            <span className="sr-only sm:not-sr-only">Elogio</span>
-          </Button>
-        )}
+        <Button type="button" variant="ghost" onClick={() => expandComposer("praise")} className="h-10 px-3 text-muted-foreground">
+          <Award />
+          <span className="sr-only sm:not-sr-only">Elogio</span>
+        </Button>
         <Button
           type="button"
           variant="ghost"
