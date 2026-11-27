@@ -1,6 +1,7 @@
 import { Megaphone, Pin } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import { DepartmentBadge } from "@/components/department-badge";
 import { PostFooter } from "@/components/feed/post-footer";
 import { PostMenu } from "@/components/feed/post-menu";
 import { PraiseBanner } from "@/components/feed/praise-banner";
@@ -49,13 +50,14 @@ export function PostCard({ post, viewerIsAdmin }: PostCardProps) {
           <UserAvatar fullName={post.author.full_name} avatarUrl={post.author.avatar_url} size="lg" />
         </Link>
         <div className="min-w-0 flex-1">
-          <p className="truncate font-semibold">
+          <p className="flex min-w-0 items-center gap-1.5 font-semibold">
             <Link
               href={`/people/${post.author.id}`}
-              className="underline-offset-4 outline-none hover:underline focus-visible:underline"
+              className="truncate underline-offset-4 outline-none hover:underline focus-visible:underline"
             >
               {post.author.full_name}
             </Link>
+            <DepartmentBadge department={post.author.department} />
           </p>
           <p className="truncate text-sm text-muted-foreground">
             {post.author.job_title && <span>{post.author.job_title} · </span>}

@@ -1,3 +1,4 @@
+import type { Department } from "@/lib/departments";
 import { POST_IMAGES_BUCKET } from "@/lib/post-images";
 import type { PraiseValue } from "@/lib/praise";
 import { createClient } from "@/lib/supabase/server";
@@ -11,6 +12,7 @@ export type FeedAuthor = {
   id: string;
   full_name: string;
   job_title: string | null;
+  department: Department | null;
   avatar_url: string | null;
 };
 
@@ -58,7 +60,7 @@ type PostRow = {
   comments: { id: string; body: string; created_at: string; author: FeedAuthor }[];
 };
 
-export const AUTHOR_COLUMNS = "id, full_name, job_title, avatar_url";
+export const AUTHOR_COLUMNS = "id, full_name, job_title, department, avatar_url";
 
 export type FeedFilters = {
   kind?: PostKind;

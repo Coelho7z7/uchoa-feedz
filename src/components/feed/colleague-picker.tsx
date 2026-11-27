@@ -1,5 +1,6 @@
 "use client";
 
+import { DepartmentBadge } from "@/components/department-badge";
 import {
   Combobox,
   ComboboxContent,
@@ -34,12 +35,13 @@ export function ColleaguePicker({ id, colleagues, selectedColleague, onSelectedC
           {(colleague: FeedAuthor) => (
             <ComboboxItem key={colleague.id} value={colleague} className="gap-2.5 py-1.5">
               <UserAvatar fullName={colleague.full_name} avatarUrl={colleague.avatar_url} size="sm" />
-              <span className="min-w-0">
+              <span className="min-w-0 flex-1">
                 <span className="block truncate font-medium">{colleague.full_name}</span>
                 {colleague.job_title && (
                   <span className="block truncate text-xs text-muted-foreground">{colleague.job_title}</span>
                 )}
               </span>
+              <DepartmentBadge department={colleague.department} />
             </ComboboxItem>
           )}
         </ComboboxList>

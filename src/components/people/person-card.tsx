@@ -1,10 +1,12 @@
 import { BriefcaseBusiness, Cake, Mail, type LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
+import { DEPARTMENT_STYLES, DepartmentBadge } from "@/components/department-badge";
 import { PRAISE_VALUE_ICONS } from "@/components/feed/praise-value-icons";
 import { AvatarUploader } from "@/components/people/avatar-uploader";
 import { UserAvatar } from "@/components/user-avatar";
 import type { Birthday, PersonProfile } from "@/lib/people";
 import { PRAISE_VALUES, type PraiseValue } from "@/lib/praise";
+import { cn } from "@/lib/utils";
 
 const hireDateFormatter = new Intl.DateTimeFormat("pt-BR", { month: "long", year: "numeric", timeZone: "UTC" });
 const birthdayFormatter = new Intl.DateTimeFormat("pt-BR", { day: "numeric", month: "long", timeZone: "UTC" });
@@ -24,66 +26,85 @@ export function PersonCard({ personProfile, praiseCounts, isViewer }: PersonCard
   const totalPraiseCount = Object.values(praiseCounts).reduce((total, praiseCount) => total + praiseCount, 0);
   const receivedValues = PRAISE_VALUES.filter(({ value }) => praiseCounts[value] > 0);
 
+  const departmentStyle = personProfile.department ? DEPARTMENT_STYLES[personProfile.department] : null;
+  const DepartmentIcon = departmentStyle?.icon;
+
   return (
-    <section className="rounded-2xl bg-background p-5 shadow-xs ring-1 ring-black/5 sm:p-6">
-      {isViewer ? (
-        <AvatarUploader
-          userId={personProfile.id}
-          fullName={personProfile.full_name}
-          avatarUrl={personProfile.avatar_url}
-        />
-      ) : (
-        <UserAvatar
-          fullName={personProfile.full_name}
-          avatarUrl={personProfile.avatar_url}
-          className="size-24 [&_[data-slot=avatar-fallback]]:text-3xl"
-        />
-      )}
-      <h1 className="mt-4 text-2xl font-semibold tracking-tight font-stretch-[110%]">{personProfile.full_name}</h1>
-      <p className="text-muted-foreground">{personProfile.job_title ?? "Cargo não informado"}</p>
+    <section className="overflow-hidden rounded-2xl bg-background shadow-xs ring-1 ring-black/5">
+      <div
+        aria-hidden
+        className={cn(
+          "relative h-24 bg-linear-to-br",
+          departmentStyle?.bannerClassName ?? "from-[#2764af] to-[#01081a]",
+        )}
+      >
+        {DepartmentIcon && (
+          <DepartmentIcon className="absolute -right-4 -bottom-8 size-36 -rotate-12 text-white/20" strokeWidth={1.5} />
+        )}
+      </div>
+      <div className="px-5 pb-5 sm:px-6 sm:pb-6">
+        <div className="relative -mt-12 [&_[data-slot=avatar]]:ring-4 [&_[data-slot=avatar]]:ring-background">
+          {isViewer ? (
+            <AvatarUploader
+              userId={personProfile.id}
+              fullName={personProfile.full_name}
+              avatarUrl={personProfile.avatar_url}
+            />
+          ) : (
+            <UserAvatar
+              fullName={personProfile.full_name}
+              avatarUrl={personProfile.avatar_url}
+              className="size-24 [&_[data-slot=avatar-fallback]]:text-3xl"
+            />
+          )}
+        </div>
+        <h1 className="mt-4 text-2xl font-semibold tracking-tight font-stretch-[110%]">{personProfile.full_name}</h1>
+        <p className="text-muted-foreground">{personProfile.job_title ?? "Cargo não informado"}</p>
+        <DepartmentBadge department={personProfile.department} withLabel className="mt-3" />
 
-      <dl className="mt-5 space-y-3 text-sm">
-        {personProfile.hireDate && (
-          <PersonDetail icon={BriefcaseBusiness} label="Na Uchôa desde">
-            {hireDateFormatter.format(new Date(`${personProfile.hireDate}T00:00:00Z`))}
+        <dl className="mt-5 space-y-3 text-sm">
+          {personProfile.hireDate && (
+            <PersonDetail icon={BriefcaseBusiness} label="Na Uchôa desde">
+              {hireDateFormatter.format(new Date(`${personProfile.hireDate}T00:00:00Z`))}
+            </PersonDetail>
+          )}
+          {personProfile.birthday && (
+            <PersonDetail icon={Cake} label="Aniversário">
+              {formatBirthday(personProfile.birthday)}
+            </PersonDetail>
+          )}
+          <PersonDetail icon={Mail} label="E-mail">
+            <a
+              href={`mailto:${personProfile.email}`}
+              className="break-all text-primary underline-offset-4 outline-none hover:underline focus-visible:underline"
+            >
+              {personProfile.email}
+            </a>
           </PersonDetail>
-        )}
-        {personProfile.birthday && (
-          <PersonDetail icon={Cake} label="Aniversário">
-            {formatBirthday(personProfile.birthday)}
-          </PersonDetail>
-        )}
-        <PersonDetail icon={Mail} label="E-mail">
-          <a
-            href={`mailto:${personProfile.email}`}
-            className="break-all text-primary underline-offset-4 outline-none hover:underline focus-visible:underline"
-          >
-            {personProfile.email}
-          </a>
-        </PersonDetail>
-      </dl>
+        </dl>
 
-      <div className="mt-5 border-t pt-5">
-        <p className="text-sm font-medium">
-          {totalPraiseCount === 1 ? "1 elogio recebido" : `${totalPraiseCount} elogios recebidos`}
-        </p>
-        {receivedValues.length > 0 && (
-          <ul className="mt-3 flex flex-wrap gap-2">
-            {receivedValues.map(({ value, label }) => {
-              const ValueIcon = PRAISE_VALUE_ICONS[value];
-              return (
-                <li
-                  key={value}
-                  className="flex h-7 items-center gap-1.5 rounded-full bg-primary/8 px-2.5 text-xs font-medium text-primary"
-                >
-                  <ValueIcon className="size-3.5" />
-                  {label}
-                  <span className="tabular-nums text-primary/70">{praiseCounts[value]}</span>
-                </li>
-              );
-            })}
-          </ul>
-        )}
+        <div className="mt-5 border-t pt-5">
+          <p className="text-sm font-medium">
+            {totalPraiseCount === 1 ? "1 elogio recebido" : `${totalPraiseCount} elogios recebidos`}
+          </p>
+          {receivedValues.length > 0 && (
+            <ul className="mt-3 flex flex-wrap gap-2">
+              {receivedValues.map(({ value, label }) => {
+                const ValueIcon = PRAISE_VALUE_ICONS[value];
+                return (
+                  <li
+                    key={value}
+                    className="flex h-7 items-center gap-1.5 rounded-full bg-primary/8 px-2.5 text-xs font-medium text-primary"
+                  >
+                    <ValueIcon className="size-3.5" />
+                    {label}
+                    <span className="tabular-nums text-primary/70">{praiseCounts[value]}</span>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </div>
       </div>
     </section>
   );
