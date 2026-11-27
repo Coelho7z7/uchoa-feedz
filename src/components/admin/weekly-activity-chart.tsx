@@ -1,3 +1,4 @@
+import { formatDayAndMonth } from "@/lib/company-calendar";
 import type { WeeklyEngagement } from "@/lib/hr-insights";
 import { cn } from "@/lib/utils";
 
@@ -8,11 +9,6 @@ const ACTIVITY_COLUMNS = [
   { key: "reactionCount", label: "Reações" },
   { key: "voteCount", label: "Votos em enquetes" },
 ] as const satisfies { key: keyof WeeklyEngagement; label: string }[];
-
-function formatWeekStart(weekStart: string) {
-  const [, month, day] = weekStart.split("-");
-  return `${day}/${month}`;
-}
 
 function describePeople(peopleCount: number) {
   return peopleCount === 1 ? "1 pessoa ativa" : `${peopleCount} pessoas ativas`;
@@ -49,7 +45,7 @@ export function WeeklyActivityChart({ weeks }: WeeklyActivityChartProps) {
 
       <div
         role="img"
-        aria-label={`Pessoas ativas por semana, de ${formatWeekStart(weeks[0].weekStart)} até a semana atual`}
+        aria-label={`Pessoas ativas por semana, de ${formatDayAndMonth(weeks[0].weekStart)} até a semana atual`}
         className="relative ml-7 h-48"
       >
         {axisTicks.map((tick) => (
@@ -94,7 +90,7 @@ export function WeeklyActivityChart({ weeks }: WeeklyActivityChartProps) {
           <li key={week.weekStart} className="relative h-4 flex-1">
             {(lastWeekIndex - weekIndex) % weeksBetweenLabels === 0 && (
               <span className="absolute left-1/2 -translate-x-1/2 whitespace-nowrap">
-                {weekIndex === lastWeekIndex ? "Atual" : formatWeekStart(week.weekStart)}
+                {weekIndex === lastWeekIndex ? "Atual" : formatDayAndMonth(week.weekStart)}
               </span>
             )}
           </li>
@@ -122,7 +118,7 @@ export function WeeklyActivityChart({ weeks }: WeeklyActivityChartProps) {
               {weeks.map((week, weekIndex) => (
                 <tr key={week.weekStart} className="border-b last:border-0">
                   <td className="py-2 pr-3">
-                    {formatWeekStart(week.weekStart)}
+                    {formatDayAndMonth(week.weekStart)}
                     {weekIndex === lastWeekIndex && <span className="text-muted-foreground"> (atual)</span>}
                   </td>
                   <td className="px-3 py-2 text-right font-medium">{week.activePeopleCount}</td>
@@ -158,7 +154,7 @@ function WeekTooltip({ week, isCurrentWeek, alignment }: WeekTooltipProps) {
       )}
     >
       <p className="text-muted-foreground">
-        Semana de {formatWeekStart(week.weekStart)}
+        Semana de {formatDayAndMonth(week.weekStart)}
         {isCurrentWeek && ", em andamento"}
       </p>
       <p className="mt-0.5 text-sm font-semibold">{describePeople(week.activePeopleCount)}</p>
