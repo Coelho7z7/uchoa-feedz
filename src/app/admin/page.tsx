@@ -5,9 +5,10 @@ import { InvitePersonForm } from "@/components/admin/invite-person-form";
 import { TeamDirectory } from "@/components/admin/team-directory";
 import { AppShell } from "@/components/app-shell";
 import { MoodSummaryCard } from "@/components/mood/mood-summary-card";
+import { MoodTrendChart } from "@/components/mood/mood-trend-chart";
 import { getCurrentProfile } from "@/lib/auth";
 import { getHrInsights, parseInsightWeekCount } from "@/lib/hr-insights";
-import { getMoodSummary } from "@/lib/mood-checkins";
+import { getMoodSummary, getMoodTrend } from "@/lib/mood-checkins";
 import { isAdminClientConfigured } from "@/lib/supabase/admin";
 import { getTeamMembers } from "@/lib/team";
 
@@ -75,8 +76,13 @@ async function Insights({
 }
 
 async function MoodSummary() {
-  const { periodInDays, rows } = await getMoodSummary();
-  return <MoodSummaryCard periodInDays={periodInDays} rows={rows} />;
+  const [{ periodInDays, rows }, moodTrend] = await Promise.all([getMoodSummary(), getMoodTrend()]);
+  return (
+    <div className="space-y-4">
+      <MoodSummaryCard periodInDays={periodInDays} rows={rows} />
+      <MoodTrendChart weeks={moodTrend} />
+    </div>
+  );
 }
 
 function TeamSkeleton() {
