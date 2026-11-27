@@ -3,8 +3,10 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { AppShell } from "@/components/app-shell";
 import { PostCard } from "@/components/feed/post-card";
+import { BadgeCollection } from "@/components/people/badge-collection";
 import { PersonCard } from "@/components/people/person-card";
 import { getCurrentProfile } from "@/lib/auth";
+import { getPersonBadges } from "@/lib/badges";
 import { getFeedPosts } from "@/lib/feed";
 import { getPersonProfile, getReceivedPraiseCounts, isPersonId } from "@/lib/people";
 
@@ -38,6 +40,7 @@ async function PersonProfileContent({ personId }: { personId: string }) {
     notFound();
   }
 
+  const badges = await getPersonBadges(personProfile.id, personProfile.hireDate, praiseCounts);
   const isViewer = personProfile.id === viewer.id;
   const firstName = personProfile.full_name.split(" ")[0];
 
@@ -46,30 +49,33 @@ async function PersonProfileContent({ personId }: { personId: string }) {
       <div className="lg:sticky lg:top-10">
         <PersonCard personProfile={personProfile} praiseCounts={praiseCounts} isViewer={isViewer} />
       </div>
-      <section aria-labelledby="received-praise-title" className="min-w-0 space-y-4">
-        <h2 id="received-praise-title" className="text-lg font-semibold tracking-tight">
-          Elogios recebidos
-        </h2>
-        {receivedPraise.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-black/10 px-6 py-14 text-center">
-            <p className="font-semibold">
-              {isViewer ? "Você ainda não recebeu elogios" : `${firstName} ainda não recebeu elogios`}
-            </p>
-            {!isViewer && (
-              <Link
-                href="/praise"
-                className="mt-1 inline-block text-sm text-primary underline-offset-4 outline-none hover:underline focus-visible:underline"
-              >
-                Que tal ser a primeira pessoa a elogiar?
-              </Link>
-            )}
-          </div>
-        ) : (
-          receivedPraise.map((post) => (
-            <PostCard key={post.id} post={post} viewerIsAdmin={viewer.role === "admin"} />
-          ))
-        )}
-      </section>
+      <div className="min-w-0 space-y-6">
+        <BadgeCollection badges={badges} firstName={firstName} isViewer={isViewer} />
+        <section aria-labelledby="received-praise-title" className="space-y-4">
+          <h2 id="received-praise-title" className="text-lg font-semibold tracking-tight">
+            Elogios recebidos
+          </h2>
+          {receivedPraise.length === 0 ? (
+            <div className="rounded-2xl border border-dashed border-black/10 px-6 py-14 text-center">
+              <p className="font-semibold">
+                {isViewer ? "Você ainda não recebeu elogios" : `${firstName} ainda não recebeu elogios`}
+              </p>
+              {!isViewer && (
+                <Link
+                  href="/praise"
+                  className="mt-1 inline-block text-sm text-primary underline-offset-4 outline-none hover:underline focus-visible:underline"
+                >
+                  Que tal ser a primeira pessoa a elogiar?
+                </Link>
+              )}
+            </div>
+          ) : (
+            receivedPraise.map((post) => (
+              <PostCard key={post.id} post={post} viewerIsAdmin={viewer.role === "admin"} />
+            ))
+          )}
+        </section>
+      </div>
     </div>
   );
 }
