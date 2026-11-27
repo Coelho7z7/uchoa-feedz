@@ -143,10 +143,6 @@ const BADGE_DEFINITIONS: BadgeDefinition[] = [
   ),
 ];
 
-export function getBadgePraiseValue(badgeId: BadgeId): PraiseValue | null {
-  return PRAISE_VALUES.find(({ value }) => badgeId === `value_${value}`)?.value ?? null;
-}
-
 export async function getPersonBadges(
   personId: string,
   hireDate: string | null,
