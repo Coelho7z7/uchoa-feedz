@@ -5,6 +5,7 @@ import { useState, useTransition, type FormEvent, type KeyboardEvent } from "rea
 import { toast } from "sonner";
 import { addComment, deleteComment } from "@/app/feed/actions";
 import { DepartmentBadge } from "@/components/department-badge";
+import { MentionTextarea } from "@/components/feed/mention-textarea";
 import { FormError } from "@/components/form-error";
 import { MentionText } from "@/components/mention-text";
 import { RelativeTime } from "@/components/relative-time";
@@ -20,7 +21,6 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
-import { Textarea } from "@/components/ui/textarea";
 import { UserAvatar } from "@/components/user-avatar";
 import type { FeedComment } from "@/lib/feed";
 import { cn } from "@/lib/utils";
@@ -97,10 +97,11 @@ export function CommentSection({ postId, comments, canModerate }: CommentSection
         <label htmlFor={`comment-${postId}`} className="sr-only">
           Escreva um comentário
         </label>
-        <Textarea
+        <MentionTextarea
           id={`comment-${postId}`}
           value={commentBody}
-          onChange={(event) => setCommentBody(event.target.value)}
+          onValueChange={setCommentBody}
+          containerClassName="min-w-0 flex-1"
           onKeyDown={handleKeyDown}
           placeholder="Escreva um comentário"
           maxLength={1000}
