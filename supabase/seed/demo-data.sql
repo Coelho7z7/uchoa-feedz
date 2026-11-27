@@ -135,6 +135,21 @@ values
   ('de00aaaa-0000-4000-8000-000000000007', 'de000000-0000-4000-8000-000000000007', 'Valeu, Eduardo! Trabalho do time todo.', now() - interval '20 hours'),
   ('de00aaaa-0000-4000-8000-000000000003', 'de000000-0000-4000-8000-000000000002', 'Já repassei para as equipes das duas obras.', now() - interval '1 day');
 
+-- Mentions keep "@Full Name" in the text and who it points to in mentioned_user_ids.
+insert into public.posts (id, author_id, kind, body, mentioned_user_ids, created_at)
+values (
+  'de00aaaa-0000-4000-8000-000000000016', 'de000000-0000-4000-8000-000000000013', 'post',
+  'Treinamento de NR-35 na quinta, às 8h, na sede. @Carlos Henrique Lima e @Rafael Martins, contem com as equipes de vocês.',
+  '{de000000-0000-4000-8000-000000000002,de000000-0000-4000-8000-000000000005}', now() - interval '6 hours'
+);
+
+insert into public.comments (post_id, author_id, body, mentioned_user_ids, created_at)
+values (
+  'de00aaaa-0000-4000-8000-000000000004', 'de000000-0000-4000-8000-000000000006',
+  '@Fernanda Oliveira, me manda o cronograma da aprovação que eu já atualizo o planejamento.',
+  '{de000000-0000-4000-8000-000000000004}', now() - interval '3 days 2 hours'
+);
+
 -- Reactions: each demo person reacts to about a third of the posts.
 insert into public.post_reactions (post_id, user_id, kind, created_at)
 select
@@ -176,6 +191,25 @@ select
   'suggestion',
   'Quando mudar alguma prioridade, avisa a obra também pelo grupo? Às vezes a informação chega só no dia seguinte.',
   now() - interval '3 days'
+from public.profiles
+where profiles.email not like '%@demo.uchoa.local';
+
+insert into public.feedback_replies (feedback_id, author_id, body, created_at)
+select
+  feedbacks.id,
+  feedbacks.author_id,
+  'Só para dar um exemplo: a troca de prioridade da laje desta semana chegou na obra no fim da tarde.',
+  now() - interval '2 days 20 hours'
+from public.feedbacks
+where feedbacks.author_id = 'de000000-0000-4000-8000-000000000002' and feedbacks.kind = 'suggestion';
+
+insert into public.posts (author_id, kind, body, mentioned_user_ids, created_at)
+select
+  'de000000-0000-4000-8000-000000000011',
+  'post',
+  'Quem quiser entender como o Uchôa Feedz foi configurado, fala com @' || profiles.full_name || '. Foi quem tocou o projeto!',
+  array[profiles.id],
+  now() - interval '20 minutes'
 from public.profiles
 where profiles.email not like '%@demo.uchoa.local';
 
