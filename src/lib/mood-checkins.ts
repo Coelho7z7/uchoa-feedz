@@ -58,3 +58,24 @@ export async function getMoodSummary(): Promise<{ periodInDays: number; rows: Mo
     })),
   };
 }
+
+export type MoodTrendWeek = {
+  weekStart: string;
+  // Null when fewer than 3 people answered that week, so nobody can be identified.
+  averageMood: number | null;
+};
+
+export async function getMoodTrend(): Promise<MoodTrendWeek[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("get_mood_trend");
+
+  if (error) {
+    throw new Error(`Failed to load the mood trend: ${error.message}`);
+  }
+
+  const trendRows: { week_start: string; average_mood: number | null }[] = data ?? [];
+  return trendRows.map((trendRow) => ({
+    weekStart: trendRow.week_start,
+    averageMood: trendRow.average_mood === null ? null : Number(trendRow.average_mood),
+  }));
+}

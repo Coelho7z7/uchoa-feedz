@@ -45,3 +45,9 @@ export function formatCompanyMonth() {
 export function getCompanyMonthStart() {
   return `${getCompanyToday().slice(0, 7)}-01T00:00:00-03:00`;
 }
+
+// Formats a "YYYY-MM-DD" day from the database as "DD/MM", without going through time zones.
+export function formatDayAndMonth(isoDate: string) {
+  const [, month, day] = isoDate.split("-");
+  return `${day}/${month}`;
+}
