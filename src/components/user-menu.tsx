@@ -28,10 +28,10 @@ export function UserMenu({ profileId, fullName, email, avatarUrl }: UserMenuProp
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger className="flex items-center gap-2 rounded-full p-1 text-sm transition-colors duration-150 outline-none hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-white/60 data-popup-open:bg-white/10 sm:pr-3">
+      <DropdownMenuTrigger className="flex items-center gap-2 rounded-full p-1 text-sm transition-colors duration-150 outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 data-popup-open:bg-muted sm:pr-3">
         <UserAvatar fullName={fullName} avatarUrl={avatarUrl} />
         <span className="sr-only max-w-48 truncate font-medium sm:not-sr-only">{fullName}</span>
-        <ChevronDown className="hidden size-4 shrink-0 text-white/55 sm:block" />
+        <ChevronDown className="hidden size-4 shrink-0 text-muted-foreground sm:block" />
       </DropdownMenuTrigger>
       <DropdownMenuContent side="bottom" align="end" className="w-60">
         <DropdownMenuGroup>
