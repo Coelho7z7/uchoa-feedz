@@ -5,14 +5,15 @@ import { DepartmentHighlightCard } from "@/components/departments/department-hig
 import { CurrentUserComposer } from "@/components/feed/current-user-composer";
 import { FeedLiveUpdates } from "@/components/feed/feed-live-updates";
 import { FeedSkeleton } from "@/components/feed/feed-skeleton";
+import { LoadMorePostsLink } from "@/components/feed/load-more-posts-link";
 import { PostCard } from "@/components/feed/post-card";
 import { getCurrentProfile } from "@/lib/auth";
 import { getUpcomingCelebrations } from "@/lib/celebrations";
 import { formatCompanyMonth, formatCompanyToday, getCompanyGreeting } from "@/lib/company-calendar";
 import { getMonthlyDepartmentRanking } from "@/lib/department-ranking";
-import { getFeedPosts } from "@/lib/feed";
+import { canLoadMorePosts, FEED_PAGE_SIZE, getFeedPosts, parseFeedSize } from "@/lib/feed";
 
-export default function Home() {
+export default function Home({ searchParams }: PageProps<"/">) {
   return (
     <AppShell activeHref="/">
       <div className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 sm:py-10">
@@ -26,7 +27,7 @@ export default function Home() {
               <CurrentUserComposer />
             </Suspense>
             <Suspense fallback={<FeedSkeleton />}>
-              <Feed />
+              <Feed searchParams={searchParams} />
             </Suspense>
           </main>
           <aside className="order-first space-y-4 lg:sticky lg:top-26 lg:order-none">
@@ -65,9 +66,11 @@ async function UpcomingCelebrations() {
   return <CelebrationsCard celebrations={celebrations} />;
 }
 
-async function Feed() {
+async function Feed({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
+  const { posts: requestedSize } = await searchParams;
+  const feedSize = parseFeedSize(requestedSize);
   const profile = await getCurrentProfile();
-  const posts = await getFeedPosts(profile.id);
+  const posts = await getFeedPosts(profile.id, { limit: feedSize });
 
   if (posts.length === 0) {
     return (
@@ -83,6 +86,11 @@ async function Feed() {
       {posts.map((post) => (
         <PostCard key={post.id} post={post} viewerIsAdmin={profile.role === "admin"} />
       ))}
+      {canLoadMorePosts(feedSize, posts.length) && (
+        <div className="flex justify-center pt-2">
+          <LoadMorePostsLink href={`/?posts=${feedSize + FEED_PAGE_SIZE}`} />
+        </div>
+      )}
     </div>
   );
 }
