@@ -4,6 +4,7 @@ import { refresh } from "next/cache";
 import type { FormState } from "@/app/auth/actions";
 import { isDepartment } from "@/lib/departments";
 import type { PostKind } from "@/lib/feed";
+import { MAXIMUM_POLL_OPTION_LENGTH, MAXIMUM_POLL_OPTIONS, MINIMUM_POLL_OPTIONS } from "@/lib/polls";
 import { POST_IMAGES_BUCKET } from "@/lib/post-images";
 import { isPraiseValue } from "@/lib/praise";
 import { isReactionKind } from "@/lib/reactions";
@@ -99,6 +100,81 @@ export async function createPost(
   if (error) {
     console.error("Failed to create post", error);
     return { errorMessage: "Não foi possível publicar agora. Tente novamente." };
+  }
+
+  refresh();
+  return null;
+}
+
+export async function createPoll(rawQuestion: string, rawOptionLabels: string[]): Promise<FormState> {
+  const question = rawQuestion.trim();
+  const optionLabels = rawOptionLabels.map((optionLabel) => optionLabel.trim()).filter(Boolean);
+
+  if (!question) {
+    return { errorMessage: "Escreva a pergunta da enquete." };
+  }
+
+  if (question.length > MAXIMUM_POST_LENGTH) {
+    return { errorMessage: `A pergunta pode ter no máximo ${MAXIMUM_POST_LENGTH} caracteres.` };
+  }
+
+  if (optionLabels.length < MINIMUM_POLL_OPTIONS || optionLabels.length > MAXIMUM_POLL_OPTIONS) {
+    return { errorMessage: `A enquete precisa de ${MINIMUM_POLL_OPTIONS} a ${MAXIMUM_POLL_OPTIONS} opções.` };
+  }
+
+  if (optionLabels.some((optionLabel) => optionLabel.length > MAXIMUM_POLL_OPTION_LENGTH)) {
+    return { errorMessage: `Cada opção pode ter no máximo ${MAXIMUM_POLL_OPTION_LENGTH} caracteres.` };
+  }
+
+  const distinctLabels = new Set(optionLabels.map((optionLabel) => optionLabel.toLocaleLowerCase("pt-BR")));
+  if (distinctLabels.size !== optionLabels.length) {
+    return { errorMessage: "As opções precisam ser diferentes entre si." };
+  }
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("create_poll", { question, option_labels: optionLabels });
+
+  if (error) {
+    console.error("Failed to create poll", error);
+    return { errorMessage: "Não foi possível publicar a enquete. Tente novamente." };
+  }
+
+  refresh();
+  return null;
+}
+
+export async function castPollVote(postId: string, optionId: string | null): Promise<FormState> {
+  const supabase = await createClient();
+
+  // RLS only lets people change or remove their own vote, so these queries never touch anyone else's.
+  if (!optionId) {
+    const { error } = await supabase.from("poll_votes").delete().eq("post_id", postId);
+    if (error) {
+      console.error(`Failed to remove the vote on poll ${postId}`, error);
+      return { errorMessage: "Não foi possível retirar seu voto. Tente novamente." };
+    }
+    refresh();
+    return null;
+  }
+
+  const { data: changedVotes, error: changeError } = await supabase
+    .from("poll_votes")
+    .update({ option_id: optionId })
+    .eq("post_id", postId)
+    .select("post_id");
+
+  if (changeError) {
+    console.error(`Failed to change the vote on poll ${postId}`, changeError);
+    return { errorMessage: "Não foi possível registrar seu voto. Tente novamente." };
+  }
+
+  if (changedVotes.length === 0) {
+    const { error: castError } = await supabase.from("poll_votes").insert({ post_id: postId, option_id: optionId });
+    // A duplicate means another click already saved a vote, which the next refresh will show.
+    if (castError && castError.code !== "23505") {
+      console.error(`Failed to vote on poll ${postId}`, castError);
+      return { errorMessage: "Não foi possível registrar seu voto. Tente novamente." };
+    }
   }
 
   refresh();

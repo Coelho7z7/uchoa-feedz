@@ -30,7 +30,19 @@ export type FeedPraise =
   | { value: PraiseValue; recipient: FeedAuthor; department: null }
   | { value: PraiseValue; recipient: null; department: Department };
 
-export type PostKind = "post" | "praise" | "announcement";
+export type PostKind = "post" | "praise" | "announcement" | "poll";
+
+export type FeedPollOption = {
+  id: string;
+  label: string;
+  voteCount: number;
+};
+
+export type FeedPoll = {
+  options: FeedPollOption[];
+  voteCount: number;
+  myOptionId: string | null;
+};
 
 export type FeedPost = {
   id: string;
@@ -43,6 +55,7 @@ export type FeedPost = {
   author: FeedAuthor;
   isMine: boolean;
   praise: FeedPraise | null;
+  poll: FeedPoll | null;
   reactions: ReactionSummary;
   comments: FeedComment[];
 };
@@ -59,6 +72,8 @@ type PostRow = {
   praised_user: FeedAuthor | null;
   praised_department: Department | null;
   post_reactions: { user_id: string; kind: ReactionKind }[];
+  poll_options: { id: string; position: number; label: string }[];
+  poll_votes: { option_id: string; user_id: string }[];
   comments: { id: string; body: string; created_at: string; author: FeedAuthor }[];
 };
 
@@ -98,6 +113,8 @@ export async function getFeedPosts(currentUserId: string, filters: FeedFilters =
     author:profiles!author_id (${AUTHOR_COLUMNS}),
     praised_user:profiles!praised_user_id (${AUTHOR_COLUMNS}),
     post_reactions (user_id, kind),
+    poll_options!poll_options_post_id_fkey (id, position, label),
+    poll_votes!poll_votes_post_id_fkey (option_id, user_id),
     comments (id, body, created_at, author:profiles!author_id (${AUTHOR_COLUMNS}))`,
   );
 
@@ -142,6 +159,7 @@ export async function getFeedPosts(currentUserId: string, filters: FeedFilters =
     author: postRow.author,
     isMine: postRow.author.id === currentUserId,
     praise: toFeedPraise(postRow),
+    poll: postRow.kind === "poll" ? summarizePoll(postRow, currentUserId) : null,
     reactions: summarizeReactions(postRow.post_reactions, currentUserId),
     comments: postRow.comments.map((commentRow) => ({
       id: commentRow.id,
@@ -164,6 +182,20 @@ function toFeedPraise({ praise_value: value, praised_user: recipient, praised_de
   }
 
   return department ? { value, recipient: null, department } : null;
+}
+
+function summarizePoll({ poll_options: optionRows, poll_votes: voteRows }: PostRow, currentUserId: string): FeedPoll {
+  return {
+    options: [...optionRows]
+      .sort((first, second) => first.position - second.position)
+      .map((optionRow) => ({
+        id: optionRow.id,
+        label: optionRow.label,
+        voteCount: voteRows.filter((voteRow) => voteRow.option_id === optionRow.id).length,
+      })),
+    voteCount: voteRows.length,
+    myOptionId: voteRows.find((voteRow) => voteRow.user_id === currentUserId)?.option_id ?? null,
+  };
 }
 
 const IMAGE_URL_LIFETIME_IN_SECONDS = 60 * 60;
