@@ -1,4 +1,4 @@
-import { Award, Newspaper, PartyPopper, ShieldCheck, Users, type LucideIcon } from "lucide-react";
+import { Newspaper, PartyPopper, ShieldCheck, Users, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
 import { getCurrentProfile } from "@/lib/auth";
@@ -12,7 +12,6 @@ type NavigationItem = {
 
 const NAVIGATION_ITEMS = [
   { href: "/", label: "Mural", icon: Newspaper },
-  { href: "/praise", label: "Elogios", icon: Award },
   { href: "/people", label: "Pessoas", icon: Users },
   { href: "/celebrations", label: "Comemorações", icon: PartyPopper },
 ] as const satisfies NavigationItem[];
