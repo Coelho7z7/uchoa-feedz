@@ -2,12 +2,24 @@
 
 import { refresh } from "next/cache";
 import type { FormState } from "@/app/auth/actions";
+import { getCurrentProfile } from "@/lib/auth";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
 const MAXIMUM_NAME_LENGTH = 120;
 const MAXIMUM_JOB_TITLE_LENGTH = 120;
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const INSUFFICIENT_PRIVILEGE_ERROR_CODE = "42501";
+
+const INVITE_ERROR_MESSAGES: Record<string, string> = {
+  email_exists: "Já existe uma conta com esse e-mail.",
+  over_email_send_rate_limit: "O limite de e-mails por hora foi atingido. Tente de novo mais tarde.",
+  email_address_not_authorized:
+    "O servidor de e-mail padrão do Supabase só envia para a equipe do projeto. Configure um SMTP próprio para convidar.",
+};
+
+export type InviteFormState = { status: "success" | "error"; message: string } | null;
 
 function readOptionalText(formData: FormData, fieldName: string) {
   const value = String(formData.get(fieldName) ?? "").trim();
@@ -65,4 +77,42 @@ export async function updateTeamMember(
 
   refresh();
   return null;
+}
+
+export async function invitePerson(_previousState: InviteFormState, formData: FormData): Promise<InviteFormState> {
+  const profile = await getCurrentProfile();
+  if (profile.role !== "admin") {
+    return { status: "error", message: "Só o RH pode convidar pessoas." };
+  }
+
+  const email = String(formData.get("email") ?? "").trim().toLowerCase();
+  const fullName = readOptionalText(formData, "fullName");
+
+  if (!EMAIL_PATTERN.test(email)) {
+    return { status: "error", message: "Informe um e-mail válido." };
+  }
+
+  if (fullName && fullName.length > MAXIMUM_NAME_LENGTH) {
+    return { status: "error", message: `O nome pode ter no máximo ${MAXIMUM_NAME_LENGTH} caracteres.` };
+  }
+
+  const adminClient = createAdminClient();
+  if (!adminClient) {
+    return { status: "error", message: "Os convites por aqui ainda não foram configurados. Convide pelo painel do Supabase." };
+  }
+
+  const { error } = await adminClient.auth.admin.inviteUserByEmail(email, {
+    data: fullName ? { full_name: fullName } : undefined,
+  });
+
+  if (error) {
+    const knownErrorMessage = error.code ? INVITE_ERROR_MESSAGES[error.code] : undefined;
+    if (!knownErrorMessage) {
+      console.error(`Failed to invite ${email}`, error);
+    }
+    return { status: "error", message: knownErrorMessage ?? "Não foi possível enviar o convite. Tente novamente." };
+  }
+
+  refresh();
+  return { status: "success", message: `Convite enviado para ${email}.` };
 }
