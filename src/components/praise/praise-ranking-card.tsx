@@ -1,4 +1,5 @@
 import { Trophy } from "lucide-react";
+import Link from "next/link";
 import { UserAvatar } from "@/components/user-avatar";
 import type { PraiseRanking } from "@/lib/praise-ranking";
 import { cn } from "@/lib/utils";
@@ -32,28 +33,33 @@ export function PraiseRankingCard({ ranking }: PraiseRankingCardProps) {
               1 + ranking.entries.filter((otherEntry) => otherEntry.praiseCount > praiseCount).length;
             const isLeader = position === 1;
             return (
-              <li
-                key={recipient.id}
-                className={cn("flex items-center gap-3 rounded-xl p-2", isLeader && "bg-primary/8")}
-              >
-                <span
+              <li key={recipient.id}>
+                <Link
+                  href={`/people/${recipient.id}`}
                   className={cn(
-                    "w-4 shrink-0 text-center text-sm font-semibold tabular-nums",
-                    isLeader ? "text-primary" : "text-muted-foreground",
+                    "flex items-center gap-3 rounded-xl p-2 transition-colors duration-150 outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
+                    isLeader ? "bg-primary/8 hover:bg-primary/12" : "hover:bg-muted",
                   )}
                 >
-                  {position}
-                </span>
-                <UserAvatar fullName={recipient.full_name} avatarUrl={recipient.avatar_url} />
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-medium">{recipient.full_name}</p>
-                  {recipient.job_title && (
-                    <p className="truncate text-xs text-muted-foreground">{recipient.job_title}</p>
-                  )}
-                </div>
-                <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
-                  {praiseCount === 1 ? "1 elogio" : `${praiseCount} elogios`}
-                </span>
+                  <span
+                    className={cn(
+                      "w-4 shrink-0 text-center text-sm font-semibold tabular-nums",
+                      isLeader ? "text-primary" : "text-muted-foreground",
+                    )}
+                  >
+                    {position}
+                  </span>
+                  <UserAvatar fullName={recipient.full_name} avatarUrl={recipient.avatar_url} />
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm font-medium">{recipient.full_name}</p>
+                    {recipient.job_title && (
+                      <p className="truncate text-xs text-muted-foreground">{recipient.job_title}</p>
+                    )}
+                  </div>
+                  <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
+                    {praiseCount === 1 ? "1 elogio" : `${praiseCount} elogios`}
+                  </span>
+                </Link>
               </li>
             );
           })}

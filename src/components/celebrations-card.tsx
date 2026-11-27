@@ -1,4 +1,5 @@
 import { BriefcaseBusiness, Cake, PartyPopper } from "lucide-react";
+import Link from "next/link";
 import { UserAvatar } from "@/components/user-avatar";
 import type { Celebration } from "@/lib/celebrations";
 import { cn } from "@/lib/utils";
@@ -39,28 +40,33 @@ export function CelebrationsCard({ celebrations }: CelebrationsCardProps) {
           {celebrations.slice(0, MAXIMUM_VISIBLE_CELEBRATIONS).map((celebration) => {
             const CelebrationIcon = celebration.kind === "birthday" ? Cake : BriefcaseBusiness;
             return (
-              <li
-                key={`${celebration.kind}-${celebration.profileId}`}
-                className={cn("flex items-center gap-3 rounded-xl p-2", celebration.isToday && "bg-primary/8")}
-              >
-                <UserAvatar fullName={celebration.fullName} avatarUrl={celebration.avatarUrl} />
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-medium">{celebration.fullName}</p>
-                  <p className="flex items-center gap-1 truncate text-xs text-muted-foreground">
-                    <CelebrationIcon className="size-3.5 shrink-0" />
-                    {describeCelebration(celebration)}
-                  </p>
-                </div>
-                <span
+              <li key={`${celebration.kind}-${celebration.profileId}`}>
+                <Link
+                  href={`/people/${celebration.profileId}`}
                   className={cn(
-                    "shrink-0 text-xs",
-                    celebration.isToday ? "font-semibold text-primary" : "text-muted-foreground",
+                    "flex items-center gap-3 rounded-xl p-2 transition-colors duration-150 outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
+                    celebration.isToday ? "bg-primary/8 hover:bg-primary/12" : "hover:bg-muted",
                   )}
                 >
-                  {celebration.isToday
-                    ? "Hoje"
-                    : celebrationDateFormatter.format(new Date(`${celebration.date}T00:00:00Z`))}
-                </span>
+                  <UserAvatar fullName={celebration.fullName} avatarUrl={celebration.avatarUrl} />
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm font-medium">{celebration.fullName}</p>
+                    <p className="flex items-center gap-1 truncate text-xs text-muted-foreground">
+                      <CelebrationIcon className="size-3.5 shrink-0" />
+                      {describeCelebration(celebration)}
+                    </p>
+                  </div>
+                  <span
+                    className={cn(
+                      "shrink-0 text-xs",
+                      celebration.isToday ? "font-semibold text-primary" : "text-muted-foreground",
+                    )}
+                  >
+                    {celebration.isToday
+                      ? "Hoje"
+                      : celebrationDateFormatter.format(new Date(`${celebration.date}T00:00:00Z`))}
+                  </span>
+                </Link>
               </li>
             );
           })}
