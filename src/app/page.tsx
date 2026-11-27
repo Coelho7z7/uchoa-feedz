@@ -7,11 +7,13 @@ import { FeedLiveUpdates } from "@/components/feed/feed-live-updates";
 import { FeedSkeleton } from "@/components/feed/feed-skeleton";
 import { LoadMorePostsLink } from "@/components/feed/load-more-posts-link";
 import { PostCard } from "@/components/feed/post-card";
+import { MoodCheckinCard } from "@/components/mood/mood-checkin-card";
 import { getCurrentProfile } from "@/lib/auth";
 import { getUpcomingCelebrations } from "@/lib/celebrations";
 import { formatCompanyMonth, formatCompanyToday, getCompanyGreeting } from "@/lib/company-calendar";
 import { getMonthlyDepartmentRanking } from "@/lib/department-ranking";
 import { canLoadMorePosts, FEED_PAGE_SIZE, getFeedPosts, parseFeedSize } from "@/lib/feed";
+import { getTodayMood } from "@/lib/mood-checkins";
 
 export default function Home({ searchParams }: PageProps<"/">) {
   return (
@@ -31,6 +33,9 @@ export default function Home({ searchParams }: PageProps<"/">) {
             </Suspense>
           </main>
           <aside className="order-first space-y-4 lg:sticky lg:top-26 lg:order-none">
+            <Suspense fallback={<div className="h-20 animate-pulse rounded-2xl bg-background/70" />}>
+              <MoodCheckin />
+            </Suspense>
             <Suspense fallback={<div className="h-40 animate-pulse rounded-2xl bg-background/70" />}>
               <DepartmentHighlight />
             </Suspense>
@@ -54,6 +59,12 @@ async function Greeting() {
       <p className="mt-1 text-muted-foreground first-letter:uppercase">{formatCompanyToday()}</p>
     </div>
   );
+}
+
+async function MoodCheckin() {
+  const profile = await getCurrentProfile();
+  const todayMood = await getTodayMood(profile.id);
+  return <MoodCheckinCard todayMood={todayMood} />;
 }
 
 async function DepartmentHighlight() {
