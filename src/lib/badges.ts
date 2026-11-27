@@ -1,4 +1,7 @@
 import { getCompanyToday } from "@/lib/company-calendar";
+import { getMonthlyDepartmentRanking } from "@/lib/department-ranking";
+import type { DepartmentTeam } from "@/lib/department-team";
+import type { Department } from "@/lib/departments";
 import { PRAISE_VALUES, type PraiseValue } from "@/lib/praise";
 import { getMonthlyPraiseRanking } from "@/lib/praise-ranking";
 import { createClient } from "@/lib/supabase/server";
@@ -19,7 +22,13 @@ export type BadgeId =
   | "newcomer"
   | "veteran"
   | "pillar"
-  | `value_${PraiseValue}`;
+  | `value_${PraiseValue}`
+  | "team_highlight"
+  | "team_recognized"
+  | "team_inspiring"
+  | "team_generous"
+  | "team_united"
+  | "team_active";
 
 type BadgeStats = {
   isMonthLeader: boolean;
@@ -31,7 +40,15 @@ type BadgeStats = {
   yearsAtCompany: number;
 };
 
-type BadgeDefinition = {
+type TeamBadgeStats = {
+  isMonthLeader: boolean;
+  praiseReceivedCount: number;
+  praiseSentCount: number;
+  praiseWithinTeamCount: number;
+  postCount: number;
+};
+
+type BadgeDetails = {
   id: BadgeId;
   category: BadgeCategory;
   name: string;
@@ -39,10 +56,13 @@ type BadgeDefinition = {
   goal: number;
   // Some badges can only be held for a while (being new), so there is nothing to work towards.
   isHiddenUntilEarned?: boolean;
-  measure: (stats: BadgeStats) => number;
 };
 
-export type Badge = Omit<BadgeDefinition, "measure"> & {
+type BadgeDefinition<Stats = BadgeStats> = BadgeDetails & {
+  measure: (stats: Stats) => number;
+};
+
+export type Badge = BadgeDetails & {
   progress: number;
   isEarned: boolean;
 };
@@ -143,6 +163,65 @@ const BADGE_DEFINITIONS: BadgeDefinition[] = [
   ),
 ];
 
+const TEAM_BADGE_DEFINITIONS: BadgeDefinition<TeamBadgeStats>[] = [
+  {
+    id: "team_highlight",
+    category: "highlight",
+    name: "Setor destaque",
+    description: "Lidera o ranking de elogios deste mês",
+    goal: 1,
+    measure: (stats) => (stats.isMonthLeader ? 1 : 0),
+  },
+  {
+    id: "team_recognized",
+    category: "recognition",
+    name: "Time reconhecido",
+    description: "Recebeu 10 elogios",
+    goal: 10,
+    measure: (stats) => stats.praiseReceivedCount,
+  },
+  {
+    id: "team_inspiring",
+    category: "recognition",
+    name: "Time inspirador",
+    description: "Recebeu 50 elogios",
+    goal: 50,
+    measure: (stats) => stats.praiseReceivedCount,
+  },
+  {
+    id: "team_generous",
+    category: "generosity",
+    name: "Time generoso",
+    description: "Enviou 25 elogios",
+    goal: 25,
+    measure: (stats) => stats.praiseSentCount,
+  },
+  {
+    id: "team_united",
+    category: "generosity",
+    name: "Time unido",
+    description: "Trocou 5 elogios entre colegas do setor",
+    goal: 5,
+    measure: (stats) => stats.praiseWithinTeamCount,
+  },
+  {
+    id: "team_active",
+    category: "participation",
+    name: "Time participativo",
+    description: "Fez 50 publicações no mural",
+    goal: 50,
+    measure: (stats) => stats.postCount,
+  },
+];
+
+function evaluateBadges<Stats>(definitions: BadgeDefinition<Stats>[], stats: Stats): Badge[] {
+  return definitions.flatMap(({ measure, ...badge }) => {
+    const progress = Math.min(measure(stats), badge.goal);
+    const isEarned = progress >= badge.goal;
+    return badge.isHiddenUntilEarned && !isEarned ? [] : [{ ...badge, progress, isEarned }];
+  });
+}
+
 export async function getPersonBadges(
   personId: string,
   hireDate: string | null,
@@ -177,10 +256,51 @@ export async function getPersonBadges(
     yearsAtCompany: hireDate ? countCompletedYears(hireDate, today) : 0,
   };
 
-  return BADGE_DEFINITIONS.flatMap(({ measure, ...badge }) => {
-    const progress = Math.min(measure(stats), badge.goal);
-    const isEarned = progress >= badge.goal;
-    return badge.isHiddenUntilEarned && !isEarned ? [] : [{ ...badge, progress, isEarned }];
+  return evaluateBadges(BADGE_DEFINITIONS, stats);
+}
+
+export async function getDepartmentBadges(department: Department, team: DepartmentTeam): Promise<Badge[]> {
+  const memberIds = team.members.map((member) => member.id);
+  if (memberIds.length === 0) {
+    return evaluateBadges(TEAM_BADGE_DEFINITIONS, {
+      isMonthLeader: false,
+      praiseReceivedCount: team.praiseReceivedCount,
+      praiseSentCount: 0,
+      praiseWithinTeamCount: 0,
+      postCount: 0,
+    });
+  }
+
+  const supabase = await createClient();
+  const [praiseSentResult, praiseWithinTeamResult, ranking] = await Promise.all([
+    supabase
+      .from("posts")
+      .select("id", { count: "exact", head: true })
+      .eq("kind", "praise")
+      .in("author_id", memberIds),
+    supabase
+      .from("posts")
+      .select("id", { count: "exact", head: true })
+      .eq("kind", "praise")
+      .in("author_id", memberIds)
+      .in("praised_user_id", memberIds),
+    getMonthlyDepartmentRanking(),
+  ]);
+
+  if (praiseSentResult.error) {
+    throw new Error(`Failed to count the praise sent by ${department}: ${praiseSentResult.error.message}`);
+  }
+
+  if (praiseWithinTeamResult.error) {
+    throw new Error(`Failed to count the praise within ${department}: ${praiseWithinTeamResult.error.message}`);
+  }
+
+  return evaluateBadges(TEAM_BADGE_DEFINITIONS, {
+    isMonthLeader: ranking[0]?.department === department,
+    praiseReceivedCount: team.praiseReceivedCount,
+    praiseSentCount: praiseSentResult.count ?? 0,
+    praiseWithinTeamCount: praiseWithinTeamResult.count ?? 0,
+    postCount: team.postCount,
   });
 }
 
