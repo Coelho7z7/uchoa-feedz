@@ -15,7 +15,8 @@ import {
   Scale,
   type LucideIcon,
 } from "lucide-react";
-import { getDepartmentLabel, type Department } from "@/lib/departments";
+import Link from "next/link";
+import { getDepartmentHref, getDepartmentLabel, type Department } from "@/lib/departments";
 import { cn } from "@/lib/utils";
 
 type DepartmentStyle = {
@@ -64,10 +65,14 @@ export const DEPARTMENT_STYLES: Record<Department, DepartmentStyle> = {
 type DepartmentBadgeProps = {
   department: Department | null;
   withLabel?: boolean;
+  isLinked?: boolean;
   className?: string;
 };
 
-export function DepartmentBadge({ department, withLabel = false, className }: DepartmentBadgeProps) {
+const LINKED_BADGE_CLASS_NAME =
+  "outline-none transition-shadow duration-150 hover:ring-2 hover:ring-current/25 focus-visible:ring-3 focus-visible:ring-ring/50";
+
+export function DepartmentBadge({ department, withLabel = false, isLinked = false, className }: DepartmentBadgeProps) {
   if (!department) {
     return null;
   }
@@ -76,24 +81,36 @@ export function DepartmentBadge({ department, withLabel = false, className }: De
   const label = getDepartmentLabel(department);
 
   if (withLabel) {
-    return (
-      <span
-        className={cn("inline-flex h-6 items-center gap-1.5 rounded-full px-2.5 text-xs font-medium", badgeClassName, className)}
-      >
+    const pillClassName = cn(
+      "inline-flex h-6 items-center gap-1.5 rounded-full px-2.5 text-xs font-medium",
+      badgeClassName,
+      isLinked && LINKED_BADGE_CLASS_NAME,
+      className,
+    );
+    const pillContent = (
+      <>
         <DepartmentIcon aria-hidden className="size-3.5" />
         {label}
-      </span>
+      </>
+    );
+
+    return isLinked ? (
+      <Link href={getDepartmentHref(department)} className={pillClassName}>
+        {pillContent}
+      </Link>
+    ) : (
+      <span className={pillClassName}>{pillContent}</span>
     );
   }
 
-  return (
-    <span
-      className={cn(
-        "group/department relative inline-flex size-5 shrink-0 items-center justify-center rounded-md",
-        badgeClassName,
-        className,
-      )}
-    >
+  const iconClassName = cn(
+    "group/department relative inline-flex size-5 shrink-0 items-center justify-center rounded-md",
+    badgeClassName,
+    isLinked && LINKED_BADGE_CLASS_NAME,
+    className,
+  );
+  const iconContent = (
+    <>
       <DepartmentIcon aria-hidden className="size-3" />
       <span className="sr-only">{label}</span>
       <span
@@ -102,6 +119,14 @@ export function DepartmentBadge({ department, withLabel = false, className }: De
       >
         {label}
       </span>
-    </span>
+    </>
+  );
+
+  return isLinked ? (
+    <Link href={getDepartmentHref(department)} className={iconClassName}>
+      {iconContent}
+    </Link>
+  ) : (
+    <span className={iconClassName}>{iconContent}</span>
   );
 }

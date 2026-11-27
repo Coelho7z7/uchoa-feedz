@@ -6,7 +6,7 @@ import { useState, type ReactNode } from "react";
 import { DEPARTMENT_STYLES, DepartmentBadge } from "@/components/department-badge";
 import { IconInput } from "@/components/icon-input";
 import { UserAvatar } from "@/components/user-avatar";
-import { DEPARTMENTS, type Department } from "@/lib/departments";
+import { DEPARTMENTS, getDepartmentHref, getDepartmentLabel, type Department } from "@/lib/departments";
 import type { FeedAuthor } from "@/lib/feed";
 import { cn } from "@/lib/utils";
 
@@ -47,9 +47,19 @@ export function PeopleDirectory({ people, currentUserId }: PeopleDirectoryProps)
             aria-label="Buscar por nome ou cargo"
           />
         </div>
-        <p className="text-sm text-muted-foreground" aria-live="polite">
-          {visiblePeople.length === 1 ? "1 pessoa" : `${visiblePeople.length} pessoas`}
-        </p>
+        <div className="flex items-center gap-3 text-sm">
+          <p className="text-muted-foreground" aria-live="polite">
+            {visiblePeople.length === 1 ? "1 pessoa" : `${visiblePeople.length} pessoas`}
+          </p>
+          {selectedDepartment && (
+            <Link
+              href={getDepartmentHref(selectedDepartment)}
+              className="text-primary underline-offset-4 outline-none hover:underline focus-visible:underline"
+            >
+              Ver página de {getDepartmentLabel(selectedDepartment)}
+            </Link>
+          )}
+        </div>
       </div>
 
       {staffedDepartments.length > 0 && (
