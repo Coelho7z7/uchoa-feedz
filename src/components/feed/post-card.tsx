@@ -2,11 +2,12 @@ import { Megaphone, Pin } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { DepartmentBadge } from "@/components/department-badge";
+import { PostBody } from "@/components/feed/post-body";
+import { EditablePostArticle } from "@/components/feed/post-editing";
 import { PostFooter } from "@/components/feed/post-footer";
 import { PostMenu } from "@/components/feed/post-menu";
 import { PostPoll } from "@/components/feed/post-poll";
 import { PraiseBanner } from "@/components/feed/praise-banner";
-import { MentionText } from "@/components/mention-text";
 import { RelativeTime } from "@/components/relative-time";
 import { UserAvatar } from "@/components/user-avatar";
 import type { FeedPost } from "@/lib/feed";
@@ -21,9 +22,10 @@ type PostCardProps = {
 export function PostCard({ post, viewerIsAdmin, areCommentsInitiallyOpen = false }: PostCardProps) {
   const isAnnouncement = post.kind === "announcement";
   const canDelete = post.isMine || viewerIsAdmin;
+  const canEdit = post.isMine && post.kind !== "poll";
 
   return (
-    <article
+    <EditablePostArticle
       className={cn(
         "space-y-4 rounded-2xl bg-background p-4 shadow-xs sm:p-5",
         isAnnouncement ? "ring-2 ring-primary/35" : "ring-1 ring-foreground/5",
@@ -65,25 +67,28 @@ export function PostCard({ post, viewerIsAdmin, areCommentsInitiallyOpen = false
           <p className="truncate text-sm text-muted-foreground">
             {post.author.job_title && <span>{post.author.job_title} · </span>}
             <RelativeTime isoDate={post.createdAt} />
+            {post.editedAt && <span> · editado</span>}
           </p>
         </div>
         {canDelete && (
-          <PostMenu postId={post.id} isPinned={post.isPinned} canPin={viewerIsAdmin} canDelete={canDelete} />
+          <PostMenu
+            postId={post.id}
+            isPinned={post.isPinned}
+            canPin={viewerIsAdmin}
+            canEdit={canEdit}
+            canDelete={canDelete}
+          />
         )}
       </header>
 
       {post.praise && <PraiseBanner praise={post.praise} />}
 
-      {post.body && (
-        <p
-          className={cn(
-            "leading-relaxed break-words whitespace-pre-wrap",
-            isAnnouncement ? "text-base font-medium" : "text-[0.95rem]",
-          )}
-        >
-          <MentionText text={post.body} mentionedPeople={post.mentionedPeople} />
-        </p>
-      )}
+      <PostBody
+        postId={post.id}
+        body={post.body}
+        mentionedPeople={post.mentionedPeople}
+        isAnnouncement={isAnnouncement}
+      />
 
       {post.poll && <PostPoll postId={post.id} poll={post.poll} />}
 
@@ -113,6 +118,6 @@ export function PostCard({ post, viewerIsAdmin, areCommentsInitiallyOpen = false
         canModerateComments={viewerIsAdmin}
         isCommentSectionInitiallyOpen={areCommentsInitiallyOpen}
       />
-    </article>
+    </EditablePostArticle>
   );
 }
