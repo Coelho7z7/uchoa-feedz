@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { InvitePersonForm } from "@/components/admin/invite-person-form";
-import { TeamMemberRow } from "@/components/admin/team-member-row";
+import { TeamDirectory } from "@/components/admin/team-directory";
 import { AppShell } from "@/components/app-shell";
 import { MoodSummaryCard } from "@/components/mood/mood-summary-card";
 import { getCurrentProfile } from "@/lib/auth";
@@ -45,11 +45,7 @@ async function Team() {
         <h2 id="team-title" className="text-lg font-semibold tracking-tight">
           Equipe <span className="font-normal text-muted-foreground tabular-nums">({teamMembers.length})</span>
         </h2>
-        <ul className="space-y-3">
-          {teamMembers.map((teamMember) => (
-            <TeamMemberRow key={teamMember.id} teamMember={teamMember} isCurrentUser={teamMember.id === profile.id} />
-          ))}
-        </ul>
+        <TeamDirectory teamMembers={teamMembers} currentUserId={profile.id} />
       </section>
     </div>
   );
