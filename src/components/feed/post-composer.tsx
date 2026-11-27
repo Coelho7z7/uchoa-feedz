@@ -75,7 +75,9 @@ export function PostComposer({ currentUserId, fullName, avatarUrl, colleagues, i
   const availableModes = COMPOSER_MODES.filter(
     (composerMode) => (isAdmin || !composerMode.isAdminOnly) && (!modes || modes.includes(composerMode.mode)),
   );
-  const [mode, setMode] = useState<ComposerMode>(availableModes[0].mode);
+  const defaultMode = availableModes[0].mode;
+  const [isExpanded, setIsExpanded] = useState(false);
+  const [mode, setMode] = useState<ComposerMode>(defaultMode);
   const activeMode = COMPOSER_MODES.find((composerMode) => composerMode.mode === mode) ?? COMPOSER_MODES[0];
   const [postBody, setPostBody] = useState("");
   const [praisedColleague, setPraisedColleague] = useState<FeedAuthor | null>(null);
@@ -84,11 +86,14 @@ export function PostComposer({ currentUserId, fullName, avatarUrl, colleagues, i
   const [errorMessage, setErrorMessage] = useState<string>();
   const [isPublishing, startPublishing] = useTransition();
   const imageInputRef = useRef<HTMLInputElement>(null);
+  const shouldFocusPromptRef = useRef(false);
 
   const isPraise = mode === "praise";
   const hasPraiseDetails = Boolean(praisedColleague && praiseValue);
   const hasContent = postBody.trim().length > 0 || (mode === "post" && selectedImage !== null);
   const canPublish = hasContent && (!isPraise || hasPraiseDetails) && !isPublishing;
+  const firstName = fullName.split(" ")[0];
+  const canSwitchToPraise = defaultMode !== "praise" && availableModes.some(({ mode: composerMode }) => composerMode === "praise");
 
   useEffect(() => {
     if (!selectedImage) {
@@ -97,6 +102,22 @@ export function PostComposer({ currentUserId, fullName, avatarUrl, colleagues, i
     return () => URL.revokeObjectURL(selectedImage.previewUrl);
   }, [selectedImage]);
 
+  function expandComposer(nextMode: ComposerMode = defaultMode) {
+    setMode(nextMode);
+    setIsExpanded(true);
+  }
+
+  function resetComposer() {
+    shouldFocusPromptRef.current = true;
+    setPostBody("");
+    setPraisedColleague(null);
+    setPraiseValue(null);
+    setSelectedImage(null);
+    setErrorMessage(undefined);
+    setMode(defaultMode);
+    setIsExpanded(false);
+  }
+
   function handleImageChange(event: ChangeEvent<HTMLInputElement>) {
     const image = event.target.files?.[0];
     event.target.value = "";
@@ -104,6 +125,7 @@ export function PostComposer({ currentUserId, fullName, avatarUrl, colleagues, i
       return;
     }
 
+    setIsExpanded(true);
     const imageProblem = describePostImageProblem(image);
     if (imageProblem) {
       setErrorMessage(imageProblem);
@@ -145,11 +167,7 @@ export function PostComposer({ currentUserId, fullName, avatarUrl, colleagues, i
         setErrorMessage(result.errorMessage);
         return;
       }
-      setPostBody("");
-      setPraisedColleague(null);
-      setPraiseValue(null);
-      setSelectedImage(null);
-      setErrorMessage(undefined);
+      resetComposer();
     });
   }
 
@@ -157,10 +175,66 @@ export function PostComposer({ currentUserId, fullName, avatarUrl, colleagues, i
     if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
       event.currentTarget.form?.requestSubmit();
     }
+
+    if (event.key === "Escape" && !postBody.trim() && !selectedImage) {
+      resetComposer();
+    }
+  }
+
+  const imageInput = (
+    <input
+      ref={imageInputRef}
+      type="file"
+      accept={ALLOWED_POST_IMAGE_TYPES.join(",")}
+      onChange={handleImageChange}
+      className="sr-only"
+      tabIndex={-1}
+      aria-hidden
+    />
+  );
+
+  if (!isExpanded) {
+    return (
+      <div className="flex items-center gap-2 rounded-2xl bg-background p-3 shadow-xs ring-1 ring-black/5 sm:gap-3 sm:p-4">
+        <UserAvatar fullName={fullName} avatarUrl={avatarUrl} size="lg" />
+        <button
+          ref={(promptButton) => {
+            if (promptButton && shouldFocusPromptRef.current) {
+              shouldFocusPromptRef.current = false;
+              promptButton.focus();
+            }
+          }}
+          type="button"
+          onClick={() => expandComposer()}
+          className="h-11 min-w-0 flex-1 truncate rounded-full bg-canvas px-4 text-left text-[0.95rem] text-muted-foreground transition-colors duration-150 outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50"
+        >
+          {defaultMode === "praise" ? `Quem merece um elogio hoje, ${firstName}?` : `Compartilhe uma novidade, ${firstName}`}
+        </button>
+        {canSwitchToPraise && (
+          <Button type="button" variant="ghost" onClick={() => expandComposer("praise")} className="h-10 px-3 text-muted-foreground">
+            <Award />
+            <span className="sr-only sm:not-sr-only">Elogio</span>
+          </Button>
+        )}
+        <Button
+          type="button"
+          variant="ghost"
+          onClick={() => imageInputRef.current?.click()}
+          className="h-10 px-3 text-muted-foreground"
+        >
+          <ImagePlus />
+          <span className="sr-only sm:not-sr-only">Foto</span>
+        </Button>
+        {imageInput}
+      </div>
+    );
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4 rounded-2xl bg-background p-4 shadow-xs ring-1 ring-black/5 sm:p-5">
+    <form
+      onSubmit={handleSubmit}
+      className="space-y-4 rounded-2xl bg-background p-4 shadow-xs ring-1 ring-black/5 animate-in fade-in-0 duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] sm:p-5"
+    >
       {availableModes.length > 1 && (
         <div role="group" aria-label="Tipo de publicação" className="inline-flex rounded-full bg-canvas p-1">
           {availableModes.map(({ mode: composerMode, label, icon: ModeIcon }) => (
@@ -236,6 +310,7 @@ export function PostComposer({ currentUserId, fullName, avatarUrl, colleagues, i
             onKeyDown={handleKeyDown}
             placeholder={activeMode.placeholder}
             maxLength={2000}
+            autoFocus={!isPraise}
             className="min-h-20 resize-none border-0 bg-transparent px-0 py-2 text-base shadow-none focus-visible:ring-0 md:text-base"
           />
           {selectedImage && (
@@ -259,16 +334,8 @@ export function PostComposer({ currentUserId, fullName, avatarUrl, colleagues, i
             </div>
           )}
           <FormError message={errorMessage} />
-          <div className="flex items-center gap-3 border-t pt-3">
-            <input
-              ref={imageInputRef}
-              type="file"
-              accept={ALLOWED_POST_IMAGE_TYPES.join(",")}
-              onChange={handleImageChange}
-              className="sr-only"
-              tabIndex={-1}
-              aria-hidden
-            />
+          <div className="flex items-center gap-2 border-t pt-3 sm:gap-3">
+            {imageInput}
             <Button
               type="button"
               variant="ghost"
@@ -278,12 +345,21 @@ export function PostComposer({ currentUserId, fullName, avatarUrl, colleagues, i
               <ImagePlus />
               {selectedImage ? "Trocar foto" : "Foto"}
             </Button>
-            <p className="hidden text-xs text-muted-foreground sm:block">
+            <p className="hidden text-xs text-muted-foreground lg:block">
               {mode === "announcement"
                 ? "O comunicado fica fixado no topo do mural."
                 : "Ctrl + Enter para publicar"}
             </p>
-            <Button type="submit" disabled={!canPublish} className="ml-auto h-9 px-4">
+            <Button
+              type="button"
+              variant="ghost"
+              onClick={resetComposer}
+              disabled={isPublishing}
+              className="ml-auto h-9 px-3 text-muted-foreground"
+            >
+              Cancelar
+            </Button>
+            <Button type="submit" disabled={!canPublish} className="h-9 px-4">
               {isPublishing ? "Publicando..." : activeMode.submitLabel}
             </Button>
           </div>
