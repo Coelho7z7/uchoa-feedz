@@ -46,6 +46,12 @@ export type FeedPoll = {
   myOptionId: string | null;
 };
 
+// Only HR can see everyone's confirmations, so for anyone else confirmedCount only ever counts their own.
+export type FeedReadConfirmation = {
+  isConfirmedByMe: boolean;
+  confirmedCount: number;
+};
+
 export type FeedPost = {
   id: string;
   kind: PostKind;
@@ -59,6 +65,7 @@ export type FeedPost = {
   mentionedPeople: MentionablePerson[];
   praise: FeedPraise | null;
   poll: FeedPoll | null;
+  readConfirmation: FeedReadConfirmation | null;
   reactions: ReactionSummary;
   comments: FeedComment[];
 };
@@ -76,6 +83,7 @@ type PostRow = {
   praised_user: FeedAuthor | null;
   praised_department: Department | null;
   post_reactions: { user_id: string; kind: ReactionKind }[];
+  announcement_reads: { user_id: string }[];
   poll_options: { id: string; position: number; label: string }[];
   poll_votes: { option_id: string; user_id: string }[];
   comments: { id: string; body: string; created_at: string; mentioned_user_ids: string[]; author: FeedAuthor }[];
@@ -118,6 +126,7 @@ export async function getFeedPosts(currentUserId: string, filters: FeedFilters =
     author:profiles!author_id (${AUTHOR_COLUMNS}),
     praised_user:profiles!praised_user_id (${AUTHOR_COLUMNS}),
     post_reactions (user_id, kind),
+    announcement_reads (user_id),
     poll_options!poll_options_post_id_fkey (id, position, label),
     poll_votes!poll_votes_post_id_fkey (option_id, user_id),
     comments (id, body, created_at, mentioned_user_ids, author:profiles!author_id (${AUTHOR_COLUMNS}))`,
@@ -180,6 +189,13 @@ export async function getFeedPosts(currentUserId: string, filters: FeedFilters =
     mentionedPeople: toMentionedPeople(postRow.mentioned_user_ids),
     praise: toFeedPraise(postRow),
     poll: postRow.kind === "poll" ? summarizePoll(postRow, currentUserId) : null,
+    readConfirmation:
+      postRow.kind === "announcement"
+        ? {
+            isConfirmedByMe: postRow.announcement_reads.some((readRow) => readRow.user_id === currentUserId),
+            confirmedCount: postRow.announcement_reads.length,
+          }
+        : null,
     reactions: summarizeReactions(postRow.post_reactions, currentUserId),
     comments: postRow.comments.map((commentRow) => ({
       id: commentRow.id,
