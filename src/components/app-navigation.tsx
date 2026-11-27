@@ -1,4 +1,4 @@
-import { Award, Newspaper, type LucideIcon } from "lucide-react";
+import { Award, Newspaper, Users, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 
@@ -11,6 +11,7 @@ type NavigationItem = {
 const NAVIGATION_ITEMS = [
   { href: "/", label: "Mural", icon: Newspaper },
   { href: "/praise", label: "Elogios", icon: Award },
+  { href: "/people", label: "Pessoas", icon: Users },
 ] as const satisfies NavigationItem[];
 
 export type NavigationHref = (typeof NAVIGATION_ITEMS)[number]["href"];
