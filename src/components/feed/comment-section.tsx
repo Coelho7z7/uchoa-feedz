@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { addComment, deleteComment } from "@/app/feed/actions";
 import { DepartmentBadge } from "@/components/department-badge";
 import { FormError } from "@/components/form-error";
+import { MentionText } from "@/components/mention-text";
 import { RelativeTime } from "@/components/relative-time";
 import {
   AlertDialog,
@@ -83,7 +84,9 @@ export function CommentSection({ postId, comments, canModerate }: CommentSection
                   </span>
                   {(comment.isMine || canModerate) && <DeleteCommentButton commentId={comment.id} />}
                 </p>
-                <p className="text-sm break-words whitespace-pre-wrap">{comment.body}</p>
+                <p className="text-sm break-words whitespace-pre-wrap">
+                  <MentionText text={comment.body} mentionedPeople={comment.mentionedPeople} />
+                </p>
               </div>
             </li>
           ))}

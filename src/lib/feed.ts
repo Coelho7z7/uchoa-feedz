@@ -1,4 +1,5 @@
 import type { Department } from "@/lib/departments";
+import type { MentionablePerson } from "@/lib/mentions";
 import { POST_IMAGES_BUCKET } from "@/lib/post-images";
 import type { PraiseValue } from "@/lib/praise";
 import { createClient } from "@/lib/supabase/server";
@@ -24,6 +25,7 @@ export type FeedComment = {
   isRecent: boolean;
   isMine: boolean;
   author: FeedAuthor;
+  mentionedPeople: MentionablePerson[];
 };
 
 export type FeedPraise =
@@ -54,6 +56,7 @@ export type FeedPost = {
   isRecent: boolean;
   author: FeedAuthor;
   isMine: boolean;
+  mentionedPeople: MentionablePerson[];
   praise: FeedPraise | null;
   poll: FeedPoll | null;
   reactions: ReactionSummary;
@@ -67,6 +70,7 @@ type PostRow = {
   image_path: string | null;
   body: string;
   created_at: string;
+  mentioned_user_ids: string[];
   author: FeedAuthor;
   praise_value: PraiseValue | null;
   praised_user: FeedAuthor | null;
@@ -74,7 +78,7 @@ type PostRow = {
   post_reactions: { user_id: string; kind: ReactionKind }[];
   poll_options: { id: string; position: number; label: string }[];
   poll_votes: { option_id: string; user_id: string }[];
-  comments: { id: string; body: string; created_at: string; author: FeedAuthor }[];
+  comments: { id: string; body: string; created_at: string; mentioned_user_ids: string[]; author: FeedAuthor }[];
 };
 
 export const AUTHOR_COLUMNS = "id, full_name, job_title, department, avatar_url";
@@ -110,13 +114,13 @@ export function canLoadMorePosts(feedSize: number, loadedPostCount: number) {
 export async function getFeedPosts(currentUserId: string, filters: FeedFilters = {}): Promise<FeedPost[]> {
   const supabase = await createClient();
   let postsQuery = supabase.from("posts").select(
-    `id, kind, is_pinned, image_path, body, created_at, praise_value, praised_department,
+    `id, kind, is_pinned, image_path, body, created_at, mentioned_user_ids, praise_value, praised_department,
     author:profiles!author_id (${AUTHOR_COLUMNS}),
     praised_user:profiles!praised_user_id (${AUTHOR_COLUMNS}),
     post_reactions (user_id, kind),
     poll_options!poll_options_post_id_fkey (id, position, label),
     poll_votes!poll_votes_post_id_fkey (option_id, user_id),
-    comments (id, body, created_at, author:profiles!author_id (${AUTHOR_COLUMNS}))`,
+    comments (id, body, created_at, mentioned_user_ids, author:profiles!author_id (${AUTHOR_COLUMNS}))`,
   );
 
   if (filters.postId) {
@@ -150,7 +154,17 @@ export async function getFeedPosts(currentUserId: string, filters: FeedFilters =
     throw new Error(`Failed to load feed posts: ${error.message}`);
   }
 
-  const imageUrlsByPath = await createImageUrls(postRows.flatMap((postRow) => postRow.image_path ?? []));
+  const [imageUrlsByPath, mentionedPeopleById] = await Promise.all([
+    createImageUrls(postRows.flatMap((postRow) => postRow.image_path ?? [])),
+    getMentionedPeople(
+      postRows.flatMap((postRow) => [
+        ...postRow.mentioned_user_ids,
+        ...postRow.comments.flatMap((commentRow) => commentRow.mentioned_user_ids),
+      ]),
+    ),
+  ]);
+  const toMentionedPeople = (mentionedUserIds: string[]) =>
+    mentionedUserIds.flatMap((mentionedUserId) => mentionedPeopleById.get(mentionedUserId) ?? []);
   const recentSince = Date.now() - RECENT_ITEM_WINDOW_IN_MILLISECONDS;
 
   return postRows.map((postRow) => ({
@@ -163,6 +177,7 @@ export async function getFeedPosts(currentUserId: string, filters: FeedFilters =
     isRecent: Date.parse(postRow.created_at) > recentSince,
     author: postRow.author,
     isMine: postRow.author.id === currentUserId,
+    mentionedPeople: toMentionedPeople(postRow.mentioned_user_ids),
     praise: toFeedPraise(postRow),
     poll: postRow.kind === "poll" ? summarizePoll(postRow, currentUserId) : null,
     reactions: summarizeReactions(postRow.post_reactions, currentUserId),
@@ -173,6 +188,7 @@ export async function getFeedPosts(currentUserId: string, filters: FeedFilters =
       isRecent: Date.parse(commentRow.created_at) > recentSince,
       isMine: commentRow.author.id === currentUserId,
       author: commentRow.author,
+      mentionedPeople: toMentionedPeople(commentRow.mentioned_user_ids),
     })),
   }));
 }
@@ -224,6 +240,25 @@ async function createImageUrls(imagePaths: string[]): Promise<Map<string, string
       signedImage.path && signedImage.signedUrl ? [[signedImage.path, signedImage.signedUrl] as const] : [],
     ),
   );
+}
+
+async function getMentionedPeople(mentionedUserIds: string[]): Promise<Map<string, MentionablePerson>> {
+  if (mentionedUserIds.length === 0) {
+    return new Map();
+  }
+
+  const supabase = await createClient();
+  const { data: mentionedPeople, error } = await supabase
+    .from("profiles")
+    .select("id, full_name")
+    .in("id", [...new Set(mentionedUserIds)])
+    .overrideTypes<MentionablePerson[], { merge: false }>();
+
+  if (error) {
+    throw new Error(`Failed to load the people mentioned in the feed: ${error.message}`);
+  }
+
+  return new Map(mentionedPeople.map((mentionedPerson) => [mentionedPerson.id, mentionedPerson]));
 }
 
 export async function getColleagues(currentUserId: string): Promise<FeedAuthor[]> {
