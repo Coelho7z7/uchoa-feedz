@@ -42,14 +42,14 @@ export function MoodSummaryCard({ periodInDays, rows }: MoodSummaryCardProps) {
       </div>
 
       {rows.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-black/10 px-6 py-10 text-center">
+        <div className="rounded-2xl border border-dashed border-foreground/10 px-6 py-10 text-center">
           <p className="font-semibold">Ainda não há respostas suficientes</p>
           <p className="mt-1 text-sm text-muted-foreground">
             As médias aparecem quando pelo menos 3 pessoas respondem &quot;Como você está hoje?&quot; no Mural.
           </p>
         </div>
       ) : (
-        <div className="overflow-hidden rounded-2xl bg-background shadow-xs ring-1 ring-black/5">
+        <div className="overflow-hidden rounded-2xl bg-background shadow-xs ring-1 ring-foreground/5">
           {companyTotal && (
             <div className="flex items-center gap-4 p-4 sm:p-5">
               <span aria-hidden className="text-4xl leading-none">

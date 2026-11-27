@@ -5,10 +5,10 @@ import { cn } from "@/lib/utils";
 
 const TODAY_ITEM_STYLES: Record<TodayItemKind, { icon: LucideIcon; iconClassName: string }> = {
   praise: { icon: Award, iconClassName: "bg-primary/10 text-primary" },
-  feedback: { icon: MessageSquareHeart, iconClassName: "bg-emerald-100 text-emerald-700" },
-  poll: { icon: ListChecks, iconClassName: "bg-violet-100 text-violet-700" },
-  birthday: { icon: Cake, iconClassName: "bg-pink-100 text-pink-700" },
-  work_anniversary: { icon: BriefcaseBusiness, iconClassName: "bg-amber-100 text-amber-700" },
+  feedback: { icon: MessageSquareHeart, iconClassName: "bg-emerald-100 text-emerald-700 dark:bg-emerald-400/15 dark:text-emerald-300" },
+  poll: { icon: ListChecks, iconClassName: "bg-violet-100 text-violet-700 dark:bg-violet-400/15 dark:text-violet-300" },
+  birthday: { icon: Cake, iconClassName: "bg-pink-100 text-pink-700 dark:bg-pink-400/15 dark:text-pink-300" },
+  work_anniversary: { icon: BriefcaseBusiness, iconClassName: "bg-amber-100 text-amber-700 dark:bg-amber-400/15 dark:text-amber-300" },
 };
 
 type TodaySummaryProps = {
@@ -33,7 +33,7 @@ export function TodaySummary({ items, className }: TodaySummaryProps) {
           >
             <Link
               href={item.href}
-              className="flex h-10 items-center gap-2 rounded-full bg-background py-1 pr-4 pl-1 text-sm font-medium shadow-xs ring-1 ring-black/5 transition-shadow duration-150 outline-none hover:ring-primary/40 focus-visible:ring-3 focus-visible:ring-ring/50"
+              className="flex h-10 items-center gap-2 rounded-full bg-background py-1 pr-4 pl-1 text-sm font-medium shadow-xs ring-1 ring-foreground/5 transition-shadow duration-150 outline-none hover:ring-primary/40 focus-visible:ring-3 focus-visible:ring-ring/50"
             >
               <span className={cn("flex size-8 items-center justify-center rounded-full", iconClassName)}>
                 <ItemIcon aria-hidden className="size-4" />

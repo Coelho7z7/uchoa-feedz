@@ -14,7 +14,7 @@ type LinkTabsProps = {
 
 export function LinkTabs({ label, tabs }: LinkTabsProps) {
   return (
-    <nav aria-label={label} className="inline-flex rounded-full bg-background p-1 shadow-xs ring-1 ring-black/5">
+    <nav aria-label={label} className="inline-flex rounded-full bg-background p-1 shadow-xs ring-1 ring-foreground/5">
       {tabs.map((tab) => (
         <Link
           key={tab.href}

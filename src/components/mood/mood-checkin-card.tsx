@@ -32,7 +32,7 @@ export function MoodCheckinCard({ todayMood }: MoodCheckinCardProps) {
     return (
       <section
         aria-label="Termômetro de humor"
-        className="flex items-center gap-3 rounded-2xl bg-background p-4 shadow-xs ring-1 ring-black/5"
+        className="flex items-center gap-3 rounded-2xl bg-background p-4 shadow-xs ring-1 ring-foreground/5"
       >
         <span aria-hidden className="text-3xl leading-none">
           {emoji}
@@ -55,7 +55,7 @@ export function MoodCheckinCard({ todayMood }: MoodCheckinCardProps) {
   return (
     <section
       aria-labelledby="mood-checkin-title"
-      className="rounded-2xl bg-background p-4 shadow-xs ring-1 ring-black/5 sm:p-5"
+      className="rounded-2xl bg-background p-4 shadow-xs ring-1 ring-foreground/5 sm:p-5"
     >
       <h2 id="mood-checkin-title" className="font-semibold">
         Como você está hoje?
