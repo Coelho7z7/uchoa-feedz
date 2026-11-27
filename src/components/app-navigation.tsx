@@ -20,6 +20,11 @@ const ADMIN_NAVIGATION_ITEM = { href: "/admin", label: "RH", icon: ShieldCheck }
 
 export type NavigationHref = (typeof NAVIGATION_ITEMS)[number]["href"] | typeof ADMIN_NAVIGATION_ITEM.href;
 
+export function getNavigationItem(href: NavigationHref): NavigationItem {
+  const navigationItems: NavigationItem[] = [...NAVIGATION_ITEMS, ADMIN_NAVIGATION_ITEM];
+  return navigationItems.find((navigationItem) => navigationItem.href === href) ?? NAVIGATION_ITEMS[0];
+}
+
 type AppNavigationProps = {
   activeHref: NavigationHref;
 };
