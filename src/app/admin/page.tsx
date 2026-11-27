@@ -1,15 +1,19 @@
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { HrInsightsSection } from "@/components/admin/hr-insights-section";
 import { InvitePersonForm } from "@/components/admin/invite-person-form";
 import { TeamDirectory } from "@/components/admin/team-directory";
 import { AppShell } from "@/components/app-shell";
 import { MoodSummaryCard } from "@/components/mood/mood-summary-card";
 import { getCurrentProfile } from "@/lib/auth";
+import { getHrInsights, parseInsightWeekCount } from "@/lib/hr-insights";
 import { getMoodSummary } from "@/lib/mood-checkins";
 import { isAdminClientConfigured } from "@/lib/supabase/admin";
 import { getTeamMembers } from "@/lib/team";
 
-export default function AdminPage() {
+type AdminSearchParams = PageProps<"/admin">["searchParams"];
+
+export default function AdminPage({ searchParams }: PageProps<"/admin">) {
   return (
     <AppShell activeHref="/admin">
       <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 sm:py-10">
@@ -19,7 +23,7 @@ export default function AdminPage() {
         </p>
         <div className="mt-6">
           <Suspense fallback={<TeamSkeleton />}>
-            <Team />
+            <Team searchParams={searchParams} />
           </Suspense>
         </div>
       </main>
@@ -27,7 +31,7 @@ export default function AdminPage() {
   );
 }
 
-async function Team() {
+async function Team({ searchParams }: { searchParams: AdminSearchParams }) {
   const profile = await getCurrentProfile();
   if (profile.role !== "admin") {
     notFound();
@@ -38,6 +42,12 @@ async function Team() {
   return (
     <div className="space-y-8">
       <InvitePersonForm isConfigured={isAdminClientConfigured()} />
+      <Suspense fallback={<div className="h-96 animate-pulse rounded-2xl bg-background/70" />}>
+        <Insights
+          searchParams={searchParams}
+          signedInPeopleCount={teamMembers.filter((teamMember) => teamMember.has_signed_in).length}
+        />
+      </Suspense>
       <Suspense fallback={<div className="h-48 animate-pulse rounded-2xl bg-background/70" />}>
         <MoodSummary />
       </Suspense>
@@ -49,6 +59,19 @@ async function Team() {
       </section>
     </div>
   );
+}
+
+async function Insights({
+  searchParams,
+  signedInPeopleCount,
+}: {
+  searchParams: AdminSearchParams;
+  signedInPeopleCount: number;
+}) {
+  const { weeks } = await searchParams;
+  const weekCount = parseInsightWeekCount(weeks);
+  const insights = await getHrInsights(weekCount);
+  return <HrInsightsSection insights={insights} weekCount={weekCount} signedInPeopleCount={signedInPeopleCount} />;
 }
 
 async function MoodSummary() {
