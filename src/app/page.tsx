@@ -8,12 +8,14 @@ import { FeedSkeleton } from "@/components/feed/feed-skeleton";
 import { LoadMorePostsLink } from "@/components/feed/load-more-posts-link";
 import { PostCard } from "@/components/feed/post-card";
 import { MoodCheckinCard } from "@/components/mood/mood-checkin-card";
+import { TodaySummary } from "@/components/today-summary";
 import { getCurrentProfile } from "@/lib/auth";
 import { getUpcomingCelebrations } from "@/lib/celebrations";
 import { formatCompanyMonth, formatCompanyToday, getCompanyGreeting } from "@/lib/company-calendar";
 import { getMonthlyDepartmentRanking } from "@/lib/department-ranking";
 import { canLoadMorePosts, FEED_PAGE_SIZE, getFeedPosts, parseFeedSize } from "@/lib/feed";
 import { getTodayMood } from "@/lib/mood-checkins";
+import { getTodaySummary } from "@/lib/today-summary";
 
 export default function Home({ searchParams }: PageProps<"/">) {
   return (
@@ -21,6 +23,9 @@ export default function Home({ searchParams }: PageProps<"/">) {
       <div className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 sm:py-10">
         <Suspense fallback={<div className="h-15 sm:h-16" />}>
           <Greeting />
+        </Suspense>
+        <Suspense fallback={null}>
+          <TodayItems />
         </Suspense>
         <div className="mt-6 grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-6">
           <main className="min-w-0 space-y-4">
@@ -59,6 +64,12 @@ async function Greeting() {
       <p className="mt-1 text-muted-foreground first-letter:uppercase">{formatCompanyToday()}</p>
     </div>
   );
+}
+
+async function TodayItems() {
+  const profile = await getCurrentProfile();
+  const items = await getTodaySummary(profile.id);
+  return <TodaySummary items={items} className="mt-4" />;
 }
 
 async function MoodCheckin() {
