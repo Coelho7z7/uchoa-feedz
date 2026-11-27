@@ -1,3 +1,4 @@
+import { getCompanyToday } from "@/lib/company-calendar";
 import { AUTHOR_COLUMNS, type FeedAuthor } from "@/lib/feed";
 import { createClient } from "@/lib/supabase/server";
 
@@ -15,7 +16,7 @@ export type PraiseRanking = {
 
 export async function getMonthlyPraiseRanking(): Promise<PraiseRanking> {
   const supabase = await createClient();
-  const monthStartDate = getCurrentMonthStartDate();
+  const monthStartDate = `${getCompanyToday().slice(0, 7)}-01`;
   const { data: praiseRows, error } = await supabase
     .from("posts")
     .select(`recipient:profiles!praised_user_id (${AUTHOR_COLUMNS})`)
@@ -43,13 +44,4 @@ export async function getMonthlyPraiseRanking(): Promise<PraiseRanking> {
     .slice(0, RANKING_SIZE);
 
   return { monthStartDate, entries };
-}
-
-function getCurrentMonthStartDate() {
-  const yearAndMonth = new Intl.DateTimeFormat("en-CA", {
-    timeZone: "America/Sao_Paulo",
-    year: "numeric",
-    month: "2-digit",
-  }).format(new Date());
-  return `${yearAndMonth}-01`;
 }
