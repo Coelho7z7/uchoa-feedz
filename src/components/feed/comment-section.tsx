@@ -47,7 +47,7 @@ export function CommentSection({ postId, comments }: CommentSectionProps) {
   }
 
   return (
-    <div className="space-y-3 border-t pt-4">
+    <div className="space-y-3 border-t pt-4 animate-in fade-in-0 duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] motion-safe:slide-in-from-top-1">
       {comments.length > 0 && (
         <ul className="space-y-3">
           {comments.map((comment) => (
