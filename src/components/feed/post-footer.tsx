@@ -13,6 +13,7 @@ type PostFooterProps = {
   reactions: ReactionSummary;
   comments: FeedComment[];
   canModerateComments: boolean;
+  isCommentSectionInitiallyOpen: boolean;
 };
 
 function describeCommentCount(commentCount: number) {
@@ -22,8 +23,14 @@ function describeCommentCount(commentCount: number) {
   return commentCount === 1 ? "1 comentário" : `${commentCount} comentários`;
 }
 
-export function PostFooter({ postId, reactions, comments, canModerateComments }: PostFooterProps) {
-  const [isCommentSectionOpen, setIsCommentSectionOpen] = useState(false);
+export function PostFooter({
+  postId,
+  reactions,
+  comments,
+  canModerateComments,
+  isCommentSectionInitiallyOpen,
+}: PostFooterProps) {
+  const [isCommentSectionOpen, setIsCommentSectionOpen] = useState(isCommentSectionInitiallyOpen);
 
   return (
     <div className="space-y-4">
