@@ -4,6 +4,8 @@ import { createClient } from "@/lib/supabase/server";
 import { REACTIONS, type ReactionKind, type ReactionSummary } from "@/lib/reactions";
 
 const FEED_PAGE_SIZE = 30;
+// Posts and comments this fresh arrived while the page was open, so they animate in.
+const RECENT_ITEM_WINDOW_IN_MILLISECONDS = 15_000;
 
 export type FeedAuthor = {
   id: string;
@@ -16,6 +18,7 @@ export type FeedComment = {
   id: string;
   body: string;
   createdAt: string;
+  isRecent: boolean;
   author: FeedAuthor;
 };
 
@@ -33,6 +36,7 @@ export type FeedPost = {
   imageUrl: string | null;
   body: string;
   createdAt: string;
+  isRecent: boolean;
   author: FeedAuthor;
   isMine: boolean;
   praise: FeedPraise | null;
@@ -96,6 +100,7 @@ export async function getFeedPosts(currentUserId: string, filters: FeedFilters =
   }
 
   const imageUrlsByPath = await createImageUrls(postRows.flatMap((postRow) => postRow.image_path ?? []));
+  const recentSince = Date.now() - RECENT_ITEM_WINDOW_IN_MILLISECONDS;
 
   return postRows.map((postRow) => ({
     id: postRow.id,
@@ -104,6 +109,7 @@ export async function getFeedPosts(currentUserId: string, filters: FeedFilters =
     imageUrl: postRow.image_path ? (imageUrlsByPath.get(postRow.image_path) ?? null) : null,
     body: postRow.body,
     createdAt: postRow.created_at,
+    isRecent: Date.parse(postRow.created_at) > recentSince,
     author: postRow.author,
     isMine: postRow.author.id === currentUserId,
     praise:
@@ -115,6 +121,7 @@ export async function getFeedPosts(currentUserId: string, filters: FeedFilters =
       id: commentRow.id,
       body: commentRow.body,
       createdAt: commentRow.created_at,
+      isRecent: Date.parse(commentRow.created_at) > recentSince,
       author: commentRow.author,
     })),
   }));

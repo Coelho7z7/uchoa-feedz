@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { UserAvatar } from "@/components/user-avatar";
 import type { FeedComment } from "@/lib/feed";
+import { cn } from "@/lib/utils";
 
 type CommentSectionProps = {
   postId: string;
@@ -50,7 +51,14 @@ export function CommentSection({ postId, comments }: CommentSectionProps) {
       {comments.length > 0 && (
         <ul className="space-y-3">
           {comments.map((comment) => (
-            <li key={comment.id} className="flex gap-2.5">
+            <li
+              key={comment.id}
+              className={cn(
+                "flex gap-2.5",
+                comment.isRecent &&
+                  "animate-in fade-in-0 duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] motion-safe:slide-in-from-bottom-2",
+              )}
+            >
               <UserAvatar fullName={comment.author.full_name} avatarUrl={comment.author.avatar_url} size="sm" className="mt-1" />
               <div className="min-w-0 flex-1 rounded-2xl bg-canvas px-3.5 py-2">
                 <p className="flex items-baseline gap-2 text-sm">
