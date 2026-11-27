@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { AppNavigation, type NavigationHref } from "@/components/app-navigation";
 import { BrandLogo } from "@/components/brand-logo";
+import { BrandStripes } from "@/components/brand-stripes";
 import { UserMenu } from "@/components/user-menu";
 import { getCurrentProfile } from "@/lib/auth";
 
@@ -11,7 +12,11 @@ type AppSidebarProps = {
 
 export function AppSidebar({ activeHref }: AppSidebarProps) {
   return (
-    <div className="flex h-full flex-col">
+    <div className="relative isolate flex h-full flex-col overflow-hidden">
+      <BrandStripes
+        hasEntrance={false}
+        className="absolute inset-x-0 bottom-0 -z-10 h-72 w-full opacity-30 mask-t-from-30% mask-t-to-90%"
+      />
       <Link
         href="/"
         className="flex h-16 shrink-0 items-center px-5 outline-none focus-visible:ring-2 focus-visible:ring-white/60 focus-visible:ring-inset lg:max-xl:justify-center lg:max-xl:px-0"

@@ -1,0 +1,34 @@
+"use client";
+
+import { useEffect, useRef } from "react";
+import { burstConfetti, getConfettiOrigin } from "@/components/confetti";
+
+const SHOWN_STORAGE_KEY_PREFIX = "uchoa-feedz:celebration-confetti:";
+
+type TodayConfettiProps = {
+  date: string;
+};
+
+// Bursts once per day in each browser, so a celebration stays special instead of repeating on every visit.
+export function TodayConfetti({ date }: TodayConfettiProps) {
+  const anchorRef = useRef<HTMLSpanElement>(null);
+
+  useEffect(() => {
+    const storageKey = `${SHOWN_STORAGE_KEY_PREFIX}${date}`;
+    try {
+      if (window.localStorage.getItem(storageKey)) {
+        return;
+      }
+      window.localStorage.setItem(storageKey, "shown");
+    } catch (error) {
+      console.warn("Could not remember that the celebration confetti was shown", error);
+    }
+
+    const celebrationsCard = anchorRef.current?.parentElement;
+    if (celebrationsCard) {
+      void burstConfetti(getConfettiOrigin(celebrationsCard));
+    }
+  }, [date]);
+
+  return <span ref={anchorRef} hidden />;
+}

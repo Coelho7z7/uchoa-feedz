@@ -9,3 +9,28 @@ const companyDateFormatter = new Intl.DateTimeFormat("en-CA", {
 export function getCompanyToday() {
   return companyDateFormatter.format(new Date());
 }
+
+const companyHourFormatter = new Intl.DateTimeFormat("en-US", {
+  timeZone: "America/Sao_Paulo",
+  hour: "numeric",
+  hourCycle: "h23",
+});
+
+const companyLongDateFormatter = new Intl.DateTimeFormat("pt-BR", {
+  timeZone: "America/Sao_Paulo",
+  weekday: "long",
+  day: "numeric",
+  month: "long",
+});
+
+export function getCompanyGreeting() {
+  const hour = Number(companyHourFormatter.format(new Date()));
+  if (hour < 12) {
+    return "Bom dia";
+  }
+  return hour < 18 ? "Boa tarde" : "Boa noite";
+}
+
+export function formatCompanyToday() {
+  return companyLongDateFormatter.format(new Date());
+}
