@@ -2,6 +2,7 @@
 
 import { Pencil } from "lucide-react";
 import { useActionState, useState } from "react";
+import { toast } from "sonner";
 import { updateTeamMember } from "@/app/admin/actions";
 import type { FormState } from "@/app/auth/actions";
 import { FormError } from "@/components/form-error";
@@ -29,6 +30,7 @@ export function TeamMemberRow({ teamMember, isCurrentUser }: TeamMemberRowProps)
       const result = await updateTeamMember(teamMember.id, previousState, formData);
       if (!result) {
         setIsEditing(false);
+        toast.success(`Dados de ${teamMember.full_name.split(" ")[0]} salvos`);
       }
       return result;
     },

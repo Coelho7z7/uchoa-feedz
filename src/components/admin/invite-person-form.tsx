@@ -2,7 +2,8 @@
 
 import { Mail, UserRound } from "lucide-react";
 import { useActionState } from "react";
-import { invitePerson } from "@/app/admin/actions";
+import { toast } from "sonner";
+import { invitePerson, type InviteFormState } from "@/app/admin/actions";
 import { FormError } from "@/components/form-error";
 import { IconInput } from "@/components/icon-input";
 import { Button } from "@/components/ui/button";
@@ -13,7 +14,16 @@ type InvitePersonFormProps = {
 };
 
 export function InvitePersonForm({ isConfigured }: InvitePersonFormProps) {
-  const [formState, formAction, isInviting] = useActionState(invitePerson, null);
+  const [formState, formAction, isInviting] = useActionState(
+    async (previousState: InviteFormState, formData: FormData) => {
+      const result = await invitePerson(previousState, formData);
+      if (result?.status === "success") {
+        toast.success(result.message);
+      }
+      return result;
+    },
+    null,
+  );
 
   return (
     <section
@@ -43,11 +53,6 @@ export function InvitePersonForm({ isConfigured }: InvitePersonFormProps) {
             </Button>
           </div>
           {formState?.status === "error" && <FormError message={formState.message} />}
-          {formState?.status === "success" && (
-            <p role="status" className="rounded-lg bg-primary/8 px-3 py-2 text-sm text-primary">
-              {formState.message}
-            </p>
-          )}
         </form>
       ) : (
         <p className="mt-4 rounded-lg bg-muted px-3 py-2 text-sm text-muted-foreground">

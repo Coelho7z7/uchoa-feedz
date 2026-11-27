@@ -11,6 +11,7 @@ import {
   type FormEvent,
   type KeyboardEvent,
 } from "react";
+import { toast } from "sonner";
 import { createPost, type NewPostDetails } from "@/app/feed/actions";
 import { ColleaguePicker } from "@/components/feed/colleague-picker";
 import { removeUnpublishedPostImage, uploadPostImage } from "@/components/feed/post-image-upload";
@@ -146,6 +147,11 @@ export function PostComposer({ currentUserId, fullName, avatarUrl, colleagues, i
       isPraise && praisedColleague && praiseValue
         ? { kind: "praise", recipientId: praisedColleague.id, value: praiseValue }
         : { kind: mode === "announcement" ? "announcement" : "post" };
+    const publishedMessage = {
+      praise: `Elogio enviado para ${praisedColleague?.full_name.split(" ")[0]}`,
+      announcement: "Comunicado publicado e fixado no topo",
+      post: "Publicado no mural",
+    }[postDetails.kind];
 
     startPublishing(async () => {
       let uploadedImagePath: string | null = null;
@@ -168,6 +174,7 @@ export function PostComposer({ currentUserId, fullName, avatarUrl, colleagues, i
         return;
       }
       resetComposer();
+      toast.success(publishedMessage);
     });
   }
 
