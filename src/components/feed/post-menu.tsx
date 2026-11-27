@@ -1,9 +1,19 @@
 "use client";
 
 import { Ellipsis, Pin, PinOff, Trash2 } from "lucide-react";
-import { useRef, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { deletePost, setPostPinned } from "@/app/feed/actions";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 
 function playPostExitAnimation(postElement: Element) {
@@ -32,6 +42,7 @@ type PostMenuProps = {
 export function PostMenu({ postId, isPinned, canPin, canDelete }: PostMenuProps) {
   const [isUpdating, startUpdating] = useTransition();
   const menuTriggerRef = useRef<HTMLButtonElement>(null);
+  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
 
   function handleTogglePinned() {
     startUpdating(async () => {
@@ -45,10 +56,7 @@ export function PostMenu({ postId, isPinned, canPin, canDelete }: PostMenuProps)
   }
 
   function handleDelete() {
-    if (!window.confirm("Excluir esta publicação? Essa ação não pode ser desfeita.")) {
-      return;
-    }
-
+    setIsDeleteDialogOpen(false);
     const postElement = menuTriggerRef.current?.closest("article");
     const exitAnimation = postElement ? playPostExitAnimation(postElement) : undefined;
 
@@ -64,28 +72,50 @@ export function PostMenu({ postId, isPinned, canPin, canDelete }: PostMenuProps)
   }
 
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger
-        ref={menuTriggerRef}
-        aria-label="Opções da publicação"
-        className="flex size-8 items-center justify-center rounded-full text-muted-foreground transition-colors outline-none hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 data-popup-open:bg-muted"
-      >
-        <Ellipsis className="size-4" />
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-52">
-        {canPin && (
-          <DropdownMenuItem disabled={isUpdating} onClick={handleTogglePinned}>
-            {isPinned ? <PinOff /> : <Pin />}
-            {isPinned ? "Desafixar do topo" : "Fixar no topo"}
-          </DropdownMenuItem>
-        )}
-        {canDelete && (
-          <DropdownMenuItem variant="destructive" disabled={isUpdating} onClick={handleDelete}>
-            <Trash2 />
-            Excluir publicação
-          </DropdownMenuItem>
-        )}
-      </DropdownMenuContent>
-    </DropdownMenu>
+    <>
+      <DropdownMenu>
+        <DropdownMenuTrigger
+          ref={menuTriggerRef}
+          aria-label="Opções da publicação"
+          className="flex size-8 items-center justify-center rounded-full text-muted-foreground transition-colors outline-none hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 data-popup-open:bg-muted"
+        >
+          <Ellipsis className="size-4" />
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end" className="w-52">
+          {canPin && (
+            <DropdownMenuItem disabled={isUpdating} onClick={handleTogglePinned}>
+              {isPinned ? <PinOff /> : <Pin />}
+              {isPinned ? "Desafixar do topo" : "Fixar no topo"}
+            </DropdownMenuItem>
+          )}
+          {canDelete && (
+            <DropdownMenuItem
+              variant="destructive"
+              disabled={isUpdating}
+              onClick={() => setIsDeleteDialogOpen(true)}
+            >
+              <Trash2 />
+              Excluir publicação
+            </DropdownMenuItem>
+          )}
+        </DropdownMenuContent>
+      </DropdownMenu>
+      <AlertDialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Excluir esta publicação?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Ela sai do mural junto com as reações e os comentários. Essa ação não pode ser desfeita.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancelar</AlertDialogCancel>
+            <AlertDialogAction onClick={handleDelete} className="bg-destructive text-white hover:bg-destructive/90">
+              Excluir
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </>
   );
 }
