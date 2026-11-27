@@ -4,7 +4,8 @@ import type { PraiseValue } from "@/lib/praise";
 import { createClient } from "@/lib/supabase/server";
 import { REACTIONS, type ReactionKind, type ReactionSummary } from "@/lib/reactions";
 
-const FEED_PAGE_SIZE = 30;
+export const FEED_PAGE_SIZE = 30;
+const MAXIMUM_FEED_SIZE = 300;
 // Posts and comments this fresh arrived while the page was open, so they animate in.
 const RECENT_ITEM_WINDOW_IN_MILLISECONDS = 15_000;
 
@@ -64,6 +65,7 @@ type PostRow = {
 export const AUTHOR_COLUMNS = "id, full_name, job_title, department, avatar_url";
 
 export type FeedFilters = {
+  limit?: number;
   kind?: PostKind;
   praisedUserIds?: string[];
   praisedTeam?: { department: Department; memberIds: string[] };
@@ -74,6 +76,19 @@ export type FeedFilters = {
 export function buildTeamPraiseFilter(department: Department, memberIds: string[]) {
   const memberFilter = memberIds.length > 0 ? `,praised_user_id.in.(${memberIds.join(",")})` : "";
   return `praised_department.eq.${department}${memberFilter}`;
+}
+
+// "Carregar mais" grows the feed a whole page at a time through the URL, up to a size that keeps the page light.
+export function parseFeedSize(requestedSize: string | string[] | undefined) {
+  const size = Number(requestedSize);
+  if (!Number.isInteger(size) || size <= FEED_PAGE_SIZE) {
+    return FEED_PAGE_SIZE;
+  }
+  return Math.min(Math.ceil(size / FEED_PAGE_SIZE) * FEED_PAGE_SIZE, MAXIMUM_FEED_SIZE);
+}
+
+export function canLoadMorePosts(feedSize: number, loadedPostCount: number) {
+  return loadedPostCount === feedSize && feedSize < MAXIMUM_FEED_SIZE;
 }
 
 export async function getFeedPosts(currentUserId: string, filters: FeedFilters = {}): Promise<FeedPost[]> {
@@ -106,7 +121,7 @@ export async function getFeedPosts(currentUserId: string, filters: FeedFilters =
     .order("is_pinned", { ascending: false })
     .order("created_at", { ascending: false })
     .order("created_at", { referencedTable: "comments", ascending: true })
-    .limit(FEED_PAGE_SIZE)
+    .limit(filters.limit ?? FEED_PAGE_SIZE)
     .overrideTypes<PostRow[], { merge: false }>();
 
   if (error) {
