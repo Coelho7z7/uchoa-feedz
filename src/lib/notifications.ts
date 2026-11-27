@@ -3,7 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 
 const MAXIMUM_NOTIFICATIONS = 20;
 
-export type NotificationKind = "praise" | "department_praise" | "comment" | "reaction" | "feedback";
+export type NotificationKind = "praise" | "department_praise" | "comment" | "reaction" | "feedback" | "feedback_reply";
 
 export type UserNotification = {
   id: string;
@@ -26,14 +26,26 @@ type NotificationRow = {
   read_at: string | null;
   created_at: string;
   actor: FeedAuthor;
+  feedback: { recipient_id: string } | null;
 };
+
+// Feedback the viewer received lives under "Recebidos"; replies to feedback they wrote live under "Enviados".
+function buildNotificationHref(notificationRow: NotificationRow, viewerId: string) {
+  if (notificationRow.post_id) {
+    return `/posts/${notificationRow.post_id}`;
+  }
+
+  return notificationRow.feedback?.recipient_id === viewerId ? "/feedback" : "/feedback?box=sent";
+}
 
 export async function getNotificationInbox(viewerId: string): Promise<NotificationInbox> {
   const supabase = await createClient();
   const [notificationsResult, unreadResult] = await Promise.all([
     supabase
       .from("notifications")
-      .select(`id, kind, post_id, read_at, created_at, actor:profiles!actor_id (${AUTHOR_COLUMNS})`)
+      .select(
+        `id, kind, post_id, read_at, created_at, actor:profiles!actor_id (${AUTHOR_COLUMNS}), feedback:feedbacks (recipient_id)`,
+      )
       .eq("recipient_id", viewerId)
       .order("created_at", { ascending: false })
       .limit(MAXIMUM_NOTIFICATIONS)
@@ -57,7 +69,7 @@ export async function getNotificationInbox(viewerId: string): Promise<Notificati
     notifications: notificationsResult.data.map((notificationRow) => ({
       id: notificationRow.id,
       kind: notificationRow.kind,
-      href: notificationRow.post_id ? `/posts/${notificationRow.post_id}` : "/feedback",
+      href: buildNotificationHref(notificationRow, viewerId),
       actor: notificationRow.actor,
       isUnread: notificationRow.read_at === null,
       createdAt: notificationRow.created_at,
