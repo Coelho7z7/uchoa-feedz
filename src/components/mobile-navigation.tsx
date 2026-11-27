@@ -21,7 +21,7 @@ export function MobileNavigation({ children }: MobileNavigationProps) {
     <Drawer.Root open={isOpen} onOpenChange={setIsOpen} swipeDirection="left">
       <Drawer.Trigger
         aria-label="Abrir menu"
-        className="flex size-10 items-center justify-center rounded-lg transition-colors duration-150 outline-none hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-white/60"
+        className="flex size-10 items-center justify-center rounded-lg transition-colors duration-150 outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50"
       >
         <Menu className="size-5" />
       </Drawer.Trigger>

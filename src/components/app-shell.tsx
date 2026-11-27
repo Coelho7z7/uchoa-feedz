@@ -17,7 +17,7 @@ export function AppShell({ activeHref, children }: AppShellProps) {
         {sidebar}
       </aside>
       <div className="flex min-w-0 flex-1 flex-col self-stretch">
-        <AppTopBar sidebar={sidebar} />
+        <AppTopBar activeHref={activeHref} sidebar={sidebar} />
         {children}
       </div>
     </div>
