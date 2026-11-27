@@ -1,13 +1,12 @@
 import { Suspense } from "react";
-import { AppHeader } from "@/components/app-header";
+import { AppShell } from "@/components/app-shell";
 import { PeopleDirectory } from "@/components/people/people-directory";
 import { getCurrentProfile } from "@/lib/auth";
 import { getPeople } from "@/lib/people";
 
 export default function PeoplePage() {
   return (
-    <div className="flex flex-1 flex-col bg-canvas">
-      <AppHeader activeHref="/people" />
+    <AppShell activeHref="/people">
       <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 sm:py-10">
         <h1 className="text-2xl font-semibold tracking-tight font-stretch-[115%] sm:text-3xl">Pessoas</h1>
         <p className="mt-1 text-muted-foreground">Encontre colegas e veja os elogios de cada pessoa.</p>
@@ -17,7 +16,7 @@ export default function PeoplePage() {
           </Suspense>
         </div>
       </main>
-    </div>
+    </AppShell>
   );
 }
 

@@ -5,26 +5,28 @@ import { BrandLogo } from "@/components/brand-logo";
 import { UserMenu } from "@/components/user-menu";
 import { getCurrentProfile } from "@/lib/auth";
 
-type AppHeaderProps = {
+type AppSidebarProps = {
   activeHref: NavigationHref;
 };
 
-export function AppHeader({ activeHref }: AppHeaderProps) {
+export function AppSidebar({ activeHref }: AppSidebarProps) {
   return (
-    <header className="sticky top-0 z-40 bg-black text-white">
-      <div className="mx-auto flex w-full max-w-5xl flex-wrap items-center justify-between px-4 md:flex-nowrap md:gap-6">
-        <Link
-          href="/"
-          className="flex h-16 items-center rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-white/60"
-        >
-          <BrandLogo />
-        </Link>
+    <div className="flex h-full flex-col">
+      <Link
+        href="/"
+        className="flex h-16 shrink-0 items-center px-5 outline-none focus-visible:ring-2 focus-visible:ring-white/60 focus-visible:ring-inset lg:max-xl:justify-center lg:max-xl:px-0"
+      >
+        <BrandLogo labelClassName="lg:max-xl:sr-only" />
+      </Link>
+      <div className="mt-2 flex-1 overflow-y-auto">
         <AppNavigation activeHref={activeHref} />
-        <Suspense fallback={<div className="size-8 animate-pulse rounded-full bg-white/10" />}>
+      </div>
+      <div className="border-t border-white/10 p-3">
+        <Suspense fallback={<div className="h-14 animate-pulse rounded-lg bg-white/5" />}>
           <CurrentUserMenu />
         </Suspense>
       </div>
-    </header>
+    </div>
   );
 }
 
