@@ -22,6 +22,7 @@ export type FeedComment = {
   id: string;
   body: string;
   createdAt: string;
+  editedAt: string | null;
   isRecent: boolean;
   isMine: boolean;
   author: FeedAuthor;
@@ -59,6 +60,7 @@ export type FeedPost = {
   imageUrl: string | null;
   body: string;
   createdAt: string;
+  editedAt: string | null;
   isRecent: boolean;
   author: FeedAuthor;
   isMine: boolean;
@@ -77,6 +79,7 @@ type PostRow = {
   image_path: string | null;
   body: string;
   created_at: string;
+  edited_at: string | null;
   mentioned_user_ids: string[];
   author: FeedAuthor;
   praise_value: PraiseValue | null;
@@ -86,7 +89,14 @@ type PostRow = {
   announcement_reads: { user_id: string }[];
   poll_options: { id: string; position: number; label: string }[];
   poll_votes: { option_id: string; user_id: string }[];
-  comments: { id: string; body: string; created_at: string; mentioned_user_ids: string[]; author: FeedAuthor }[];
+  comments: {
+    id: string;
+    body: string;
+    created_at: string;
+    edited_at: string | null;
+    mentioned_user_ids: string[];
+    author: FeedAuthor;
+  }[];
 };
 
 export const AUTHOR_COLUMNS = "id, full_name, job_title, department, avatar_url";
@@ -122,14 +132,14 @@ export function canLoadMorePosts(feedSize: number, loadedPostCount: number) {
 export async function getFeedPosts(currentUserId: string, filters: FeedFilters = {}): Promise<FeedPost[]> {
   const supabase = await createClient();
   let postsQuery = supabase.from("posts").select(
-    `id, kind, is_pinned, image_path, body, created_at, mentioned_user_ids, praise_value, praised_department,
+    `id, kind, is_pinned, image_path, body, created_at, edited_at, mentioned_user_ids, praise_value, praised_department,
     author:profiles!author_id (${AUTHOR_COLUMNS}),
     praised_user:profiles!praised_user_id (${AUTHOR_COLUMNS}),
     post_reactions (user_id, kind),
     announcement_reads (user_id),
     poll_options!poll_options_post_id_fkey (id, position, label),
     poll_votes!poll_votes_post_id_fkey (option_id, user_id),
-    comments (id, body, created_at, mentioned_user_ids, author:profiles!author_id (${AUTHOR_COLUMNS}))`,
+    comments (id, body, created_at, edited_at, mentioned_user_ids, author:profiles!author_id (${AUTHOR_COLUMNS}))`,
   );
 
   if (filters.postId) {
@@ -183,6 +193,7 @@ export async function getFeedPosts(currentUserId: string, filters: FeedFilters =
     imageUrl: postRow.image_path ? (imageUrlsByPath.get(postRow.image_path) ?? null) : null,
     body: postRow.body,
     createdAt: postRow.created_at,
+    editedAt: postRow.edited_at,
     isRecent: Date.parse(postRow.created_at) > recentSince,
     author: postRow.author,
     isMine: postRow.author.id === currentUserId,
@@ -201,6 +212,7 @@ export async function getFeedPosts(currentUserId: string, filters: FeedFilters =
       id: commentRow.id,
       body: commentRow.body,
       createdAt: commentRow.created_at,
+      editedAt: commentRow.edited_at,
       isRecent: Date.parse(commentRow.created_at) > recentSince,
       isMine: commentRow.author.id === currentUserId,
       author: commentRow.author,
