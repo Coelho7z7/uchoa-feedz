@@ -1,5 +1,5 @@
 import type { Department } from "@/lib/departments";
-import { AUTHOR_COLUMNS, type FeedAuthor } from "@/lib/feed";
+import { AUTHOR_COLUMNS, buildTeamPraiseFilter, type FeedAuthor } from "@/lib/feed";
 import { createClient } from "@/lib/supabase/server";
 
 export type DepartmentTeam = {
@@ -21,18 +21,16 @@ export async function getDepartmentTeam(department: Department): Promise<Departm
     throw new Error(`Failed to load the members of ${department}: ${error.message}`);
   }
 
-  if (members.length === 0) {
-    return { members, praiseReceivedCount: 0, postCount: 0 };
-  }
-
   const memberIds = members.map((member) => member.id);
   const [praiseResult, postResult] = await Promise.all([
     supabase
       .from("posts")
       .select("id", { count: "exact", head: true })
       .eq("kind", "praise")
-      .in("praised_user_id", memberIds),
-    supabase.from("posts").select("id", { count: "exact", head: true }).in("author_id", memberIds),
+      .or(buildTeamPraiseFilter(department, memberIds)),
+    memberIds.length > 0
+      ? supabase.from("posts").select("id", { count: "exact", head: true }).in("author_id", memberIds)
+      : { count: 0, error: null },
   ]);
 
   if (praiseResult.error) {

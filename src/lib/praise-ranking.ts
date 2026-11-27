@@ -21,6 +21,7 @@ export async function getMonthlyPraiseRanking(): Promise<PraiseRanking> {
     .from("posts")
     .select(`recipient:profiles!praised_user_id (${AUTHOR_COLUMNS})`)
     .eq("kind", "praise")
+    .not("praised_user_id", "is", null)
     // The month follows the company's local calendar (Brasília time has no daylight saving time).
     .gte("created_at", `${monthStartDate}T00:00:00-03:00`)
     .overrideTypes<{ recipient: FeedAuthor }[], { merge: false }>();
