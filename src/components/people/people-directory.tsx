@@ -2,11 +2,13 @@
 
 import { Search } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
-import { DepartmentBadge } from "@/components/department-badge";
+import { useState, type ReactNode } from "react";
+import { DEPARTMENT_STYLES, DepartmentBadge } from "@/components/department-badge";
 import { IconInput } from "@/components/icon-input";
 import { UserAvatar } from "@/components/user-avatar";
+import { DEPARTMENTS, type Department } from "@/lib/departments";
 import type { FeedAuthor } from "@/lib/feed";
+import { cn } from "@/lib/utils";
 
 function normalizeForSearch(text: string) {
   return text.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
@@ -19,12 +21,18 @@ type PeopleDirectoryProps = {
 
 export function PeopleDirectory({ people, currentUserId }: PeopleDirectoryProps) {
   const [searchQuery, setSearchQuery] = useState("");
+  const [selectedDepartment, setSelectedDepartment] = useState<Department | null>(null);
   const normalizedQuery = normalizeForSearch(searchQuery.trim());
-  const visiblePeople = normalizedQuery
-    ? people.filter((person) =>
-        normalizeForSearch(`${person.full_name} ${person.job_title ?? ""}`).includes(normalizedQuery),
-      )
-    : people;
+  const visiblePeople = people.filter(
+    (person) =>
+      (!selectedDepartment || person.department === selectedDepartment) &&
+      (!normalizedQuery ||
+        normalizeForSearch(`${person.full_name} ${person.job_title ?? ""}`).includes(normalizedQuery)),
+  );
+  const staffedDepartments = DEPARTMENTS.flatMap(({ value, label }) => {
+    const headcount = people.filter((person) => person.department === value).length;
+    return headcount > 0 ? [{ value, label, headcount }] : [];
+  });
 
   return (
     <div className="space-y-4">
@@ -44,10 +52,34 @@ export function PeopleDirectory({ people, currentUserId }: PeopleDirectoryProps)
         </p>
       </div>
 
+      {staffedDepartments.length > 0 && (
+        <div role="group" aria-label="Filtrar por setor" className="flex flex-wrap gap-2">
+          <DepartmentFilterButton isSelected={!selectedDepartment} onClick={() => setSelectedDepartment(null)}>
+            Todos os setores
+          </DepartmentFilterButton>
+          {staffedDepartments.map(({ value, label, headcount }) => {
+            const { icon: DepartmentIcon, badgeClassName } = DEPARTMENT_STYLES[value];
+            const isSelected = selectedDepartment === value;
+            return (
+              <DepartmentFilterButton
+                key={value}
+                isSelected={isSelected}
+                selectedClassName={badgeClassName}
+                onClick={() => setSelectedDepartment(isSelected ? null : value)}
+              >
+                <DepartmentIcon className="size-4" />
+                {label}
+                <span className="tabular-nums opacity-60">{headcount}</span>
+              </DepartmentFilterButton>
+            );
+          })}
+        </div>
+      )}
+
       {visiblePeople.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-black/10 px-6 py-14 text-center">
           <p className="font-semibold">Ninguém encontrado</p>
-          <p className="mt-1 text-sm text-muted-foreground">Confira a grafia ou busque pelo cargo.</p>
+          <p className="mt-1 text-sm text-muted-foreground">Confira a grafia, busque pelo cargo ou troque o setor.</p>
         </div>
       ) : (
         <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -76,5 +108,30 @@ export function PeopleDirectory({ people, currentUserId }: PeopleDirectoryProps)
         </ul>
       )}
     </div>
+  );
+}
+
+type DepartmentFilterButtonProps = {
+  isSelected: boolean;
+  selectedClassName?: string;
+  onClick: () => void;
+  children: ReactNode;
+};
+
+function DepartmentFilterButton({ isSelected, selectedClassName, onClick, children }: DepartmentFilterButtonProps) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-pressed={isSelected}
+      className={cn(
+        "flex h-8 items-center gap-1.5 rounded-full px-3 text-sm transition-[background-color,color,box-shadow] duration-150 outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
+        isSelected
+          ? cn("font-medium ring-1 ring-current/20", selectedClassName ?? "bg-primary text-primary-foreground")
+          : "bg-background text-muted-foreground ring-1 ring-black/10 hover:text-foreground",
+      )}
+    >
+      {children}
+    </button>
   );
 }
