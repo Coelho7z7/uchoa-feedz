@@ -2,6 +2,7 @@
 
 import { Ellipsis, Pin, PinOff, Trash2 } from "lucide-react";
 import { useRef, useTransition } from "react";
+import { toast } from "sonner";
 import { deletePost, setPostPinned } from "@/app/feed/actions";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 
@@ -36,8 +37,10 @@ export function PostMenu({ postId, isPinned, canPin, canDelete }: PostMenuProps)
     startUpdating(async () => {
       const result = await setPostPinned(postId, !isPinned);
       if (result) {
-        window.alert(result.errorMessage);
+        toast.error(result.errorMessage);
+        return;
       }
+      toast.success(isPinned ? "Publicação desafixada" : "Publicação fixada no topo");
     });
   }
 
@@ -53,8 +56,10 @@ export function PostMenu({ postId, isPinned, canPin, canDelete }: PostMenuProps)
       const result = await deletePost(postId);
       if (result) {
         exitAnimation?.cancel();
-        window.alert(result.errorMessage);
+        toast.error(result.errorMessage);
+        return;
       }
+      toast.success("Publicação excluída");
     });
   }
 
