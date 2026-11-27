@@ -1,10 +1,11 @@
 import Link from "next/link";
 import { DepartmentBadge } from "@/components/department-badge";
 import { FEEDBACK_KIND_STYLES } from "@/components/feedback/feedback-kind-styles";
+import { FeedbackReplyForm } from "@/components/feedback/feedback-reply-form";
 import { RelativeTime } from "@/components/relative-time";
 import { UserAvatar } from "@/components/user-avatar";
 import { getFeedbackKindLabel } from "@/lib/feedback";
-import type { Feedback, FeedbackBox } from "@/lib/feedback-inbox";
+import type { Feedback, FeedbackBox, FeedbackReply } from "@/lib/feedback-inbox";
 import { cn } from "@/lib/utils";
 
 type FeedbackListProps = {
@@ -72,6 +73,31 @@ function FeedbackItem({ feedback, box }: { feedback: Feedback; box: FeedbackBox 
         </span>
       </div>
       <p className="text-[0.95rem] leading-relaxed break-words whitespace-pre-wrap">{feedback.body}</p>
+      {feedback.replies.length > 0 && (
+        <ul aria-label="Respostas" className="space-y-3 border-t pt-4">
+          {feedback.replies.map((reply) => (
+            <FeedbackReplyItem key={reply.id} reply={reply} />
+          ))}
+        </ul>
+      )}
+      <FeedbackReplyForm feedbackId={feedback.id} />
+    </li>
+  );
+}
+
+function FeedbackReplyItem({ reply }: { reply: FeedbackReply }) {
+  return (
+    <li className="flex gap-2.5">
+      <UserAvatar fullName={reply.author.full_name} avatarUrl={reply.author.avatar_url} size="sm" className="mt-1" />
+      <div className="min-w-0 flex-1 rounded-2xl bg-canvas px-3.5 py-2">
+        <p className="flex items-baseline gap-2 text-sm">
+          <span className="truncate font-semibold">{reply.author.full_name}</span>
+          <span className="shrink-0 text-xs text-muted-foreground">
+            <RelativeTime isoDate={reply.createdAt} />
+          </span>
+        </p>
+        <p className="text-sm break-words whitespace-pre-wrap">{reply.body}</p>
+      </div>
     </li>
   );
 }

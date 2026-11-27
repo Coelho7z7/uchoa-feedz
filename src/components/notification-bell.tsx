@@ -25,6 +25,7 @@ const NOTIFICATION_MESSAGES: Record<NotificationKind, string> = {
   comment: "comentou na sua publicação",
   reaction: "reagiu à sua publicação",
   feedback: "te enviou um feedback privado",
+  feedback_reply: "respondeu a um feedback privado",
 };
 
 type NotificationBellProps = {
