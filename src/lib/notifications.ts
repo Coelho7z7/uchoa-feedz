@@ -3,7 +3,14 @@ import { createClient } from "@/lib/supabase/server";
 
 const MAXIMUM_NOTIFICATIONS = 20;
 
-export type NotificationKind = "praise" | "department_praise" | "comment" | "reaction" | "feedback" | "feedback_reply";
+export type NotificationKind =
+  | "praise"
+  | "department_praise"
+  | "comment"
+  | "reaction"
+  | "feedback"
+  | "feedback_reply"
+  | "mention";
 
 export type UserNotification = {
   id: string;
