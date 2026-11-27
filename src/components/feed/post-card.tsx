@@ -101,7 +101,12 @@ export function PostCard({ post, viewerIsAdmin }: PostCardProps) {
         </a>
       )}
 
-      <PostFooter postId={post.id} reactions={post.reactions} comments={post.comments} />
+      <PostFooter
+        postId={post.id}
+        reactions={post.reactions}
+        comments={post.comments}
+        canModerateComments={viewerIsAdmin}
+      />
     </article>
   );
 }

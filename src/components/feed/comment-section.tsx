@@ -1,11 +1,23 @@
 "use client";
 
-import { SendHorizontal } from "lucide-react";
+import { SendHorizontal, Trash2 } from "lucide-react";
 import { useState, useTransition, type FormEvent, type KeyboardEvent } from "react";
-import { addComment } from "@/app/feed/actions";
+import { toast } from "sonner";
+import { addComment, deleteComment } from "@/app/feed/actions";
 import { DepartmentBadge } from "@/components/department-badge";
 import { FormError } from "@/components/form-error";
 import { RelativeTime } from "@/components/relative-time";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { UserAvatar } from "@/components/user-avatar";
@@ -15,9 +27,10 @@ import { cn } from "@/lib/utils";
 type CommentSectionProps = {
   postId: string;
   comments: FeedComment[];
+  canModerate: boolean;
 };
 
-export function CommentSection({ postId, comments }: CommentSectionProps) {
+export function CommentSection({ postId, comments, canModerate }: CommentSectionProps) {
   const [commentBody, setCommentBody] = useState("");
   const [errorMessage, setErrorMessage] = useState<string>();
   const [isSending, startSending] = useTransition();
@@ -68,6 +81,7 @@ export function CommentSection({ postId, comments }: CommentSectionProps) {
                   <span className="shrink-0 text-xs text-muted-foreground">
                     <RelativeTime isoDate={comment.createdAt} />
                   </span>
+                  {(comment.isMine || canModerate) && <DeleteCommentButton commentId={comment.id} />}
                 </p>
                 <p className="text-sm break-words whitespace-pre-wrap">{comment.body}</p>
               </div>
@@ -96,5 +110,44 @@ export function CommentSection({ postId, comments }: CommentSectionProps) {
       </form>
       <FormError message={errorMessage} />
     </div>
+  );
+}
+
+function DeleteCommentButton({ commentId }: { commentId: string }) {
+  const [isDeleting, startDeleting] = useTransition();
+
+  function handleDelete() {
+    startDeleting(async () => {
+      const result = await deleteComment(commentId);
+      if (result) {
+        toast.error(result.errorMessage);
+        return;
+      }
+      toast.success("Comentário excluído");
+    });
+  }
+
+  return (
+    <AlertDialog>
+      <AlertDialogTrigger
+        disabled={isDeleting}
+        aria-label="Excluir comentário"
+        className="ml-auto flex size-6 shrink-0 items-center justify-center self-center rounded-full text-muted-foreground transition-colors duration-150 outline-none hover:bg-background hover:text-destructive focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-50"
+      >
+        <Trash2 className="size-3.5" />
+      </AlertDialogTrigger>
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>Excluir este comentário?</AlertDialogTitle>
+          <AlertDialogDescription>Ele sai da publicação para todo mundo. Essa ação não pode ser desfeita.</AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel>Cancelar</AlertDialogCancel>
+          <AlertDialogAction onClick={handleDelete} className="bg-destructive text-white hover:bg-destructive/90">
+            Excluir
+          </AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
   );
 }

@@ -176,6 +176,24 @@ export async function toggleReaction(postId: string, kind: string, shouldReact: 
   return null;
 }
 
+export async function deleteComment(commentId: string): Promise<FormState> {
+  const supabase = await createClient();
+  const { data: deletedComments, error } = await supabase.from("comments").delete().eq("id", commentId).select("id");
+
+  if (error) {
+    console.error(`Failed to delete comment ${commentId}`, error);
+    return { errorMessage: "Não foi possível excluir o comentário. Tente novamente." };
+  }
+
+  // RLS silently skips rows the viewer may not delete, so no deleted row means "not allowed".
+  if (deletedComments.length === 0) {
+    return { errorMessage: "Você só pode excluir os seus próprios comentários." };
+  }
+
+  refresh();
+  return null;
+}
+
 export async function addComment(postId: string, rawBody: string): Promise<FormState> {
   const body = rawBody.trim();
 

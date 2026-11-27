@@ -21,6 +21,7 @@ export type FeedComment = {
   body: string;
   createdAt: string;
   isRecent: boolean;
+  isMine: boolean;
   author: FeedAuthor;
 };
 
@@ -132,6 +133,7 @@ export async function getFeedPosts(currentUserId: string, filters: FeedFilters =
       body: commentRow.body,
       createdAt: commentRow.created_at,
       isRecent: Date.parse(commentRow.created_at) > recentSince,
+      isMine: commentRow.author.id === currentUserId,
       author: commentRow.author,
     })),
   }));
