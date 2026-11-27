@@ -1,4 +1,14 @@
-import { Award, BriefcaseBusiness, Cake, ListChecks, Megaphone, MessageSquareHeart, type LucideIcon } from "lucide-react";
+import {
+  AtSign,
+  Award,
+  BriefcaseBusiness,
+  Cake,
+  ListChecks,
+  Megaphone,
+  MessageSquareHeart,
+  MessageSquareReply,
+  type LucideIcon,
+} from "lucide-react";
 import Link from "next/link";
 import type { TodayItem, TodayItemKind } from "@/lib/today-summary";
 import { cn } from "@/lib/utils";
@@ -6,6 +16,8 @@ import { cn } from "@/lib/utils";
 const TODAY_ITEM_STYLES: Record<TodayItemKind, { icon: LucideIcon; iconClassName: string }> = {
   praise: { icon: Award, iconClassName: "bg-primary/10 text-primary" },
   feedback: { icon: MessageSquareHeart, iconClassName: "bg-emerald-100 text-emerald-700 dark:bg-emerald-400/15 dark:text-emerald-300" },
+  feedback_reply: { icon: MessageSquareReply, iconClassName: "bg-teal-100 text-teal-700 dark:bg-teal-400/15 dark:text-teal-300" },
+  mention: { icon: AtSign, iconClassName: "bg-indigo-100 text-indigo-700 dark:bg-indigo-400/15 dark:text-indigo-300" },
   poll: { icon: ListChecks, iconClassName: "bg-violet-100 text-violet-700 dark:bg-violet-400/15 dark:text-violet-300" },
   announcement: { icon: Megaphone, iconClassName: "bg-sky-100 text-sky-700 dark:bg-sky-400/15 dark:text-sky-300" },
   birthday: { icon: Cake, iconClassName: "bg-pink-100 text-pink-700 dark:bg-pink-400/15 dark:text-pink-300" },
