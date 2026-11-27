@@ -1,10 +1,7 @@
 import Link from "next/link";
-import { Suspense } from "react";
 import { AppNavigation, type NavigationHref } from "@/components/app-navigation";
 import { BrandLogo } from "@/components/brand-logo";
 import { BrandStripes } from "@/components/brand-stripes";
-import { UserMenu } from "@/components/user-menu";
-import { getCurrentProfile } from "@/lib/auth";
 
 type AppSidebarProps = {
   activeHref: NavigationHref;
@@ -26,23 +23,6 @@ export function AppSidebar({ activeHref }: AppSidebarProps) {
       <div className="mt-2 flex-1 overflow-y-auto">
         <AppNavigation activeHref={activeHref} />
       </div>
-      <div className="border-t border-white/10 p-3">
-        <Suspense fallback={<div className="h-14 animate-pulse rounded-lg bg-white/5" />}>
-          <CurrentUserMenu />
-        </Suspense>
-      </div>
     </div>
-  );
-}
-
-async function CurrentUserMenu() {
-  const profile = await getCurrentProfile();
-  return (
-    <UserMenu
-      profileId={profile.id}
-      fullName={profile.full_name}
-      email={profile.email}
-      avatarUrl={profile.avatar_url}
-    />
   );
 }
