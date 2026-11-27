@@ -59,6 +59,7 @@ export const AUTHOR_COLUMNS = "id, full_name, job_title, avatar_url";
 export type FeedFilters = {
   kind?: PostKind;
   praiseValue?: PraiseValue;
+  praisedUserId?: string;
 };
 
 export async function getFeedPosts(currentUserId: string, filters: FeedFilters = {}): Promise<FeedPost[]> {
@@ -77,6 +78,10 @@ export async function getFeedPosts(currentUserId: string, filters: FeedFilters =
 
   if (filters.praiseValue) {
     postsQuery = postsQuery.eq("praise_value", filters.praiseValue);
+  }
+
+  if (filters.praisedUserId) {
+    postsQuery = postsQuery.eq("praised_user_id", filters.praisedUserId);
   }
 
   const { data: postRows, error } = await postsQuery
