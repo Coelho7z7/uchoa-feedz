@@ -27,7 +27,7 @@ export default function Home() {
               <Feed />
             </Suspense>
           </main>
-          <aside className="order-first space-y-4 lg:sticky lg:top-10 lg:order-none">
+          <aside className="order-first space-y-4 lg:sticky lg:top-26 lg:order-none">
             <Suspense fallback={<div className="h-48 animate-pulse rounded-2xl bg-background/70" />}>
               <UpcomingCelebrations />
             </Suspense>
