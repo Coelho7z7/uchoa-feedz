@@ -1,9 +1,11 @@
+import Link from "next/link";
 import { Suspense } from "react";
 import { AppShell } from "@/components/app-shell";
 import { CelebrationsCard } from "@/components/celebrations-card";
 import { DepartmentHighlightCard } from "@/components/departments/department-highlight-card";
 import { CurrentUserComposer } from "@/components/feed/current-user-composer";
 import { FeedLiveUpdates } from "@/components/feed/feed-live-updates";
+import { FeedSearchForm } from "@/components/feed/feed-search-form";
 import { FeedSkeleton } from "@/components/feed/feed-skeleton";
 import { LoadMorePostsLink } from "@/components/feed/load-more-posts-link";
 import { PostCard } from "@/components/feed/post-card";
@@ -13,7 +15,13 @@ import { getCurrentProfile } from "@/lib/auth";
 import { getUpcomingCelebrations } from "@/lib/celebrations";
 import { formatCompanyMonth, formatCompanyToday, getCompanyGreeting } from "@/lib/company-calendar";
 import { getMonthlyDepartmentRanking } from "@/lib/department-ranking";
-import { canLoadMorePosts, FEED_PAGE_SIZE, getFeedPosts, parseFeedSize } from "@/lib/feed";
+import {
+  canLoadMorePosts,
+  FEED_PAGE_SIZE,
+  getFeedPosts,
+  MAXIMUM_FEED_SEARCH_LENGTH,
+  parseFeedSize,
+} from "@/lib/feed";
 import { getTodayMood } from "@/lib/mood-checkins";
 import { getTodaySummary } from "@/lib/today-summary";
 
@@ -89,28 +97,45 @@ async function UpcomingCelebrations() {
 }
 
 async function Feed({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
-  const { posts: requestedSize } = await searchParams;
+  const { posts: requestedSize, q: requestedSearch } = await searchParams;
   const feedSize = parseFeedSize(requestedSize);
+  const searchQuery = typeof requestedSearch === "string" ? requestedSearch.trim().slice(0, MAXIMUM_FEED_SEARCH_LENGTH) : "";
   const profile = await getCurrentProfile();
-  const posts = await getFeedPosts(profile.id, { limit: feedSize });
-
-  if (posts.length === 0) {
-    return (
-      <div className="rounded-2xl border border-dashed border-foreground/10 px-6 py-14 text-center">
-        <p className="font-semibold">O mural ainda está vazio</p>
-        <p className="mt-1 text-sm text-muted-foreground">Faça a primeira publicação e dê o pontapé inicial.</p>
-      </div>
-    );
-  }
+  const posts = await getFeedPosts(profile.id, { limit: feedSize, search: searchQuery || undefined });
+  const loadMoreParams = new URLSearchParams({ ...(searchQuery && { q: searchQuery }), posts: String(feedSize + FEED_PAGE_SIZE) });
 
   return (
     <div className="space-y-4">
-      {posts.map((post) => (
-        <PostCard key={post.id} post={post} viewerIsAdmin={profile.role === "admin"} />
-      ))}
+      <FeedSearchForm key={searchQuery} searchQuery={searchQuery} />
+      {searchQuery && (
+        <div className="flex items-baseline justify-between gap-3 text-sm">
+          <p className="min-w-0 truncate text-muted-foreground">
+            Publicações com <span className="font-medium text-foreground">“{searchQuery}”</span>
+          </p>
+          <Link
+            href="/"
+            scroll={false}
+            className="shrink-0 text-primary underline-offset-4 outline-none hover:underline focus-visible:underline"
+          >
+            Limpar busca
+          </Link>
+        </div>
+      )}
+      {posts.length === 0 ? (
+        <div className="rounded-2xl border border-dashed border-foreground/10 px-6 py-14 text-center">
+          <p className="font-semibold">{searchQuery ? "Nenhuma publicação encontrada" : "O mural ainda está vazio"}</p>
+          <p className="mt-1 text-sm text-muted-foreground">
+            {searchQuery
+              ? "Confira a grafia ou busque por outra palavra."
+              : "Faça a primeira publicação e dê o pontapé inicial."}
+          </p>
+        </div>
+      ) : (
+        posts.map((post) => <PostCard key={post.id} post={post} viewerIsAdmin={profile.role === "admin"} />)
+      )}
       {canLoadMorePosts(feedSize, posts.length) && (
         <div className="flex justify-center pt-2">
-          <LoadMorePostsLink href={`/?posts=${feedSize + FEED_PAGE_SIZE}`} />
+          <LoadMorePostsLink href={`/?${loadMoreParams}`} />
         </div>
       )}
     </div>
