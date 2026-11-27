@@ -29,7 +29,7 @@ export function PraiseBanner({ praise }: PraiseBannerProps) {
             >
               {praise.recipient.full_name}
             </Link>
-            <DepartmentBadge department={praise.recipient.department} className="font-stretch-normal tracking-normal" />
+            <DepartmentBadge department={praise.recipient.department} isLinked className="font-stretch-normal tracking-normal" />
           </p>
           {praise.recipient.job_title && <p className="truncate text-sm text-white/70">{praise.recipient.job_title}</p>}
         </div>

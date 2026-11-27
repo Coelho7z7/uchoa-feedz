@@ -64,7 +64,8 @@ export const AUTHOR_COLUMNS = "id, full_name, job_title, department, avatar_url"
 
 export type FeedFilters = {
   kind?: PostKind;
-  praisedUserId?: string;
+  praisedUserIds?: string[];
+  authorIds?: string[];
 };
 
 export async function getFeedPosts(currentUserId: string, filters: FeedFilters = {}): Promise<FeedPost[]> {
@@ -81,8 +82,12 @@ export async function getFeedPosts(currentUserId: string, filters: FeedFilters =
     postsQuery = postsQuery.eq("kind", filters.kind);
   }
 
-  if (filters.praisedUserId) {
-    postsQuery = postsQuery.eq("praised_user_id", filters.praisedUserId);
+  if (filters.praisedUserIds) {
+    postsQuery = postsQuery.in("praised_user_id", filters.praisedUserIds);
+  }
+
+  if (filters.authorIds) {
+    postsQuery = postsQuery.in("author_id", filters.authorIds);
   }
 
   const { data: postRows, error } = await postsQuery

@@ -57,7 +57,7 @@ export function PostCard({ post, viewerIsAdmin }: PostCardProps) {
             >
               {post.author.full_name}
             </Link>
-            <DepartmentBadge department={post.author.department} />
+            <DepartmentBadge department={post.author.department} isLinked />
           </p>
           <p className="truncate text-sm text-muted-foreground">
             {post.author.job_title && <span>{post.author.job_title} · </span>}
