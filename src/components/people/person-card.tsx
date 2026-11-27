@@ -1,6 +1,7 @@
 import { BriefcaseBusiness, Cake, Mail, type LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { PRAISE_VALUE_ICONS } from "@/components/feed/praise-value-icons";
+import { AvatarUploader } from "@/components/people/avatar-uploader";
 import { UserAvatar } from "@/components/user-avatar";
 import type { Birthday, PersonProfile } from "@/lib/people";
 import { PRAISE_VALUES, type PraiseValue } from "@/lib/praise";
@@ -16,19 +17,28 @@ function formatBirthday({ month, day }: Birthday) {
 type PersonCardProps = {
   personProfile: PersonProfile;
   praiseCounts: Record<PraiseValue, number>;
+  isViewer: boolean;
 };
 
-export function PersonCard({ personProfile, praiseCounts }: PersonCardProps) {
+export function PersonCard({ personProfile, praiseCounts, isViewer }: PersonCardProps) {
   const totalPraiseCount = Object.values(praiseCounts).reduce((total, praiseCount) => total + praiseCount, 0);
   const receivedValues = PRAISE_VALUES.filter(({ value }) => praiseCounts[value] > 0);
 
   return (
     <section className="rounded-2xl bg-background p-5 shadow-xs ring-1 ring-black/5 sm:p-6">
-      <UserAvatar
-        fullName={personProfile.full_name}
-        avatarUrl={personProfile.avatar_url}
-        className="size-24 [&_[data-slot=avatar-fallback]]:text-3xl"
-      />
+      {isViewer ? (
+        <AvatarUploader
+          userId={personProfile.id}
+          fullName={personProfile.full_name}
+          avatarUrl={personProfile.avatar_url}
+        />
+      ) : (
+        <UserAvatar
+          fullName={personProfile.full_name}
+          avatarUrl={personProfile.avatar_url}
+          className="size-24 [&_[data-slot=avatar-fallback]]:text-3xl"
+        />
+      )}
       <h1 className="mt-4 text-2xl font-semibold tracking-tight font-stretch-[110%]">{personProfile.full_name}</h1>
       <p className="text-muted-foreground">{personProfile.job_title ?? "Cargo não informado"}</p>
 
