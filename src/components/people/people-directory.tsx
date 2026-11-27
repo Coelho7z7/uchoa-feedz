@@ -3,6 +3,7 @@
 import { Search } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
+import { DepartmentBadge } from "@/components/department-badge";
 import { IconInput } from "@/components/icon-input";
 import { UserAvatar } from "@/components/user-avatar";
 import type { FeedAuthor } from "@/lib/feed";
@@ -58,7 +59,10 @@ export function PeopleDirectory({ people, currentUserId }: PeopleDirectoryProps)
               >
                 <UserAvatar fullName={person.full_name} avatarUrl={person.avatar_url} size="lg" />
                 <div className="min-w-0 flex-1">
-                  <p className="truncate font-medium">{person.full_name}</p>
+                  <p className="flex min-w-0 items-center gap-1.5 font-medium">
+                    <span className="truncate">{person.full_name}</span>
+                    <DepartmentBadge department={person.department} />
+                  </p>
                   <p className="truncate text-sm text-muted-foreground">{person.job_title ?? "Cargo não informado"}</p>
                 </div>
                 {person.id === currentUserId && (

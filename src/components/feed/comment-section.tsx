@@ -3,6 +3,7 @@
 import { SendHorizontal } from "lucide-react";
 import { useState, useTransition, type FormEvent, type KeyboardEvent } from "react";
 import { addComment } from "@/app/feed/actions";
+import { DepartmentBadge } from "@/components/department-badge";
 import { FormError } from "@/components/form-error";
 import { RelativeTime } from "@/components/relative-time";
 import { Button } from "@/components/ui/button";
@@ -63,6 +64,7 @@ export function CommentSection({ postId, comments }: CommentSectionProps) {
               <div className="min-w-0 flex-1 rounded-2xl bg-canvas px-3.5 py-2">
                 <p className="flex items-baseline gap-2 text-sm">
                   <span className="truncate font-semibold">{comment.author.full_name}</span>
+                  <DepartmentBadge department={comment.author.department} className="size-4 self-center [&_svg]:size-2.5" />
                   <span className="shrink-0 text-xs text-muted-foreground">
                     <RelativeTime isoDate={comment.createdAt} />
                   </span>
