@@ -24,10 +24,9 @@ export type FeedComment = {
   author: FeedAuthor;
 };
 
-export type FeedPraise = {
-  recipient: FeedAuthor;
-  value: PraiseValue;
-};
+export type FeedPraise =
+  | { value: PraiseValue; recipient: FeedAuthor; department: null }
+  | { value: PraiseValue; recipient: null; department: Department };
 
 export type PostKind = "post" | "praise" | "announcement";
 
@@ -56,6 +55,7 @@ type PostRow = {
   author: FeedAuthor;
   praise_value: PraiseValue | null;
   praised_user: FeedAuthor | null;
+  praised_department: Department | null;
   post_reactions: { user_id: string; kind: ReactionKind }[];
   comments: { id: string; body: string; created_at: string; author: FeedAuthor }[];
 };
@@ -65,13 +65,20 @@ export const AUTHOR_COLUMNS = "id, full_name, job_title, department, avatar_url"
 export type FeedFilters = {
   kind?: PostKind;
   praisedUserIds?: string[];
+  praisedTeam?: { department: Department; memberIds: string[] };
   authorIds?: string[];
 };
+
+// A team is praised both as a whole department and through each of its members.
+export function buildTeamPraiseFilter(department: Department, memberIds: string[]) {
+  const memberFilter = memberIds.length > 0 ? `,praised_user_id.in.(${memberIds.join(",")})` : "";
+  return `praised_department.eq.${department}${memberFilter}`;
+}
 
 export async function getFeedPosts(currentUserId: string, filters: FeedFilters = {}): Promise<FeedPost[]> {
   const supabase = await createClient();
   let postsQuery = supabase.from("posts").select(
-    `id, kind, is_pinned, image_path, body, created_at, praise_value,
+    `id, kind, is_pinned, image_path, body, created_at, praise_value, praised_department,
     author:profiles!author_id (${AUTHOR_COLUMNS}),
     praised_user:profiles!praised_user_id (${AUTHOR_COLUMNS}),
     post_reactions (user_id, kind),
@@ -84,6 +91,10 @@ export async function getFeedPosts(currentUserId: string, filters: FeedFilters =
 
   if (filters.praisedUserIds) {
     postsQuery = postsQuery.in("praised_user_id", filters.praisedUserIds);
+  }
+
+  if (filters.praisedTeam) {
+    postsQuery = postsQuery.or(buildTeamPraiseFilter(filters.praisedTeam.department, filters.praisedTeam.memberIds));
   }
 
   if (filters.authorIds) {
@@ -114,10 +125,7 @@ export async function getFeedPosts(currentUserId: string, filters: FeedFilters =
     isRecent: Date.parse(postRow.created_at) > recentSince,
     author: postRow.author,
     isMine: postRow.author.id === currentUserId,
-    praise:
-      postRow.praised_user && postRow.praise_value
-        ? { recipient: postRow.praised_user, value: postRow.praise_value }
-        : null,
+    praise: toFeedPraise(postRow),
     reactions: summarizeReactions(postRow.post_reactions, currentUserId),
     comments: postRow.comments.map((commentRow) => ({
       id: commentRow.id,
@@ -127,6 +135,18 @@ export async function getFeedPosts(currentUserId: string, filters: FeedFilters =
       author: commentRow.author,
     })),
   }));
+}
+
+function toFeedPraise({ praise_value: value, praised_user: recipient, praised_department: department }: PostRow): FeedPraise | null {
+  if (!value) {
+    return null;
+  }
+
+  if (recipient) {
+    return { value, recipient, department: null };
+  }
+
+  return department ? { value, recipient: null, department } : null;
 }
 
 const IMAGE_URL_LIFETIME_IN_SECONDS = 60 * 60;

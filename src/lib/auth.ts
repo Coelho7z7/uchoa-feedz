@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { cache } from "react";
+import type { Department } from "@/lib/departments";
 import { createClient } from "@/lib/supabase/server";
 
 export type Profile = {
@@ -7,6 +8,7 @@ export type Profile = {
   full_name: string;
   email: string;
   job_title: string | null;
+  department: Department | null;
   avatar_url: string | null;
   role: "member" | "admin";
 };
@@ -22,7 +24,7 @@ export const getCurrentProfile = cache(async (): Promise<Profile> => {
 
   const { data: profile, error } = await supabase
     .from("profiles")
-    .select("id, full_name, email, job_title, avatar_url, role")
+    .select("id, full_name, email, job_title, department, avatar_url, role")
     .eq("id", userId)
     .single<Profile>();
 

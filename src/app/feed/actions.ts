@@ -2,6 +2,7 @@
 
 import { refresh } from "next/cache";
 import type { FormState } from "@/app/auth/actions";
+import { isDepartment } from "@/lib/departments";
 import type { PostKind } from "@/lib/feed";
 import { POST_IMAGES_BUCKET } from "@/lib/post-images";
 import { isPraiseValue } from "@/lib/praise";
@@ -11,9 +12,11 @@ import { createClient } from "@/lib/supabase/server";
 const MAXIMUM_POST_LENGTH = 2000;
 const MAXIMUM_COMMENT_LENGTH = 1000;
 
+export type PraiseTarget = { kind: "person"; personId: string } | { kind: "department"; department: string };
+
 export type NewPostDetails =
   | { kind: "post" }
-  | { kind: "praise"; recipientId: string; value: string }
+  | { kind: "praise"; target: PraiseTarget; value: string }
   | { kind: "announcement" };
 
 const CHECK_VIOLATION_ERROR_CODE = "23514";
@@ -23,6 +26,7 @@ type NewPostRow = {
   body: string;
   kind?: PostKind;
   praised_user_id?: string;
+  praised_department?: string;
   praise_value?: string;
   is_pinned?: boolean;
   image_path?: string | null;
@@ -31,7 +35,14 @@ type NewPostRow = {
 function buildPostRow(body: string, postDetails: NewPostDetails): NewPostRow {
   switch (postDetails.kind) {
     case "praise":
-      return { body, kind: "praise", praised_user_id: postDetails.recipientId, praise_value: postDetails.value };
+      return {
+        body,
+        kind: "praise",
+        praise_value: postDetails.value,
+        ...(postDetails.target.kind === "person"
+          ? { praised_user_id: postDetails.target.personId }
+          : { praised_department: postDetails.target.department }),
+      };
     case "announcement":
       return { body, kind: "announcement", is_pinned: true };
     case "post":
@@ -56,8 +67,12 @@ export async function createPost(
     return { errorMessage: `A publicação pode ter no máximo ${MAXIMUM_POST_LENGTH} caracteres.` };
   }
 
-  if (isPraise && !postDetails.recipientId) {
+  if (isPraise && postDetails.target.kind === "person" && !postDetails.target.personId) {
     return { errorMessage: "Escolha quem você quer elogiar." };
+  }
+
+  if (isPraise && postDetails.target.kind === "department" && !isDepartment(postDetails.target.department)) {
+    return { errorMessage: "Escolha o setor que você quer elogiar." };
   }
 
   if (isPraise && !isPraiseValue(postDetails.value)) {
@@ -71,6 +86,10 @@ export async function createPost(
 
   if (error?.code === CHECK_VIOLATION_ERROR_CODE && error.message.includes("posts_no_self_praise_check")) {
     return { errorMessage: "Você não pode elogiar a si mesmo." };
+  }
+
+  if (error?.code === ROW_LEVEL_SECURITY_ERROR_CODE && isPraise && postDetails.target.kind === "department") {
+    return { errorMessage: "Você não pode elogiar o seu próprio setor." };
   }
 
   if (error?.code === ROW_LEVEL_SECURITY_ERROR_CODE && postDetails.kind === "announcement") {
