@@ -4,6 +4,7 @@ import Link from "next/link";
 import { DepartmentBadge } from "@/components/department-badge";
 import { PostFooter } from "@/components/feed/post-footer";
 import { PostMenu } from "@/components/feed/post-menu";
+import { PostPoll } from "@/components/feed/post-poll";
 import { PraiseBanner } from "@/components/feed/praise-banner";
 import { RelativeTime } from "@/components/relative-time";
 import { UserAvatar } from "@/components/user-avatar";
@@ -81,6 +82,8 @@ export function PostCard({ post, viewerIsAdmin }: PostCardProps) {
           {post.body}
         </p>
       )}
+
+      {post.poll && <PostPoll postId={post.id} poll={post.poll} />}
 
       {post.imageUrl && (
         <a
