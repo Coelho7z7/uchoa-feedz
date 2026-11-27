@@ -1,9 +1,25 @@
 "use client";
 
 import { Ellipsis, Pin, PinOff, Trash2 } from "lucide-react";
-import { useTransition } from "react";
+import { useRef, useTransition } from "react";
 import { deletePost, setPostPinned } from "@/app/feed/actions";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+
+function playPostExitAnimation(postElement: Element) {
+  const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const exitKeyframes = prefersReducedMotion
+    ? [{ opacity: 1 }, { opacity: 0 }]
+    : [
+        { opacity: 1, transform: "scale(1)" },
+        { opacity: 0, transform: "scale(0.97)" },
+      ];
+
+  return postElement.animate(exitKeyframes, {
+    duration: 200,
+    easing: "cubic-bezier(0.23, 1, 0.32, 1)",
+    fill: "forwards",
+  });
+}
 
 type PostMenuProps = {
   postId: string;
@@ -14,6 +30,7 @@ type PostMenuProps = {
 
 export function PostMenu({ postId, isPinned, canPin, canDelete }: PostMenuProps) {
   const [isUpdating, startUpdating] = useTransition();
+  const menuTriggerRef = useRef<HTMLButtonElement>(null);
 
   function handleTogglePinned() {
     startUpdating(async () => {
@@ -29,9 +46,13 @@ export function PostMenu({ postId, isPinned, canPin, canDelete }: PostMenuProps)
       return;
     }
 
+    const postElement = menuTriggerRef.current?.closest("article");
+    const exitAnimation = postElement ? playPostExitAnimation(postElement) : undefined;
+
     startUpdating(async () => {
       const result = await deletePost(postId);
       if (result) {
+        exitAnimation?.cancel();
         window.alert(result.errorMessage);
       }
     });
@@ -40,6 +61,7 @@ export function PostMenu({ postId, isPinned, canPin, canDelete }: PostMenuProps)
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
+        ref={menuTriggerRef}
         aria-label="Opções da publicação"
         className="flex size-8 items-center justify-center rounded-full text-muted-foreground transition-colors outline-none hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 data-popup-open:bg-muted"
       >
