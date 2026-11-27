@@ -48,9 +48,16 @@ export async function getFeedbacks(viewerId: string, box: FeedbackBox): Promise<
     throw new Error(`Failed to load the ${box} feedback of ${viewerId}: ${error.message}`);
   }
 
-  return feedbackRows.map(({ created_at: createdAt, feedback_replies: replyRows, ...feedback }) => ({
+  const feedbacks = feedbackRows.map(({ created_at: createdAt, feedback_replies: replyRows, ...feedback }) => ({
     ...feedback,
     createdAt,
     replies: replyRows.map(({ created_at: replyCreatedAt, ...reply }) => ({ ...reply, createdAt: replyCreatedAt })),
   }));
+
+  // A conversation with a new reply moves back to the top, like an inbox.
+  return feedbacks.sort((first, second) => getLatestActivity(second).localeCompare(getLatestActivity(first)));
+}
+
+function getLatestActivity(feedback: Feedback) {
+  return feedback.replies.at(-1)?.createdAt ?? feedback.createdAt;
 }
