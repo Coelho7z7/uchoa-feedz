@@ -1,5 +1,7 @@
-import { Award, Newspaper, PartyPopper, Users, type LucideIcon } from "lucide-react";
+import { Award, Newspaper, PartyPopper, ShieldCheck, Users, type LucideIcon } from "lucide-react";
 import Link from "next/link";
+import { Suspense } from "react";
+import { getCurrentProfile } from "@/lib/auth";
 import { cn } from "@/lib/utils";
 
 type NavigationItem = {
@@ -15,7 +17,9 @@ const NAVIGATION_ITEMS = [
   { href: "/celebrations", label: "Comemorações", icon: PartyPopper },
 ] as const satisfies NavigationItem[];
 
-export type NavigationHref = (typeof NAVIGATION_ITEMS)[number]["href"];
+const ADMIN_NAVIGATION_ITEM = { href: "/admin", label: "RH", icon: ShieldCheck } as const satisfies NavigationItem;
+
+export type NavigationHref = (typeof NAVIGATION_ITEMS)[number]["href"] | typeof ADMIN_NAVIGATION_ITEM.href;
 
 type AppNavigationProps = {
   activeHref: NavigationHref;
@@ -33,8 +37,24 @@ export function AppNavigation({ activeHref }: AppNavigationProps) {
             <NavigationTab navigationItem={navigationItem} isActive={navigationItem.href === activeHref} />
           </li>
         ))}
+        <Suspense fallback={null}>
+          <AdminNavigationTab isActive={activeHref === ADMIN_NAVIGATION_ITEM.href} />
+        </Suspense>
       </ul>
     </nav>
+  );
+}
+
+async function AdminNavigationTab({ isActive }: { isActive: boolean }) {
+  const profile = await getCurrentProfile();
+  if (profile.role !== "admin") {
+    return null;
+  }
+
+  return (
+    <li>
+      <NavigationTab navigationItem={ADMIN_NAVIGATION_ITEM} isActive={isActive} />
+    </li>
   );
 }
 
