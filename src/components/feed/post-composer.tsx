@@ -12,9 +12,10 @@ import {
   type KeyboardEvent,
 } from "react";
 import { toast } from "sonner";
-import { createPost, type NewPostDetails } from "@/app/feed/actions";
+import { createPost, type NewPostDetails, type PraiseTarget } from "@/app/feed/actions";
 import { burstConfetti, getConfettiOrigin } from "@/components/confetti";
 import { ColleaguePicker } from "@/components/feed/colleague-picker";
+import { DepartmentPicker } from "@/components/feed/department-picker";
 import { removeUnpublishedPostImage, uploadPostImage } from "@/components/feed/post-image-upload";
 import { PRAISE_VALUE_ICONS } from "@/components/feed/praise-value-icons";
 import { FormError } from "@/components/form-error";
@@ -22,6 +23,7 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { UserAvatar } from "@/components/user-avatar";
+import { getDepartmentLabel, type Department } from "@/lib/departments";
 import type { FeedAuthor } from "@/lib/feed";
 import { ALLOWED_POST_IMAGE_TYPES, describePostImageProblem } from "@/lib/post-images";
 import { PRAISE_VALUES, type PraiseValue } from "@/lib/praise";
@@ -59,6 +61,11 @@ const COMPOSER_MODES = [
 
 type ComposerMode = (typeof COMPOSER_MODES)[number]["mode"];
 
+const PRAISE_TARGET_KINDS = [
+  { kind: "person", label: "Pessoa" },
+  { kind: "department", label: "Setor" },
+] as const satisfies { kind: PraiseTarget["kind"]; label: string }[];
+
 type SelectedImage = {
   file: File;
   previewUrl: string;
@@ -69,16 +76,26 @@ type PostComposerProps = {
   fullName: string;
   avatarUrl: string | null;
   colleagues: FeedAuthor[];
+  departments: Department[];
   isAdmin: boolean;
 };
 
-export function PostComposer({ currentUserId, fullName, avatarUrl, colleagues, isAdmin }: PostComposerProps) {
+export function PostComposer({
+  currentUserId,
+  fullName,
+  avatarUrl,
+  colleagues,
+  departments,
+  isAdmin,
+}: PostComposerProps) {
   const availableModes = COMPOSER_MODES.filter((composerMode) => isAdmin || !composerMode.isAdminOnly);
   const [isExpanded, setIsExpanded] = useState(false);
   const [mode, setMode] = useState<ComposerMode>("post");
   const activeMode = COMPOSER_MODES.find((composerMode) => composerMode.mode === mode) ?? COMPOSER_MODES[0];
   const [postBody, setPostBody] = useState("");
+  const [praiseTargetKind, setPraiseTargetKind] = useState<PraiseTarget["kind"]>("person");
   const [praisedColleague, setPraisedColleague] = useState<FeedAuthor | null>(null);
+  const [praisedDepartment, setPraisedDepartment] = useState<Department | null>(null);
   const [praiseValue, setPraiseValue] = useState<PraiseValue | null>(null);
   const [selectedImage, setSelectedImage] = useState<SelectedImage | null>(null);
   const [errorMessage, setErrorMessage] = useState<string>();
@@ -87,7 +104,11 @@ export function PostComposer({ currentUserId, fullName, avatarUrl, colleagues, i
   const shouldFocusPromptRef = useRef(false);
 
   const isPraise = mode === "praise";
-  const hasPraiseDetails = Boolean(praisedColleague && praiseValue);
+  const isDepartmentPraise = praiseTargetKind === "department";
+  const praiseTarget: PraiseTarget | null = isDepartmentPraise
+    ? praisedDepartment && { kind: "department", department: praisedDepartment }
+    : praisedColleague && { kind: "person", personId: praisedColleague.id };
+  const hasPraiseDetails = Boolean(praiseTarget && praiseValue);
   const hasContent = postBody.trim().length > 0 || (mode === "post" && selectedImage !== null);
   const canPublish = hasContent && (!isPraise || hasPraiseDetails) && !isPublishing;
   const firstName = fullName.split(" ")[0];
@@ -107,7 +128,9 @@ export function PostComposer({ currentUserId, fullName, avatarUrl, colleagues, i
   function resetComposer() {
     shouldFocusPromptRef.current = true;
     setPostBody("");
+    setPraiseTargetKind("person");
     setPraisedColleague(null);
+    setPraisedDepartment(null);
     setPraiseValue(null);
     setSelectedImage(null);
     setErrorMessage(undefined);
@@ -140,11 +163,15 @@ export function PostComposer({ currentUserId, fullName, avatarUrl, colleagues, i
     }
 
     const postDetails: NewPostDetails =
-      isPraise && praisedColleague && praiseValue
-        ? { kind: "praise", recipientId: praisedColleague.id, value: praiseValue }
+      isPraise && praiseTarget && praiseValue
+        ? { kind: "praise", target: praiseTarget, value: praiseValue }
         : { kind: mode === "announcement" ? "announcement" : "post" };
     const publishedMessage = {
-      praise: `Elogio enviado para ${praisedColleague?.full_name.split(" ")[0]}`,
+      praise: `Elogio enviado para ${
+        isDepartmentPraise && praisedDepartment
+          ? getDepartmentLabel(praisedDepartment)
+          : praisedColleague?.full_name.split(" ")[0]
+      }`,
       announcement: "Comunicado publicado e fixado no topo",
       post: "Publicado no mural",
     }[postDetails.kind];
@@ -268,16 +295,51 @@ export function PostComposer({ currentUserId, fullName, avatarUrl, colleagues, i
           {isPraise && (
             <div className="space-y-4 animate-in fade-in-0 duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] motion-safe:slide-in-from-top-1">
               <div className="space-y-2">
-                <Label htmlFor="praise-recipient">Quem você quer elogiar?</Label>
-                <ColleaguePicker
-                  id="praise-recipient"
-                  colleagues={colleagues}
-                  selectedColleague={praisedColleague}
-                  onSelectedColleagueChange={setPraisedColleague}
-                />
+                <div className="flex items-center justify-between gap-3">
+                  <Label htmlFor="praise-recipient">
+                    {isDepartmentPraise ? "Qual setor você quer elogiar?" : "Quem você quer elogiar?"}
+                  </Label>
+                  {departments.length > 0 && (
+                    <div role="group" aria-label="Elogiar" className="inline-flex shrink-0 rounded-full bg-canvas p-0.5">
+                      {PRAISE_TARGET_KINDS.map(({ kind, label }) => (
+                        <button
+                          key={kind}
+                          type="button"
+                          onClick={() => setPraiseTargetKind(kind)}
+                          aria-pressed={praiseTargetKind === kind}
+                          className={cn(
+                            "h-7 rounded-full px-3 text-xs font-medium transition-[background-color,color,box-shadow] duration-150 outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
+                            praiseTargetKind === kind
+                              ? "bg-background text-foreground shadow-xs"
+                              : "text-muted-foreground hover:text-foreground",
+                          )}
+                        >
+                          {label}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+                {isDepartmentPraise ? (
+                  <DepartmentPicker
+                    id="praise-recipient"
+                    departments={departments}
+                    selectedDepartment={praisedDepartment}
+                    onSelectedDepartmentChange={setPraisedDepartment}
+                  />
+                ) : (
+                  <ColleaguePicker
+                    id="praise-recipient"
+                    colleagues={colleagues}
+                    selectedColleague={praisedColleague}
+                    onSelectedColleagueChange={setPraisedColleague}
+                  />
+                )}
               </div>
               <fieldset className="space-y-2">
-                <legend className="mb-2 text-sm font-medium">Qual valor essa pessoa mostrou?</legend>
+                <legend className="mb-2 text-sm font-medium">
+                  {isDepartmentPraise ? "Qual valor o time mostrou?" : "Qual valor essa pessoa mostrou?"}
+                </legend>
                 <div className="flex flex-wrap gap-2">
                   {PRAISE_VALUES.map(({ value, label }) => {
                     const ValueIcon = PRAISE_VALUE_ICONS[value];
@@ -313,7 +375,7 @@ export function PostComposer({ currentUserId, fullName, avatarUrl, colleagues, i
             value={postBody}
             onChange={(event) => setPostBody(event.target.value)}
             onKeyDown={handleKeyDown}
-            placeholder={activeMode.placeholder}
+            placeholder={isPraise && isDepartmentPraise ? "Conte o que o time fez" : activeMode.placeholder}
             maxLength={2000}
             autoFocus={!isPraise}
             className="min-h-20 resize-none border-0 bg-transparent px-0 py-2 text-base shadow-none focus-visible:ring-0 md:text-base"
