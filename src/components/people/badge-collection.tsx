@@ -1,10 +1,15 @@
 import {
+  Award,
   Castle,
   ChevronDown,
+  Flame,
   Gem,
+  Gift,
   HandHeart,
+  Handshake,
   Medal,
   MessagesSquare,
+  Rocket,
   Sparkles,
   Sprout,
   Star,
@@ -29,6 +34,12 @@ const BADGE_ICONS = {
   veteran: Medal,
   pillar: Castle,
   ...Object.fromEntries(PRAISE_VALUES.map(({ value }) => [`value_${value}`, PRAISE_VALUE_ICONS[value]])),
+  team_highlight: Trophy,
+  team_recognized: Award,
+  team_inspiring: Flame,
+  team_generous: Gift,
+  team_united: Handshake,
+  team_active: Rocket,
 } as Record<BadgeId, LucideIcon>;
 
 const MEDAL_CLASS_NAMES: Record<BadgeCategory, string> = {
@@ -41,12 +52,12 @@ const MEDAL_CLASS_NAMES: Record<BadgeCategory, string> = {
 };
 
 type BadgeCollectionProps = {
+  title: string;
   badges: Badge[];
-  firstName: string;
-  isViewer: boolean;
+  emptyMessage: string;
 };
 
-export function BadgeCollection({ badges, firstName, isViewer }: BadgeCollectionProps) {
+export function BadgeCollection({ title, badges, emptyMessage }: BadgeCollectionProps) {
   const earnedBadges = badges.filter((badge) => badge.isEarned);
   const lockedBadges = badges
     .filter((badge) => !badge.isEarned)
@@ -58,7 +69,7 @@ export function BadgeCollection({ badges, firstName, isViewer }: BadgeCollection
     <section aria-labelledby="badges-title" className="rounded-2xl bg-background p-4 shadow-xs ring-1 ring-black/5 sm:p-5">
       <div className="flex items-baseline justify-between gap-3">
         <h2 id="badges-title" className="text-lg font-semibold tracking-tight">
-          Insígnias
+          {title}
         </h2>
         <p className="text-sm text-muted-foreground tabular-nums">
           {earnedBadges.length} de {badges.length}
@@ -66,11 +77,7 @@ export function BadgeCollection({ badges, firstName, isViewer }: BadgeCollection
       </div>
 
       {earnedBadges.length === 0 ? (
-        <p className="mt-3 text-sm text-muted-foreground">
-          {isViewer
-            ? "Você ainda não tem insígnias. Elogie colegas e participe do mural para conquistar as primeiras."
-            : `${firstName} ainda não conquistou insígnias.`}
-        </p>
+        <p className="mt-3 text-sm text-muted-foreground">{emptyMessage}</p>
       ) : (
         <ul className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
           {earnedBadges.map((badge, badgeIndex) => {
