@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { AppHeader } from "@/components/app-header";
+import { AppShell } from "@/components/app-shell";
 import { PostCard } from "@/components/feed/post-card";
 import { PersonCard } from "@/components/people/person-card";
 import { getCurrentProfile } from "@/lib/auth";
@@ -10,8 +10,7 @@ import { getPersonProfile, getReceivedPraiseCounts, isPersonId } from "@/lib/peo
 
 export default function PersonPage({ params }: PageProps<"/people/[id]">) {
   return (
-    <div className="flex flex-1 flex-col bg-canvas">
-      <AppHeader activeHref="/people" />
+    <AppShell activeHref="/people">
       <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 sm:py-10">
         <Suspense fallback={<PersonProfileSkeleton />}>
           {params.then(({ id }) => (
@@ -19,7 +18,7 @@ export default function PersonPage({ params }: PageProps<"/people/[id]">) {
           ))}
         </Suspense>
       </main>
-    </div>
+    </AppShell>
   );
 }
 
@@ -44,7 +43,7 @@ async function PersonProfileContent({ personId }: { personId: string }) {
 
   return (
     <div className="grid items-start gap-4 lg:grid-cols-[320px_minmax(0,1fr)] lg:gap-6">
-      <div className="lg:sticky lg:top-22">
+      <div className="lg:sticky lg:top-10">
         <PersonCard personProfile={personProfile} praiseCounts={praiseCounts} isViewer={isViewer} />
       </div>
       <section aria-labelledby="received-praise-title" className="min-w-0 space-y-4">

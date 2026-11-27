@@ -2,15 +2,14 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { InvitePersonForm } from "@/components/admin/invite-person-form";
 import { TeamMemberRow } from "@/components/admin/team-member-row";
-import { AppHeader } from "@/components/app-header";
+import { AppShell } from "@/components/app-shell";
 import { getCurrentProfile } from "@/lib/auth";
 import { isAdminClientConfigured } from "@/lib/supabase/admin";
 import { getTeamMembers } from "@/lib/team";
 
 export default function AdminPage() {
   return (
-    <div className="flex flex-1 flex-col bg-canvas">
-      <AppHeader activeHref="/admin" />
+    <AppShell activeHref="/admin">
       <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 sm:py-10">
         <h1 className="text-2xl font-semibold tracking-tight font-stretch-[115%] sm:text-3xl">Painel do RH</h1>
         <p className="mt-1 text-muted-foreground">Convide pessoas e mantenha os dados da equipe em dia.</p>
@@ -20,7 +19,7 @@ export default function AdminPage() {
           </Suspense>
         </div>
       </main>
-    </div>
+    </AppShell>
   );
 }
 
