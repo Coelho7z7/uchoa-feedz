@@ -27,6 +27,7 @@ const NOTIFICATION_MESSAGES: Record<NotificationKind, string> = {
   feedback: "te enviou um feedback privado",
   feedback_reply: "respondeu a um feedback privado",
   mention: "mencionou você",
+  announcement_reminder: "pediu para você confirmar a leitura de um comunicado",
 };
 
 type NotificationBellProps = {
