@@ -45,7 +45,7 @@ async function PersonProfileContent({ personId }: { personId: string }) {
   return (
     <div className="grid items-start gap-4 lg:grid-cols-[320px_minmax(0,1fr)] lg:gap-6">
       <div className="lg:sticky lg:top-22">
-        <PersonCard personProfile={personProfile} praiseCounts={praiseCounts} />
+        <PersonCard personProfile={personProfile} praiseCounts={praiseCounts} isViewer={isViewer} />
       </div>
       <section aria-labelledby="received-praise-title" className="min-w-0 space-y-4">
         <h2 id="received-praise-title" className="text-lg font-semibold tracking-tight">
