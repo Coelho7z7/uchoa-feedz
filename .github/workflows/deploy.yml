@@ -24,6 +24,17 @@ jobs:
       CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
     steps:
+      # The build succeeds without the Supabase values, but the deployed app would be broken.
+      - name: Check deploy settings
+        run: |
+          missing_settings=""
+          for setting in NEXT_PUBLIC_SUPABASE_URL NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY CLOUDFLARE_ACCOUNT_ID CLOUDFLARE_API_TOKEN; do
+            [ -z "${!setting}" ] && missing_settings="$missing_settings $setting"
+          done
+          if [ -n "$missing_settings" ]; then
+            echo "::error::Missing repository settings:$missing_settings. See the Deploy section of the README."
+            exit 1
+          fi
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.event.workflow_run.head_sha || github.sha }}
