@@ -41,6 +41,24 @@ Para rodar os testes, use `npm test`.
    <a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=invite">Aceitar convite</a>
    ```
 
+## Deploy
+
+O Uchôa Feedz roda no Cloudflare Workers, em [uchoa-feedz.matheushclope.workers.dev](https://uchoa-feedz.matheushclope.workers.dev).
+
+Todo push na `main` é publicado sozinho, depois que o CI passa. Em seguida, o workflow confere se `/login` responde. Se não responder, ele falha e avisa no GitHub.
+
+Para isso, o repositório precisa, em *Settings → Secrets and variables → Actions*:
+
+- **Secret** `CLOUDFLARE_API_TOKEN`: um token criado em *Cloudflare → My Profile → API Tokens* com o modelo **Edit Cloudflare Workers**.
+- **Variáveis** `CLOUDFLARE_ACCOUNT_ID`, `NEXT_PUBLIC_SUPABASE_URL` e `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`.
+
+Para publicar na mão, com o `.env.local` preenchido, rode `npm run deploy`. Para voltar à versão anterior, rode `npx wrangler rollback`.
+
+Em produção:
+
+- A `SUPABASE_SECRET_KEY` fica como secret do Worker: `npx wrangler secret put SUPABASE_SECRET_KEY`.
+- No Supabase, o **Site URL** precisa ser a URL de produção, senão os links dos convites apontam para o lugar errado.
+
 ## Como convidar uma pessoa
 
 Na aba **RH** do Uchôa Feedz (só para admins), preencha o e-mail em **Convidar pessoa**. Isso exige a `SUPABASE_SECRET_KEY` configurada no servidor.
