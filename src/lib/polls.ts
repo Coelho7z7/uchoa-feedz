@@ -1,0 +1,3 @@
+export const MINIMUM_POLL_OPTIONS = 2;
+export const MAXIMUM_POLL_OPTIONS = 6;
+export const MAXIMUM_POLL_OPTION_LENGTH = 80;

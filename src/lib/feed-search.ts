@@ -1,0 +1,1 @@
+export const MAXIMUM_FEED_SEARCH_LENGTH = 100;
