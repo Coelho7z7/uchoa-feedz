@@ -28,6 +28,8 @@ Rede de interação interna da Uchôa Construções: mural da empresa, reconheci
 
 4. Acesse [http://localhost:3000](http://localhost:3000).
 
+Para rodar os testes, use `npm test`.
+
 ## Configuração do Supabase
 
 1. **Banco de dados:** rode os arquivos de `supabase/migrations/`, em ordem, no *SQL Editor* do projeto.
