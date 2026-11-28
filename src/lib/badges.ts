@@ -304,7 +304,7 @@ export async function getDepartmentBadges(department: Department, team: Departme
   });
 }
 
-function countCompletedYears(startDate: string, today: string) {
+export function countCompletedYears(startDate: string, today: string) {
   const yearDifference = Number(today.slice(0, 4)) - Number(startDate.slice(0, 4));
   const hasReachedAnniversary = today.slice(5) >= startDate.slice(5);
   return Math.max(0, hasReachedAnniversary ? yearDifference : yearDifference - 1);
