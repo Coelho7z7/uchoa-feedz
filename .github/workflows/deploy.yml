@@ -1,0 +1,60 @@
+name: Deploy
+
+# Deploys main to Cloudflare Workers only after CI passed on that same commit.
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+    runs-on: ubuntu-latest
+    env:
+      PRODUCTION_URL: https://uchoa-feedz.matheushclope.workers.dev
+      # The NEXT_PUBLIC_ values are inlined into the bundle at build time.
+      NEXT_PUBLIC_SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL }}
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ vars.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+    steps:
+      # The build succeeds without the Supabase values, but the deployed app would be broken.
+      - name: Check deploy settings
+        run: |
+          missing_settings=""
+          for setting in NEXT_PUBLIC_SUPABASE_URL NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY CLOUDFLARE_ACCOUNT_ID CLOUDFLARE_API_TOKEN; do
+            [ -z "${!setting}" ] && missing_settings="$missing_settings $setting"
+          done
+          if [ -n "$missing_settings" ]; then
+            echo "::error::Missing repository settings:$missing_settings. See the Deploy section of the README."
+            exit 1
+          fi
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run deploy
+      - name: Check that production answers
+        run: |
+          for attempt in 1 2 3 4 5; do
+            login_status=$(curl -s -o /dev/null -w "%{http_code}" "$PRODUCTION_URL/login")
+            home_status=$(curl -s -o /dev/null -w "%{http_code}" "$PRODUCTION_URL/")
+            if [ "$login_status" = "200" ] && [ "$home_status" = "307" ]; then
+              echo "Production is up: /login returned 200 and / redirected to sign in."
+              exit 0
+            fi
+            echo "Attempt $attempt: /login returned $login_status and / returned $home_status."
+            sleep 10
+          done
+          echo "::error::Production is not answering as expected. To go back to the previous version, run: npx wrangler rollback"
+          exit 1
