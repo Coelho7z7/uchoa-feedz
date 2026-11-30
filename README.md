@@ -45,12 +45,26 @@ Para rodar os testes, use `npm test`.
 
 O Uchôa Feedz roda no Cloudflare Workers, em [uchoa-feedz.matheushclope.workers.dev](https://uchoa-feedz.matheushclope.workers.dev).
 
-Todo push na `main` é publicado sozinho, depois que o CI passa. Em seguida, o workflow confere se `/login` responde. Se não responder, ele falha e avisa no GitHub.
+Todo push na `main` é publicado sozinho, depois que o CI passa. Antes de publicar o código, o workflow aplica no banco de produção as migrations de `supabase/migrations/` que ainda não rodaram. Em seguida, confere se `/login` responde. Se não responder, ele falha e avisa no GitHub.
 
 Para isso, o repositório precisa, em *Settings → Secrets and variables → Actions*:
 
 - **Secret** `CLOUDFLARE_API_TOKEN`: um token criado em *Cloudflare → My Profile → API Tokens* com o modelo **Edit Cloudflare Workers**.
+- **Secret** `SUPABASE_DB_URL`: a connection string do banco, em *Supabase → Connect → Session pooler*, com a senha do banco no lugar de `[YOUR-PASSWORD]`. Use a do **Session pooler**: a conexão direta só funciona por IPv6, que o GitHub Actions não tem.
 - **Variáveis** `CLOUDFLARE_ACCOUNT_ID`, `NEXT_PUBLIC_SUPABASE_URL` e `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`.
+
+Uma migration já publicada não deve ser editada: ela não roda de novo. Para mudar o banco, crie um arquivo novo.
+
+### Banco que já tinha as migrations rodadas na mão
+
+O Supabase guarda quais migrations já rodaram. Num banco em que elas foram rodadas pelo *SQL Editor*, esse histórico está vazio, e o deploy tentaria rodar tudo de novo. Antes do primeiro deploy com migrations, confira se todas foram mesmo rodadas e marque-as como aplicadas, uma vez só:
+
+```bash
+npx supabase@3.4.0 migration repair --status applied $(ls supabase/migrations | cut -c1-14) --remote="<SUPABASE_DB_URL>"
+npx supabase@3.4.0 migration list --remote="<SUPABASE_DB_URL>"
+```
+
+O `migration list` deve mostrar todas as migrations nas duas colunas, local e remota.
 
 Para publicar na mão, com o `.env.local` preenchido, rode `npm run deploy`. Para voltar à versão anterior, rode `npx wrangler rollback`.
 
