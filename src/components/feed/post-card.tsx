@@ -1,5 +1,4 @@
 import { Megaphone, Pin } from "lucide-react";
-import Image from "next/image";
 import Link from "next/link";
 import { DepartmentBadge } from "@/components/department-badge";
 import { AnnouncementReadBar } from "@/components/feed/announcement-read-bar";
@@ -7,6 +6,7 @@ import { PostBody } from "@/components/feed/post-body";
 import { EditablePostArticle } from "@/components/feed/post-editing";
 import { PostFooter } from "@/components/feed/post-footer";
 import { PostMenu } from "@/components/feed/post-menu";
+import { PostPhoto } from "@/components/feed/post-photo";
 import { PostPoll } from "@/components/feed/post-poll";
 import { PraiseBanner } from "@/components/feed/praise-banner";
 import { RelativeTime } from "@/components/relative-time";
@@ -93,24 +93,7 @@ export function PostCard({ post, viewerIsAdmin, areCommentsInitiallyOpen = false
 
       {post.poll && <PostPoll postId={post.id} poll={post.poll} />}
 
-      {post.imageUrl && (
-        <a
-          href={post.imageUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="block overflow-hidden rounded-xl bg-canvas ring-1 ring-foreground/5 outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
-        >
-          <Image
-            src={post.imageUrl}
-            alt={`Foto publicada por ${post.author.full_name}`}
-            width={0}
-            height={0}
-            sizes="(min-width: 1024px) 640px, 100vw"
-            unoptimized
-            className="mx-auto h-auto max-h-[32rem] w-auto max-w-full"
-          />
-        </a>
-      )}
+      {post.imageUrl && <PostPhoto imageUrl={post.imageUrl} authorName={post.author.full_name} />}
 
       {post.readConfirmation && (
         <AnnouncementReadBar
