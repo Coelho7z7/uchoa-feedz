@@ -1,7 +1,7 @@
 "use client";
 
 import { Check } from "lucide-react";
-import { useOptimistic, useTransition } from "react";
+import { useOptimistic, useTransition, type CSSProperties } from "react";
 import { toast } from "sonner";
 import { castPollVote } from "@/app/feed/actions";
 import type { FeedPoll } from "@/lib/feed";
@@ -64,11 +64,12 @@ export function PostPoll({ postId, poll }: PostPollProps) {
                 {hasVoted && (
                   <span
                     aria-hidden
+                    // The share goes through a variable so the bars can also grow from zero when the results first show.
                     className={cn(
-                      "absolute inset-0 -z-10 origin-left transition-transform duration-300 ease-[cubic-bezier(0.23,1,0.32,1)]",
+                      "absolute inset-0 -z-10 origin-left scale-x-(--share) transition-[scale] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] starting:scale-x-0 motion-reduce:transition-none",
                       isMine ? "bg-primary/18" : "bg-muted",
                     )}
-                    style={{ transform: `scaleX(${share})` }}
+                    style={{ "--share": share } as CSSProperties}
                   />
                 )}
                 <span className="min-w-0 flex-1 break-words">{option.label}</span>
