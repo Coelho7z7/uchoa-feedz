@@ -54,7 +54,7 @@ export function TeamMemberRow({ teamMember, isCurrentUser }: TeamMemberRowProps)
               <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary">RH</span>
             )}
             {!teamMember.has_signed_in && (
-              <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-800">
+              <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-800 dark:bg-amber-400/15 dark:text-amber-300">
                 Convite pendente
               </span>
             )}
