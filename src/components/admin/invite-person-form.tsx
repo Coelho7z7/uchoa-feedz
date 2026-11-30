@@ -1,24 +1,27 @@
 "use client";
 
 import { Mail, UserRound } from "lucide-react";
-import { useActionState } from "react";
+import { useActionState, useRef } from "react";
 import { toast } from "sonner";
 import { invitePerson, type InviteFormState } from "@/app/admin/actions";
 import { FormError } from "@/components/form-error";
 import { IconInput } from "@/components/icon-input";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
+import { submitKeepingFields } from "@/lib/form-submit";
 
 type InvitePersonFormProps = {
   isConfigured: boolean;
 };
 
 export function InvitePersonForm({ isConfigured }: InvitePersonFormProps) {
+  const formRef = useRef<HTMLFormElement>(null);
   const [formState, formAction, isInviting] = useActionState(
     async (previousState: InviteFormState, formData: FormData) => {
       const result = await invitePerson(previousState, formData);
       if (result?.status === "success") {
         toast.success(result.message);
+        formRef.current?.reset();
       }
       return result;
     },
@@ -38,7 +41,7 @@ export function InvitePersonForm({ isConfigured }: InvitePersonFormProps) {
       </p>
 
       {isConfigured ? (
-        <form action={formAction} className="mt-4 space-y-4">
+        <form ref={formRef} onSubmit={submitKeepingFields(formAction)} className="mt-4 space-y-4">
           <div className="grid gap-4 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
             <div className="space-y-2">
               <Label htmlFor="invite-full-name">Nome completo (opcional)</Label>
