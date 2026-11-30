@@ -2,12 +2,11 @@
 
 import { refresh } from "next/cache";
 import type { FormState } from "@/app/auth/actions";
-import { getCurrentProfile } from "@/lib/auth";
+import { getCurrentProfile, MAXIMUM_NAME_LENGTH } from "@/lib/auth";
 import { isDepartment } from "@/lib/departments";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
-const MAXIMUM_NAME_LENGTH = 120;
 const MAXIMUM_JOB_TITLE_LENGTH = 120;
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;

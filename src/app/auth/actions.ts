@@ -1,6 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { MAXIMUM_NAME_LENGTH } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 
 export type FormState = { errorMessage: string } | null;
@@ -38,6 +39,10 @@ export async function completeWelcome(_previousState: FormState, formData: FormD
     return { errorMessage: "Informe seu nome." };
   }
 
+  if (fullName.length > MAXIMUM_NAME_LENGTH) {
+    return { errorMessage: `O nome pode ter no máximo ${MAXIMUM_NAME_LENGTH} caracteres.` };
+  }
+
   if (password.length < MINIMUM_PASSWORD_LENGTH) {
     return { errorMessage: `A senha precisa ter pelo menos ${MINIMUM_PASSWORD_LENGTH} caracteres.` };
   }
@@ -65,6 +70,60 @@ export async function completeWelcome(_previousState: FormState, formData: FormD
   if (profileError) {
     console.error("Failed to save profile name", profileError);
     return { errorMessage: "Sua senha foi salva, mas não conseguimos salvar seu nome. Tente novamente." };
+  }
+
+  redirect("/");
+}
+
+export type PasswordResetRequestState = { status: "sent" } | { status: "error"; errorMessage: string } | null;
+
+export async function requestPasswordReset(
+  _previousState: PasswordResetRequestState,
+  formData: FormData,
+): Promise<PasswordResetRequestState> {
+  const email = String(formData.get("email") ?? "").trim();
+
+  if (!email) {
+    return { status: "error", errorMessage: "Informe seu e-mail." };
+  }
+
+  const supabase = await createClient();
+  const { error } = await supabase.auth.resetPasswordForEmail(email);
+
+  if (error?.code === "over_email_send_rate_limit") {
+    return { status: "error", errorMessage: "Muitos pedidos seguidos. Aguarde alguns minutos e tente de novo." };
+  }
+
+  if (error) {
+    console.error("Failed to send the password reset e-mail", error);
+    return { status: "error", errorMessage: "Não foi possível enviar o e-mail agora. Tente novamente." };
+  }
+
+  // The answer is the same whether or not the e-mail has an account, so nobody can probe who works here.
+  return { status: "sent" };
+}
+
+export async function resetPassword(_previousState: FormState, formData: FormData): Promise<FormState> {
+  const password = String(formData.get("password") ?? "");
+
+  if (password.length < MINIMUM_PASSWORD_LENGTH) {
+    return { errorMessage: `A senha precisa ter pelo menos ${MINIMUM_PASSWORD_LENGTH} caracteres.` };
+  }
+
+  const supabase = await createClient();
+  const { error } = await supabase.auth.updateUser({ password });
+
+  if (error?.code === "same_password") {
+    return { errorMessage: "Escolha uma senha diferente da anterior." };
+  }
+
+  if (error?.code === "session_not_found" || error?.code === "session_expired") {
+    redirect("/login?error=invalid_link");
+  }
+
+  if (error) {
+    console.error("Failed to reset password", error);
+    return { errorMessage: "Não foi possível salvar sua nova senha. Tente novamente." };
   }
 
   redirect("/");
