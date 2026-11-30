@@ -121,7 +121,9 @@ export function NotificationBell({ viewerId, inbox }: NotificationBellProps) {
                     </span>
                   </span>
                   {isHighlighted && (
-                    <span aria-label="Não lida" className="mt-1.5 size-2 shrink-0 rounded-full bg-primary" />
+                    <span className="mt-1.5 size-2 shrink-0 rounded-full bg-primary">
+                      <span className="sr-only">Não lida</span>
+                    </span>
                   )}
                 </DropdownMenuLinkItem>
               );

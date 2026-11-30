@@ -132,6 +132,12 @@
   }
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .animate-pulse {
+    animation: none;
+  }
+}
+
 @theme {
   --animate-stripe-drift: stripe-drift 9s ease-in-out infinite alternate;
 
