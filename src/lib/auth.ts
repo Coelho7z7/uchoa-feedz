@@ -3,6 +3,9 @@ import { cache } from "react";
 import type { Department } from "@/lib/departments";
 import { createClient } from "@/lib/supabase/server";
 
+// The database checks the same limit on profiles.full_name.
+export const MAXIMUM_NAME_LENGTH = 120;
+
 export type Profile = {
   id: string;
   full_name: string;
