@@ -112,7 +112,7 @@ export function NotificationBell({ viewerId, inbox }: NotificationBellProps) {
                 >
                   <UserAvatar fullName={notification.actor.full_name} avatarUrl={notification.actor.avatar_url} />
                   <span className="min-w-0 flex-1">
-                    <span className="block leading-snug">
+                    <span className="block leading-snug break-words">
                       <span className="font-semibold">{notification.actor.full_name}</span>{" "}
                       {NOTIFICATION_MESSAGES[notification.kind]}
                     </span>
