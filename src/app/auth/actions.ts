@@ -1,6 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { MAXIMUM_NAME_LENGTH } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 
 export type FormState = { errorMessage: string } | null;
@@ -36,6 +37,10 @@ export async function completeWelcome(_previousState: FormState, formData: FormD
 
   if (!fullName) {
     return { errorMessage: "Informe seu nome." };
+  }
+
+  if (fullName.length > MAXIMUM_NAME_LENGTH) {
+    return { errorMessage: `O nome pode ter no máximo ${MAXIMUM_NAME_LENGTH} caracteres.` };
   }
 
   if (password.length < MINIMUM_PASSWORD_LENGTH) {
