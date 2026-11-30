@@ -19,5 +19,13 @@ export async function GET(request: NextRequest) {
     redirect("/login?error=invalid_link");
   }
 
-  redirect(type === "invite" ? "/welcome" : "/");
+  if (type === "invite") {
+    redirect("/welcome");
+  }
+
+  if (type === "recovery") {
+    redirect("/reset-password");
+  }
+
+  redirect("/");
 }
