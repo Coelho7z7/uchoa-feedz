@@ -12,6 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { UserAvatar } from "@/components/user-avatar";
 import { DEPARTMENTS } from "@/lib/departments";
+import { submitKeepingFields } from "@/lib/form-submit";
 import type { TeamMember } from "@/lib/team";
 
 export const SELECT_CLASS_NAME =
@@ -70,7 +71,7 @@ export function TeamMemberRow({ teamMember, isCurrentUser }: TeamMemberRowProps)
       </div>
 
       {isEditing ? (
-        <form action={formAction} className="mt-4 space-y-4 border-t pt-4">
+        <form onSubmit={submitKeepingFields(formAction)} className="mt-4 space-y-4 border-t pt-4">
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
               <Label htmlFor={`${fieldIdPrefix}-full-name`}>Nome completo</Label>
