@@ -85,7 +85,7 @@ type PostRow = {
   praise_value: PraiseValue | null;
   praised_user: FeedAuthor | null;
   praised_department: Department | null;
-  post_reactions: { user_id: string; kind: ReactionKind }[];
+  post_reactions: { user_id: string; kind: ReactionKind; reactor: { full_name: string } }[];
   announcement_reads: { user_id: string }[];
   poll_options: { id: string; position: number; label: string }[];
   poll_votes: { option_id: string; user_id: string }[];
@@ -141,7 +141,7 @@ export async function getFeedPosts(currentUserId: string, filters: FeedFilters =
     `id, kind, is_pinned, image_path, body, created_at, edited_at, mentioned_user_ids, praise_value, praised_department,
     author:profiles!author_id (${AUTHOR_COLUMNS}),
     praised_user:profiles!praised_user_id (${AUTHOR_COLUMNS}),
-    post_reactions (user_id, kind),
+    post_reactions (user_id, kind, reactor:profiles!user_id (full_name)),
     announcement_reads (user_id),
     poll_options!poll_options_post_id_fkey (id, position, label),
     poll_votes!poll_votes_post_id_fkey (option_id, user_id),
@@ -317,13 +317,15 @@ export async function getColleagues(currentUserId: string): Promise<FeedAuthor[]
 
 function summarizeReactions(reactionRows: PostRow["post_reactions"], currentUserId: string): ReactionSummary {
   const summary = Object.fromEntries(
-    REACTIONS.map(({ kind }) => [kind, { count: 0, reactedByMe: false }]),
+    REACTIONS.map(({ kind }) => [kind, { count: 0, reactedByMe: false, otherReactorNames: [] as string[] }]),
   ) as ReactionSummary;
 
   for (const reactionRow of reactionRows) {
     summary[reactionRow.kind].count += 1;
     if (reactionRow.user_id === currentUserId) {
       summary[reactionRow.kind].reactedByMe = true;
+    } else {
+      summary[reactionRow.kind].otherReactorNames.push(reactionRow.reactor.full_name);
     }
   }
 

@@ -5,7 +5,7 @@ import { useOptimistic, useState, useTransition } from "react";
 import { toggleReaction } from "@/app/feed/actions";
 import { AnimatedCount } from "@/components/animated-count";
 import { playReactionAnimation, preloadReactionAnimations } from "@/components/feed/reaction-animations";
-import { REACTIONS, type ReactionKind, type ReactionSummary } from "@/lib/reactions";
+import { describeReactors, REACTIONS, type ReactionKind, type ReactionSummary } from "@/lib/reactions";
 import { cn } from "@/lib/utils";
 
 type ReactionBarProps = {
@@ -18,6 +18,7 @@ function applyReactionToggle(currentReactions: ReactionSummary, kind: ReactionKi
   return {
     ...currentReactions,
     [kind]: {
+      ...reaction,
       count: reaction.count + (reaction.reactedByMe ? -1 : 1),
       reactedByMe: !reaction.reactedByMe,
     },
@@ -50,20 +51,21 @@ export function ReactionBar({ postId, reactions }: ReactionBarProps) {
       onFocus={preloadReactionAnimations}
     >
       {REACTIONS.map(({ kind, label }) => {
-        const { count, reactedByMe } = optimisticReactions[kind];
+        const { count, reactedByMe, otherReactorNames } = optimisticReactions[kind];
+        const reactorsDescription = describeReactors(reactedByMe, otherReactorNames);
         return (
           <button
             key={kind}
             type="button"
             onClick={(event) => handleReactionClick(event.currentTarget, kind)}
             aria-pressed={reactedByMe}
-            aria-label={count > 0 ? `${label} (${count})` : label}
-            title={label}
+            aria-label={reactorsDescription ? `${label} (${count}): ${reactorsDescription}` : label}
             className={cn(
               "relative flex h-8 items-center gap-1.5 rounded-full px-2.5 text-sm tabular-nums ring-1 transition-[background-color,box-shadow,scale] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] outline-none select-none focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-95",
               reactedByMe
                 ? "bg-primary/10 font-medium text-primary ring-primary/40"
                 : "text-muted-foreground ring-border hover:bg-muted",
+              "group/reaction",
             )}
           >
             <Image
@@ -77,6 +79,13 @@ export function ReactionBar({ postId, reactions }: ReactionBarProps) {
               className="size-[18px]"
             />
             {count > 0 && <AnimatedCount value={count} />}
+            <span
+              aria-hidden
+              className="pointer-events-none absolute bottom-full left-1/2 z-20 mb-1.5 w-max max-w-56 -translate-x-1/2 origin-bottom scale-95 rounded-md bg-foreground px-2 py-1 text-center text-xs text-background opacity-0 transition-[opacity,scale] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover/reaction:scale-100 group-hover/reaction:opacity-100 group-hover/reaction:delay-150 group-focus-visible/reaction:scale-100 group-focus-visible/reaction:opacity-100"
+            >
+              <span className="font-medium">{label}</span>
+              {reactorsDescription && <span className="block font-normal opacity-80">{reactorsDescription}</span>}
+            </span>
           </button>
         );
       })}
