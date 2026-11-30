@@ -315,14 +315,14 @@ export function PostComposer({
               )}
             >
               <ModeIcon className="size-4" />
-              {label}
+              <span className={cn(mode !== composerMode && "sr-only sm:not-sr-only")}>{label}</span>
             </button>
           ))}
         </div>
       )}
 
       <div className="flex gap-3">
-        <UserAvatar fullName={fullName} avatarUrl={avatarUrl} size="lg" />
+        <UserAvatar fullName={fullName} avatarUrl={avatarUrl} size="lg" className="hidden sm:flex" />
         <div className="min-w-0 flex-1 space-y-4">
           {isPraise && (
             <div className="space-y-4 animate-in fade-in-0 duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] motion-safe:slide-in-from-top-1">
@@ -435,7 +435,7 @@ export function PostComposer({
             </div>
           )}
           <FormError message={errorMessage} />
-          <div className="flex items-center gap-2 border-t pt-3 sm:gap-3">
+          <div className="flex flex-wrap items-center gap-2 border-t pt-3 sm:gap-3">
             {imageInput}
             {!isPoll && (
               <Button
