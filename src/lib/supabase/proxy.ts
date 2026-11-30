@@ -27,7 +27,7 @@ export async function updateSession(request: NextRequest) {
   const { data: claimsResult } = await supabase.auth.getClaims();
   const isSignedIn = Boolean(claimsResult?.claims.sub);
   const { pathname } = request.nextUrl;
-  const isPublicPath = pathname === "/login" || pathname.startsWith("/auth/");
+  const isPublicPath = pathname === "/login" || pathname === "/forgot-password" || pathname.startsWith("/auth/");
 
   if (!isSignedIn && !isPublicPath) {
     return redirectPreservingCookies(request, response, "/login");

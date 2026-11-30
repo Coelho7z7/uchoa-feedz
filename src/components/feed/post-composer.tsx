@@ -2,6 +2,7 @@
 
 import { Award, ImagePlus, ListChecks, Megaphone, PenLine, X } from "lucide-react";
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 import {
   useEffect,
   useRef,
@@ -89,6 +90,7 @@ type PostComposerProps = {
   colleagues: FeedAuthor[];
   departments: Department[];
   isAdmin: boolean;
+  congratulatedColleague: FeedAuthor | null;
 };
 
 export function PostComposer({
@@ -98,12 +100,16 @@ export function PostComposer({
   colleagues,
   departments,
   isAdmin,
+  congratulatedColleague,
 }: PostComposerProps) {
+  const router = useRouter();
   const availableModes = COMPOSER_MODES.filter((composerMode) => isAdmin || !composerMode.isAdminOnly);
-  const [isExpanded, setIsExpanded] = useState(false);
+  const [isExpanded, setIsExpanded] = useState(congratulatedColleague !== null);
   const [mode, setMode] = useState<ComposerMode>("post");
   const activeMode = COMPOSER_MODES.find((composerMode) => composerMode.mode === mode) ?? COMPOSER_MODES[0];
-  const [postBody, setPostBody] = useState("");
+  const [postBody, setPostBody] = useState(
+    congratulatedColleague ? `Parabéns, @${congratulatedColleague.full_name}! 🎉 ` : "",
+  );
   const [praiseTargetKind, setPraiseTargetKind] = useState<PraiseTarget["kind"]>("person");
   const [praisedColleague, setPraisedColleague] = useState<FeedAuthor | null>(null);
   const [praisedDepartment, setPraisedDepartment] = useState<Department | null>(null);
@@ -134,6 +140,18 @@ export function PostComposer({
     return () => URL.revokeObjectURL(selectedImage.previewUrl);
   }, [selectedImage]);
 
+  // The congratulation message is already started, so the caret goes after it, ready to keep writing.
+  useEffect(() => {
+    if (!congratulatedColleague) {
+      return;
+    }
+    const bodyField = document.getElementById("new-post-body");
+    if (bodyField instanceof HTMLTextAreaElement) {
+      bodyField.focus();
+      bodyField.setSelectionRange(bodyField.value.length, bodyField.value.length);
+    }
+  }, [congratulatedColleague]);
+
   function expandComposer(nextMode: ComposerMode = "post") {
     setMode(nextMode);
     setIsExpanded(true);
@@ -151,6 +169,9 @@ export function PostComposer({
     setErrorMessage(undefined);
     setMode("post");
     setIsExpanded(false);
+    if (congratulatedColleague) {
+      router.replace("/", { scroll: false });
+    }
   }
 
   function handleImageChange(event: ChangeEvent<HTMLInputElement>) {
@@ -315,14 +336,14 @@ export function PostComposer({
               )}
             >
               <ModeIcon className="size-4" />
-              {label}
+              <span className={cn(mode !== composerMode && "sr-only sm:not-sr-only")}>{label}</span>
             </button>
           ))}
         </div>
       )}
 
       <div className="flex gap-3">
-        <UserAvatar fullName={fullName} avatarUrl={avatarUrl} size="lg" />
+        <UserAvatar fullName={fullName} avatarUrl={avatarUrl} size="lg" className="hidden sm:flex" />
         <div className="min-w-0 flex-1 space-y-4">
           {isPraise && (
             <div className="space-y-4 animate-in fade-in-0 duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] motion-safe:slide-in-from-top-1">
@@ -435,7 +456,7 @@ export function PostComposer({
             </div>
           )}
           <FormError message={errorMessage} />
-          <div className="flex items-center gap-2 border-t pt-3 sm:gap-3">
+          <div className="flex flex-wrap items-center gap-2 border-t pt-3 sm:gap-3">
             {imageInput}
             {!isPoll && (
               <Button

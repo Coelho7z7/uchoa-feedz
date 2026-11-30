@@ -115,7 +115,7 @@ export function DepartmentBadge({ department, withLabel = false, isLinked = fals
       <span className="sr-only">{label}</span>
       <span
         aria-hidden
-        className="pointer-events-none absolute bottom-full left-1/2 z-20 mb-1.5 -translate-x-1/2 origin-bottom scale-95 rounded-md bg-foreground px-2 py-1 text-xs font-medium whitespace-nowrap text-background opacity-0 transition-[opacity,scale] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover/department:scale-100 group-hover/department:opacity-100 group-hover/department:delay-100"
+        className="pointer-events-none absolute bottom-full left-1/2 z-20 mb-1.5 -translate-x-1/2 origin-bottom scale-95 rounded-md bg-foreground px-2 py-1 text-xs font-medium whitespace-nowrap text-background opacity-0 transition-[opacity,scale] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover/department:scale-100 group-hover/department:opacity-100 group-hover/department:delay-100 group-focus-visible/department:scale-100 group-focus-visible/department:opacity-100"
       >
         {label}
       </span>
