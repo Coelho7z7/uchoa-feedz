@@ -7,12 +7,13 @@ import { FormError } from "@/components/form-error";
 import { IconInput, PasswordInput } from "@/components/icon-input";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
+import { submitKeepingFields } from "@/lib/form-submit";
 
 export function WelcomeForm() {
   const [formState, formAction, isPending] = useActionState(completeWelcome, null);
 
   return (
-    <form action={formAction} className="space-y-5">
+    <form onSubmit={submitKeepingFields(formAction)} className="space-y-5">
       <div className="space-y-2">
         <Label htmlFor="fullName">Nome completo</Label>
         <IconInput icon={UserRound} id="fullName" name="fullName" autoComplete="name" required />
