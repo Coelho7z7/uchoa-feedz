@@ -8,9 +8,10 @@ const MAXIMUM_VISIBLE_CELEBRATIONS = 8;
 
 type CelebrationsCardProps = {
   celebrations: Celebration[];
+  viewerId: string;
 };
 
-export function CelebrationsCard({ celebrations }: CelebrationsCardProps) {
+export function CelebrationsCard({ celebrations, viewerId }: CelebrationsCardProps) {
   const todayCelebration = celebrations.find((celebration) => celebration.isToday);
 
   return (
@@ -37,7 +38,11 @@ export function CelebrationsCard({ celebrations }: CelebrationsCardProps) {
       ) : (
         <ul className="mt-3 space-y-1">
           {celebrations.slice(0, MAXIMUM_VISIBLE_CELEBRATIONS).map((celebration) => (
-            <CelebrationListItem key={`${celebration.kind}-${celebration.profileId}`} celebration={celebration} />
+            <CelebrationListItem
+              key={`${celebration.kind}-${celebration.profileId}`}
+              celebration={celebration}
+              canCongratulate={celebration.profileId !== viewerId}
+            />
           ))}
         </ul>
       )}
