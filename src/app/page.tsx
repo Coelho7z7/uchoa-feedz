@@ -34,7 +34,7 @@ export default function Home({ searchParams }: PageProps<"/">) {
           <main className="min-w-0 space-y-4">
             <FeedLiveUpdates />
             <Suspense fallback={<div className="h-17 animate-pulse rounded-2xl bg-background/70 sm:h-19" />}>
-              <CurrentUserComposer />
+              <CurrentUserComposer searchParams={searchParams} />
             </Suspense>
             <Suspense fallback={<FeedSkeleton />}>
               <Feed searchParams={searchParams} />
@@ -87,8 +87,8 @@ async function DepartmentHighlight() {
 }
 
 async function UpcomingCelebrations() {
-  const celebrations = await getUpcomingCelebrations();
-  return <CelebrationsCard celebrations={celebrations} />;
+  const [profile, celebrations] = await Promise.all([getCurrentProfile(), getUpcomingCelebrations()]);
+  return <CelebrationsCard celebrations={celebrations} viewerId={profile.id} />;
 }
 
 async function Feed({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
