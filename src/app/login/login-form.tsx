@@ -7,12 +7,13 @@ import { FormError } from "@/components/form-error";
 import { IconInput, PasswordInput } from "@/components/icon-input";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
+import { submitKeepingFields } from "@/lib/form-submit";
 
 export function LoginForm() {
   const [formState, formAction, isPending] = useActionState(signIn, null);
 
   return (
-    <form action={formAction} className="space-y-5">
+    <form onSubmit={submitKeepingFields(formAction)} className="space-y-5">
       <div className="space-y-2">
         <Label htmlFor="email">E-mail</Label>
         <IconInput icon={Mail} id="email" name="email" type="email" autoComplete="email" required />
