@@ -1,6 +1,7 @@
 "use client";
 
 import { LockKeyhole, Mail } from "lucide-react";
+import Link from "next/link";
 import { useActionState } from "react";
 import { signIn } from "@/app/auth/actions";
 import { FormError } from "@/components/form-error";
@@ -26,6 +27,14 @@ export function LoginForm() {
       <Button type="submit" size="lg" className="h-11 w-full text-[0.95rem]" disabled={isPending}>
         {isPending ? "Entrando..." : "Entrar"}
       </Button>
+      <p className="text-center text-sm">
+        <Link
+          href="/forgot-password"
+          className="text-primary underline-offset-4 outline-none hover:underline focus-visible:underline"
+        >
+          Esqueci minha senha
+        </Link>
+      </p>
     </form>
   );
 }
