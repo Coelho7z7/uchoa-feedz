@@ -35,9 +35,9 @@ export function DepartmentHeader({ department, team }: DepartmentHeaderProps) {
             <DepartmentIcon aria-hidden className="size-9" strokeWidth={1.75} />
           </span>
           <p className="mt-4 text-sm text-muted-foreground">Setor</p>
-          <h1 className="text-2xl font-semibold tracking-tight font-stretch-[115%] sm:text-3xl">
+          <h2 className="text-2xl font-semibold tracking-tight font-stretch-[115%] sm:text-3xl">
             {getDepartmentLabel(department)}
-          </h1>
+          </h2>
         </div>
         <dl className="flex gap-6 sm:gap-8">
           {stats.map((stat) => (

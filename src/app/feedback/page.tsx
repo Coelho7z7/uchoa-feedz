@@ -12,15 +12,12 @@ type FeedbackSearchParams = PageProps<"/feedback">["searchParams"];
 
 export default function FeedbackPage({ searchParams }: PageProps<"/feedback">) {
   return (
-    <AppShell activeHref="/feedback">
-      <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 sm:py-10">
-        <h1 className="text-2xl font-semibold tracking-tight font-stretch-[115%] sm:text-3xl">Feedbacks</h1>
-        <p className="mt-1 text-muted-foreground">
-          Mensagens privadas entre você e um colega. Ninguém mais vê, nem o RH.
-        </p>
-        <div className="mt-6 grid items-start gap-4 lg:grid-cols-[360px_minmax(0,1fr)] lg:gap-6">
-          <div className="lg:sticky lg:top-26">
-            <Suspense fallback={<div className="h-96 animate-pulse rounded-2xl bg-background/70" />}>
+    <AppShell activeHref="/feedback" layout="wide">
+      <main className="flex-1 p-4">
+        <p className="mb-4 text-sm text-muted-foreground">Mensagens privadas entre você e um colega. Ninguém mais vê, nem o RH.</p>
+        <div className="grid items-start gap-4 lg:grid-cols-[360px_minmax(0,1fr)] lg:gap-6">
+          <div className="lg:sticky lg:top-18">
+            <Suspense fallback={<div className="h-96 animate-pulse rounded-2xl bg-muted" />}>
               <FeedbackFormWithColleagues searchParams={searchParams} />
             </Suspense>
           </div>
