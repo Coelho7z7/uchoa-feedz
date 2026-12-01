@@ -60,7 +60,7 @@ export function PersonCard({ personProfile, praiseCounts, isViewer }: PersonCard
             />
           )}
         </div>
-        <h1 className="mt-4 text-2xl font-semibold tracking-tight break-words font-stretch-[110%]">{personProfile.full_name}</h1>
+        <h2 className="mt-4 text-2xl font-semibold tracking-tight break-words font-stretch-[110%]">{personProfile.full_name}</h2>
         <p className="text-muted-foreground">{personProfile.job_title ?? "Cargo não informado"}</p>
         <DepartmentBadge department={personProfile.department} withLabel isLinked className="mt-3" />
 
