@@ -17,7 +17,7 @@ export function DepartmentHeader({ department, team }: DepartmentHeaderProps) {
   ];
 
   return (
-    <section className="overflow-hidden rounded-2xl bg-background shadow-xs ring-1 ring-foreground/5">
+    <section className="overflow-hidden rounded-2xl bg-background shadow-xs ring-1 ring-border">
       <div aria-hidden className={cn("relative h-28 overflow-hidden bg-linear-to-br sm:h-32", bannerClassName)}>
         <DepartmentIcon
           className="absolute -bottom-12 right-4 size-48 -rotate-12 text-white/20 sm:right-12"

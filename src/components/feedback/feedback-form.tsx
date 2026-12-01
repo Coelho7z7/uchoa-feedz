@@ -48,7 +48,7 @@ export function FeedbackForm({ colleagues, initialRecipient }: FeedbackFormProps
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4 rounded-2xl bg-background p-4 shadow-xs ring-1 ring-foreground/5 sm:p-5">
+    <form onSubmit={handleSubmit} className="space-y-4 rounded-2xl bg-background p-4 shadow-xs ring-1 ring-border sm:p-5">
       <div>
         <h2 className="font-semibold">Enviar feedback</h2>
         <p className="mt-1 flex items-center gap-1.5 text-sm text-muted-foreground">
