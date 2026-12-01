@@ -62,11 +62,13 @@ export function PostMenu({ postId, isPinned, canPin, canEdit, canDelete }: PostM
     setIsDeleteDialogOpen(false);
     const postElement = menuTriggerRef.current?.closest("article");
     const exitAnimation = postElement ? playPostExitAnimation(postElement) : undefined;
+    exitAnimation?.addEventListener("finish", () => postElement?.setAttribute("hidden", ""));
 
     startUpdating(async () => {
       const result = await deletePost(postId);
       if (result) {
         exitAnimation?.cancel();
+        postElement?.removeAttribute("hidden");
         toast.error(result.errorMessage);
         return;
       }
