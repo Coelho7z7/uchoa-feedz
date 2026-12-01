@@ -1,8 +1,8 @@
 import {
   Award,
   Bell,
-  Building2,
   MessageSquareHeart,
+  Network,
   Newspaper,
   PartyPopper,
   ShieldCheck,
@@ -22,7 +22,7 @@ export const NAVIGATION_ITEMS = [
   { href: "/", label: "Mural", icon: Newspaper, isOnPhoneTabBar: true },
   { href: "/praise", label: "Elogios", icon: Award, isOnPhoneTabBar: false },
   { href: "/people", label: "Pessoas", icon: Users, isOnPhoneTabBar: true },
-  { href: "/departments", label: "Setores", icon: Building2, isOnPhoneTabBar: false },
+  { href: "/departments", label: "Setores", icon: Network, isOnPhoneTabBar: false },
   { href: "/celebrations", label: "Comemorações", icon: PartyPopper, isOnPhoneTabBar: true },
   { href: "/feedback", label: "Feedbacks", icon: MessageSquareHeart, isOnPhoneTabBar: true },
   { href: "/notifications", label: "Notificações", icon: Bell, isOnPhoneTabBar: false },
