@@ -1,9 +1,10 @@
 import type { ReactNode } from "react";
 import { AppAside } from "@/components/app-aside";
-import { AppNavigation, getNavigationItem, type NavigationHref } from "@/components/app-navigation";
+import { AppNavigation } from "@/components/app-navigation";
 import { AppSidebar } from "@/components/app-sidebar";
 import { AppTopBar } from "@/components/app-top-bar";
 import { ComposeLink } from "@/components/compose-link";
+import { getNavigationItem, type NavigationHref } from "@/components/navigation-items";
 import { cn } from "@/lib/utils";
 
 type AppShellProps = {
@@ -19,7 +20,7 @@ export function AppShell({ activeHref, title, layout = "feed", children }: AppSh
 
   return (
     <div className="mx-auto flex w-full max-w-[80rem] flex-1 justify-center">
-      <div className="sticky top-0 hidden h-dvh w-[5.5rem] shrink-0 sm:block xl:w-[17rem]">
+      <div className="sticky top-0 hidden h-dvh w-[5.5rem] shrink-0 sm:block xl:w-60">
         <AppSidebar activeHref={activeHref} />
       </div>
       <div
