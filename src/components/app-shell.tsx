@@ -19,7 +19,7 @@ export function AppShell({ activeHref, title, layout = "feed", children }: AppSh
 
   return (
     <div className="mx-auto flex w-full max-w-[80rem] flex-1 justify-center">
-      <div className="sticky top-0 hidden h-dvh w-[5.5rem] shrink-0 sm:block xl:w-[17rem]">
+      <div className="sticky top-0 hidden h-dvh w-[5.5rem] shrink-0 sm:block xl:w-60">
         <AppSidebar activeHref={activeHref} />
       </div>
       <div

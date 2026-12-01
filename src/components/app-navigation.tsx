@@ -37,7 +37,7 @@ type AppNavigationProps = {
 export function AppNavigation({ activeHref, variant, className }: AppNavigationProps) {
   return (
     <nav aria-label="Principal" className={className}>
-      <ul className={cn(variant === "sidebar" ? "space-y-1" : "flex h-full items-stretch")}>
+      <ul className={cn(variant === "sidebar" ? "space-y-0.5" : "flex h-full items-stretch")}>
         {NAVIGATION_ITEMS.map((navigationItem) => (
           <li key={navigationItem.href} className={cn(variant === "tabs" && "flex-1")}>
             <NavigationLink
@@ -103,11 +103,11 @@ function NavigationLink({ navigationItem, isActive, variant }: NavigationLinkPro
     >
       <span
         className={cn(
-          "flex h-13 items-center gap-4 rounded-full px-3 text-xl whitespace-nowrap transition-colors duration-150 group-hover/navigation:bg-foreground/8 group-focus-visible/navigation:ring-3 group-focus-visible/navigation:ring-ring/50 xl:pr-6",
+          "flex h-11 items-center gap-3.5 rounded-full px-3 text-base whitespace-nowrap transition-colors duration-150 group-hover/navigation:bg-foreground/8 group-focus-visible/navigation:ring-3 group-focus-visible/navigation:ring-ring/50 xl:pr-5",
           isActive ? "font-bold" : "font-normal",
         )}
       >
-        <LinkIcon className="size-7 shrink-0" strokeWidth={iconStrokeWidth} />
+        <LinkIcon className="size-6 shrink-0" strokeWidth={iconStrokeWidth} />
         <span className="max-xl:sr-only">{label}</span>
       </span>
     </Link>
