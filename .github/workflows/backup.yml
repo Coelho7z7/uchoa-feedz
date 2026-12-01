@@ -1,0 +1,59 @@
+name: Backup
+
+# Dumps the production database every night. The dump holds private feedback and mood answers,
+# so it is encrypted before it leaves the runner.
+on:
+  schedule:
+    # 03:00 in Brasília, when nobody is using the app.
+    - cron: "0 6 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: database-backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    env:
+      SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+      BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+    steps:
+      - name: Check backup settings
+        run: |
+          missing_settings=""
+          for setting in SUPABASE_DB_URL BACKUP_PASSPHRASE; do
+            [ -z "${!setting}" ] && missing_settings="$missing_settings $setting"
+          done
+          if [ -n "$missing_settings" ]; then
+            echo "::error::Missing repository secrets:$missing_settings. See the Backup section of the README."
+            exit 1
+          fi
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # Same split as Supabase's restore guide: roles, then structure, then data.
+      - name: Dump the database
+        run: |
+          mkdir backup
+          npx --yes supabase@3.4.0 db dump --remote="$SUPABASE_DB_URL" --role-only -f backup/roles.sql
+          npx --yes supabase@3.4.0 db dump --remote="$SUPABASE_DB_URL" -f backup/schema.sql
+          npx --yes supabase@3.4.0 db dump --remote="$SUPABASE_DB_URL" --data-only --use-copy -f backup/data.sql
+      - name: Encrypt the dump
+        id: encrypt
+        run: |
+          backup_file="uchoa-feedz-$(date -u +%F).tar.gz.gpg"
+          tar -czf backup.tar.gz -C backup .
+          gpg --batch --yes --pinentry-mode loopback --symmetric --cipher-algo AES256 \
+            --passphrase-file <(printf '%s' "$BACKUP_PASSPHRASE") \
+            --output "$backup_file" backup.tar.gz
+          echo "file=$backup_file" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.encrypt.outputs.file }}
+          path: ${{ steps.encrypt.outputs.file }}
+          if-no-files-found: error
+          retention-days: 30
+          # Encrypted files don't compress.
+          compression-level: 0

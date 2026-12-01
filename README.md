@@ -67,6 +67,32 @@ Em produção:
 - A `SUPABASE_SECRET_KEY` fica como secret do Worker: `npx wrangler secret put SUPABASE_SECRET_KEY`.
 - No Supabase, o **Site URL** precisa ser a URL de produção, senão os links dos convites apontam para o lugar errado.
 
+## Backup
+
+Todo dia às 3h (horário de Brasília), o workflow **Backup** copia o banco de produção e guarda o arquivo criptografado por 30 dias em *Actions → Backup → Artifacts*. Para fazer uma cópia na hora, rode o workflow em *Actions → Backup → Run workflow*.
+
+Ele usa dois secrets em *Settings → Secrets and variables → Actions*:
+
+- `SUPABASE_DB_URL`: a mesma connection string do deploy (*Supabase → Connect → Session pooler*).
+- `BACKUP_PASSPHRASE`: uma senha longa só para os backups. Guarde-a fora do GitHub, num cofre de senhas. Sem ela, os backups não abrem.
+
+O backup tem o banco inteiro, com as contas, mas não as fotos dos posts e dos perfis, que ficam no *Storage* do Supabase.
+
+Para restaurar num projeto Supabase novo, com o `gpg` e o `psql` instalados:
+
+```bash
+gpg --decrypt uchoa-feedz-AAAA-MM-DD.tar.gz.gpg | tar -xz
+psql --single-transaction --variable ON_ERROR_STOP=1 \
+  --file roles.sql --file schema.sql \
+  --command 'SET session_replication_role = replica' --file data.sql \
+  --dbname "<connection string do projeto novo>"
+```
+
+## Monitoramento
+
+- **Site fora do ar:** cadastre `https://uchoa-feedz.matheushclope.workers.dev/login` num monitor gratuito, como o [UptimeRobot](https://uptimerobot.com), para receber um e-mail quando ele parar de responder.
+- **Erros:** o que o app registra com `console.error` aparece em *Cloudflare → Workers & Pages → uchoa-feedz → Logs*.
+
 ## Como convidar uma pessoa
 
 Na aba **RH** do Uchôa Feedz (só para admins), preencha o e-mail em **Convidar pessoa**. Isso exige a `SUPABASE_SECRET_KEY` configurada no servidor.
