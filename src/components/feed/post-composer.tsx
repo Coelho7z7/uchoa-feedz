@@ -91,7 +91,7 @@ type PostComposerProps = {
   departments: Department[];
   isAdmin: boolean;
   congratulatedColleague: FeedAuthor | null;
-  isInitiallyExpanded: boolean;
+  isComposeRequested: boolean;
   greeting: string;
 };
 
@@ -103,12 +103,20 @@ export function PostComposer({
   departments,
   isAdmin,
   congratulatedColleague,
-  isInitiallyExpanded,
+  isComposeRequested,
   greeting,
 }: PostComposerProps) {
   const router = useRouter();
   const availableModes = COMPOSER_MODES.filter((composerMode) => isAdmin || !composerMode.isAdminOnly);
-  const [isExpanded, setIsExpanded] = useState(isInitiallyExpanded || congratulatedColleague !== null);
+  const [isExpanded, setIsExpanded] = useState(isComposeRequested || congratulatedColleague !== null);
+  const [wasComposeRequested, setWasComposeRequested] = useState(isComposeRequested);
+  // The "Publicar" links open the composer without discarding what is already written.
+  if (isComposeRequested !== wasComposeRequested) {
+    setWasComposeRequested(isComposeRequested);
+    if (isComposeRequested) {
+      setIsExpanded(true);
+    }
+  }
   const [mode, setMode] = useState<ComposerMode>("post");
   const activeMode = COMPOSER_MODES.find((composerMode) => composerMode.mode === mode) ?? COMPOSER_MODES[0];
   const [postBody, setPostBody] = useState(
@@ -144,6 +152,16 @@ export function PostComposer({
     return () => URL.revokeObjectURL(selectedImage.previewUrl);
   }, [selectedImage]);
 
+  // Dropping the request from the address lets the next "Publicar" click ask again.
+  useEffect(() => {
+    if (!isComposeRequested) {
+      return;
+    }
+    const currentUrl = new URL(window.location.href);
+    currentUrl.searchParams.delete("compose");
+    router.replace(`${currentUrl.pathname}${currentUrl.search}`, { scroll: false });
+  }, [isComposeRequested, router]);
+
   // The congratulation message is already started, so the caret goes after it, ready to keep writing.
   useEffect(() => {
     if (!congratulatedColleague) {
@@ -173,7 +191,7 @@ export function PostComposer({
     setErrorMessage(undefined);
     setMode("post");
     setIsExpanded(false);
-    if (congratulatedColleague || isInitiallyExpanded) {
+    if (congratulatedColleague) {
       router.replace("/", { scroll: false });
     }
   }
