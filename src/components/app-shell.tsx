@@ -1,9 +1,10 @@
 import type { ReactNode } from "react";
 import { AppAside } from "@/components/app-aside";
-import { AppNavigation, getNavigationItem, type NavigationHref } from "@/components/app-navigation";
+import { AppNavigation } from "@/components/app-navigation";
 import { AppSidebar } from "@/components/app-sidebar";
 import { AppTopBar } from "@/components/app-top-bar";
 import { ComposeLink } from "@/components/compose-link";
+import { getNavigationItem, type NavigationHref } from "@/components/navigation-items";
 import { cn } from "@/lib/utils";
 
 type AppShellProps = {

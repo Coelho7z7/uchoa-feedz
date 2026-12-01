@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { AppNavigation, type NavigationHref } from "@/components/app-navigation";
+import { AppNavigation } from "@/components/app-navigation";
 import { BrandLogo } from "@/components/brand-logo";
 import { ComposeLink } from "@/components/compose-link";
+import type { NavigationHref } from "@/components/navigation-items";
 import { UserMenu } from "@/components/user-menu";
 import { getCurrentProfile } from "@/lib/auth";
 
