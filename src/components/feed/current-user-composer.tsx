@@ -20,8 +20,8 @@ export async function CurrentUserComposer({ searchParams }: CurrentUserComposerP
 
   return (
     <PostComposer
-      // A new person to congratulate, or the "Publicar" button, opens a fresh composer ready to write.
-      key={congratulatedColleague?.id ?? (isComposeRequested ? "compose" : undefined)}
+      // A new person to congratulate opens a fresh composer with the message already started.
+      key={congratulatedColleague?.id}
       currentUserId={profile.id}
       fullName={profile.full_name}
       avatarUrl={profile.avatar_url}
@@ -29,7 +29,7 @@ export async function CurrentUserComposer({ searchParams }: CurrentUserComposerP
       departments={praisableDepartments}
       isAdmin={profile.role === "admin"}
       congratulatedColleague={congratulatedColleague}
-      isInitiallyExpanded={isComposeRequested}
+      isComposeRequested={isComposeRequested}
       greeting={getCompanyGreeting()}
     />
   );
