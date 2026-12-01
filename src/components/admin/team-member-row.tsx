@@ -45,7 +45,7 @@ export function TeamMemberRow({ teamMember, isCurrentUser }: TeamMemberRowProps)
   const fieldIdPrefix = `team-member-${teamMember.id}`;
 
   return (
-    <li className="rounded-2xl bg-background p-4 shadow-xs ring-1 ring-foreground/5 sm:p-5">
+    <li className="rounded-2xl bg-background p-4 shadow-xs ring-1 ring-border sm:p-5">
       <div className="flex items-start gap-3">
         <UserAvatar fullName={teamMember.full_name} avatarUrl={teamMember.avatar_url} size="lg" />
         <div className="min-w-0 flex-1">

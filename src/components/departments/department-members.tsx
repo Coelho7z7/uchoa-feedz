@@ -11,7 +11,7 @@ export function DepartmentMembers({ members, viewerId }: DepartmentMembersProps)
   return (
     <section
       aria-labelledby="department-members-title"
-      className="rounded-2xl bg-background p-4 shadow-xs ring-1 ring-foreground/5 sm:p-5"
+      className="rounded-2xl bg-background p-4 shadow-xs ring-1 ring-border sm:p-5"
     >
       <h2 id="department-members-title" className="font-semibold">
         Quem faz parte

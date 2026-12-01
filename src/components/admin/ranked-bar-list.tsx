@@ -15,7 +15,7 @@ export function RankedBarList({ title, description, bars, emptyMessage }: Ranked
   const largestValue = Math.max(...bars.map((bar) => bar.value), 1);
 
   return (
-    <section className="space-y-4 rounded-2xl bg-background p-4 shadow-xs ring-1 ring-foreground/5 sm:p-5">
+    <section className="space-y-4 rounded-2xl bg-background p-4 shadow-xs ring-1 ring-border sm:p-5">
       <div>
         <h3 className="font-semibold">{title}</h3>
         <p className="text-sm text-muted-foreground">{description}</p>
