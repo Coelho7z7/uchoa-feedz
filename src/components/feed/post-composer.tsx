@@ -91,6 +91,8 @@ type PostComposerProps = {
   departments: Department[];
   isAdmin: boolean;
   congratulatedColleague: FeedAuthor | null;
+  isInitiallyExpanded: boolean;
+  greeting: string;
 };
 
 export function PostComposer({
@@ -101,10 +103,12 @@ export function PostComposer({
   departments,
   isAdmin,
   congratulatedColleague,
+  isInitiallyExpanded,
+  greeting,
 }: PostComposerProps) {
   const router = useRouter();
   const availableModes = COMPOSER_MODES.filter((composerMode) => isAdmin || !composerMode.isAdminOnly);
-  const [isExpanded, setIsExpanded] = useState(congratulatedColleague !== null);
+  const [isExpanded, setIsExpanded] = useState(isInitiallyExpanded || congratulatedColleague !== null);
   const [mode, setMode] = useState<ComposerMode>("post");
   const activeMode = COMPOSER_MODES.find((composerMode) => composerMode.mode === mode) ?? COMPOSER_MODES[0];
   const [postBody, setPostBody] = useState(
@@ -169,7 +173,7 @@ export function PostComposer({
     setErrorMessage(undefined);
     setMode("post");
     setIsExpanded(false);
-    if (congratulatedColleague) {
+    if (congratulatedColleague || isInitiallyExpanded) {
       router.replace("/", { scroll: false });
     }
   }
@@ -291,7 +295,7 @@ export function PostComposer({
           onClick={() => expandComposer()}
           className="h-11 min-w-0 flex-1 truncate rounded-full bg-canvas px-4 text-left text-[0.95rem] text-muted-foreground transition-colors duration-150 outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50"
         >
-          Compartilhe uma novidade, {firstName}
+          {greeting}, {firstName}! O que há de novo?
         </button>
         <Button type="button" variant="ghost" onClick={() => expandComposer("praise")} className="h-10 px-3 text-muted-foreground">
           <Award />
