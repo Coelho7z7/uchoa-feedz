@@ -46,7 +46,7 @@ export function ReactionBar({ postId, reactions }: ReactionBarProps) {
 
   return (
     <div
-      className="flex flex-wrap items-center gap-1.5"
+      className="flex flex-wrap items-center gap-1 sm:gap-3"
       onPointerEnter={preloadReactionAnimations}
       onFocus={preloadReactionAnimations}
     >
@@ -61,10 +61,8 @@ export function ReactionBar({ postId, reactions }: ReactionBarProps) {
             aria-pressed={reactedByMe}
             aria-label={reactorsDescription ? `${label} (${count}): ${reactorsDescription}` : label}
             className={cn(
-              "relative flex h-8 items-center gap-1.5 rounded-full px-2.5 text-sm tabular-nums ring-1 transition-[background-color,box-shadow,scale] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] outline-none select-none focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-95",
-              reactedByMe
-                ? "bg-primary/10 font-medium text-primary ring-primary/40"
-                : "text-muted-foreground ring-border hover:bg-muted",
+              "relative flex h-8 items-center gap-1.5 rounded-full px-2 text-sm tabular-nums transition-[background-color,color,scale] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] outline-none select-none focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-95",
+              reactedByMe ? "bg-primary/10 font-semibold text-primary" : "text-muted-foreground hover:bg-foreground/6",
               "group/reaction",
             )}
           >
