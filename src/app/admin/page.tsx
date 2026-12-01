@@ -18,11 +18,9 @@ export default function AdminPage({ searchParams }: PageProps<"/admin">) {
   return (
     <AppShell activeHref="/admin" title="Painel do RH" layout="wide">
       <main className="flex-1 p-4">
-        <div>
-          <Suspense fallback={<TeamSkeleton />}>
-            <Team searchParams={searchParams} />
-          </Suspense>
-        </div>
+        <Suspense fallback={<TeamSkeleton />}>
+          <Team searchParams={searchParams} />
+        </Suspense>
       </main>
     </AppShell>
   );
