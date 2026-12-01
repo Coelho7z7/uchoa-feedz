@@ -2,15 +2,23 @@ import { Suspense } from "react";
 import { CelebrationsCard } from "@/components/celebrations-card";
 import { DepartmentHighlightCard } from "@/components/departments/department-highlight-card";
 import { MoodCheckinCard } from "@/components/mood/mood-checkin-card";
+import { TodaySummary } from "@/components/today-summary";
 import { getCurrentProfile } from "@/lib/auth";
 import { getUpcomingCelebrations } from "@/lib/celebrations";
 import { formatCompanyMonth } from "@/lib/company-calendar";
 import { getMonthlyDepartmentRanking } from "@/lib/department-ranking";
 import { getTodayMood } from "@/lib/mood-checkins";
+import { getTodaySummary, type TodayItemKind } from "@/lib/today-summary";
+
+// Birthdays and work anniversaries already have their own card right below.
+const CELEBRATION_ITEM_KINDS: TodayItemKind[] = ["birthday", "work_anniversary"];
 
 export function AppAside() {
   return (
     <>
+      <Suspense fallback={null}>
+        <TodayItems />
+      </Suspense>
       <Suspense fallback={<div className="h-20 animate-pulse rounded-2xl bg-muted" />}>
         <MoodCheckin />
       </Suspense>
@@ -24,7 +32,28 @@ export function AppAside() {
   );
 }
 
-export async function MoodCheckin() {
+async function TodayItems() {
+  const profile = await getCurrentProfile();
+  const items = await getTodaySummary(profile.id);
+  const pendingItems = items.filter((item) => !CELEBRATION_ITEM_KINDS.includes(item.kind));
+  if (pendingItems.length === 0) {
+    return null;
+  }
+
+  return (
+    <section
+      aria-labelledby="today-items-title"
+      className="rounded-2xl bg-background p-4 shadow-xs ring-1 ring-border sm:p-5"
+    >
+      <h2 id="today-items-title" className="font-semibold">
+        Para hoje
+      </h2>
+      <TodaySummary items={pendingItems} className="mt-3 flex-wrap" />
+    </section>
+  );
+}
+
+async function MoodCheckin() {
   const profile = await getCurrentProfile();
   const todayMood = await getTodayMood(profile.id);
   return <MoodCheckinCard todayMood={todayMood} />;
