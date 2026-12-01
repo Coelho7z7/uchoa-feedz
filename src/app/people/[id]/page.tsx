@@ -13,8 +13,8 @@ import { isUuid } from "@/lib/uuid";
 
 export default function PersonPage({ params }: PageProps<"/people/[id]">) {
   return (
-    <AppShell activeHref="/people">
-      <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 sm:py-10">
+    <AppShell activeHref="/people" title="Perfil">
+      <main className="flex-1">
         <Suspense fallback={<PersonProfileSkeleton />}>
           {params.then(({ id }) => (
             <PersonProfileContent personId={id} />
@@ -46,11 +46,9 @@ async function PersonProfileContent({ personId }: { personId: string }) {
   const firstName = personProfile.full_name.split(" ")[0];
 
   return (
-    <div className="grid items-start gap-4 lg:grid-cols-[320px_minmax(0,1fr)] lg:gap-6">
-      <div className="lg:sticky lg:top-26">
-        <PersonCard personProfile={personProfile} praiseCounts={praiseCounts} isViewer={isViewer} />
-      </div>
-      <div className="min-w-0 space-y-6">
+    <>
+      <PersonCard personProfile={personProfile} praiseCounts={praiseCounts} isViewer={isViewer} />
+      <div className="border-b p-4">
         <BadgeCollection
           title="Insígnias"
           badges={badges}
@@ -60,42 +58,41 @@ async function PersonProfileContent({ personId }: { personId: string }) {
               : `${firstName} ainda não conquistou insígnias.`
           }
         />
-        <section aria-labelledby="received-praise-title" className="space-y-4">
-          <h2 id="received-praise-title" className="text-lg font-semibold tracking-tight">
-            Elogios recebidos
-          </h2>
-          {receivedPraise.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-foreground/10 px-6 py-14 text-center">
-              <p className="font-semibold">
-                {isViewer ? "Você ainda não recebeu elogios" : `${firstName} ainda não recebeu elogios`}
-              </p>
-              {!isViewer && (
-                <Link
-                  href="/"
-                  className="mt-1 inline-block text-sm text-primary underline-offset-4 outline-none hover:underline focus-visible:underline"
-                >
-                  Que tal ser a primeira pessoa a elogiar?
-                </Link>
-              )}
-            </div>
-          ) : (
-            receivedPraise.map((post) => (
-              <PostCard key={post.id} post={post} viewerIsAdmin={viewer.role === "admin"} />
-            ))
-          )}
-        </section>
       </div>
-    </div>
+      <section aria-labelledby="received-praise-title">
+        <h2 id="received-praise-title" className="border-b px-4 py-3 text-lg font-bold tracking-tight">
+          Elogios recebidos
+        </h2>
+        {receivedPraise.length === 0 ? (
+          <div className="px-6 py-14 text-center">
+            <p className="font-semibold">
+              {isViewer ? "Você ainda não recebeu elogios" : `${firstName} ainda não recebeu elogios`}
+            </p>
+            {!isViewer && (
+              <Link
+                href="/"
+                className="mt-1 inline-block text-sm text-primary underline-offset-4 outline-none hover:underline focus-visible:underline"
+              >
+                Que tal ser a primeira pessoa a elogiar?
+              </Link>
+            )}
+          </div>
+        ) : (
+          receivedPraise.map((post) => <PostCard key={post.id} post={post} viewerIsAdmin={viewer.role === "admin"} />)
+        )}
+      </section>
+    </>
   );
 }
 
 function PersonProfileSkeleton() {
   return (
-    <div className="grid items-start gap-4 lg:grid-cols-[320px_minmax(0,1fr)] lg:gap-6">
-      <div className="h-96 animate-pulse rounded-2xl bg-background/70" />
-      <div className="space-y-4">
-        <div className="h-7 w-48 animate-pulse rounded-lg bg-background/70" />
-        <div className="h-64 animate-pulse rounded-2xl bg-background/70" />
+    <div className="animate-pulse">
+      <div className="h-32 bg-muted sm:h-48" />
+      <div className="space-y-3 p-4">
+        <div className="-mt-16 size-24 rounded-full bg-muted ring-4 ring-background" />
+        <div className="h-6 w-48 rounded-lg bg-muted" />
+        <div className="h-4 w-32 rounded-lg bg-muted" />
       </div>
     </div>
   );

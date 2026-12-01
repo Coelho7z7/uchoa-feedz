@@ -7,6 +7,7 @@ import { DepartmentHeader } from "@/components/departments/department-header";
 import { DepartmentMembers } from "@/components/departments/department-members";
 import { FeedSkeleton } from "@/components/feed/feed-skeleton";
 import { PostCard } from "@/components/feed/post-card";
+import { PostGroup } from "@/components/feed/post-group";
 import { BadgeCollection } from "@/components/people/badge-collection";
 import { getCurrentProfile } from "@/lib/auth";
 import { getDepartmentBadges } from "@/lib/badges";
@@ -19,8 +20,8 @@ type DepartmentSearchParams = PageProps<"/departments/[department]">["searchPara
 
 export default function DepartmentPage({ params, searchParams }: PageProps<"/departments/[department]">) {
   return (
-    <AppShell activeHref="/people">
-      <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 sm:py-10">
+    <AppShell activeHref="/people" title="Setor" layout="wide">
+      <main className="flex-1 p-4">
         <Suspense fallback={<DepartmentSkeleton />}>
           {params.then(({ department }) => (
             <DepartmentContent department={department} searchParams={searchParams} />
@@ -73,7 +74,7 @@ async function DepartmentContent({ department, searchParams }: DepartmentContent
           )}
         </div>
         <div className="min-w-0 space-y-6">
-          <Suspense fallback={<div className="h-48 animate-pulse rounded-2xl bg-background/70" />}>
+          <Suspense fallback={<div className="h-48 animate-pulse rounded-2xl bg-muted" />}>
             <DepartmentBadges department={department} team={team} />
           </Suspense>
           <Suspense fallback={<FeedSkeleton />}>
@@ -136,7 +137,11 @@ async function DepartmentFeed({ department, memberIds, viewerId, viewerIsAdmin, 
           </p>
         </div>
       ) : (
-        posts.map((post) => <PostCard key={post.id} post={post} viewerIsAdmin={viewerIsAdmin} />)
+        <PostGroup>
+          {posts.map((post) => (
+            <PostCard key={post.id} post={post} viewerIsAdmin={viewerIsAdmin} />
+          ))}
+        </PostGroup>
       )}
     </div>
   );
@@ -145,9 +150,9 @@ async function DepartmentFeed({ department, memberIds, viewerId, viewerIsAdmin, 
 function DepartmentSkeleton() {
   return (
     <div className="space-y-4 lg:space-y-6">
-      <div className="h-56 animate-pulse rounded-2xl bg-background/70" />
+      <div className="h-56 animate-pulse rounded-2xl bg-muted" />
       <div className="grid items-start gap-4 lg:grid-cols-[320px_minmax(0,1fr)] lg:gap-6">
-        <div className="h-64 animate-pulse rounded-2xl bg-background/70" />
+        <div className="h-64 animate-pulse rounded-2xl bg-muted" />
         <FeedSkeleton />
       </div>
     </div>

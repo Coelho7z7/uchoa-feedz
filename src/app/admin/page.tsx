@@ -16,13 +16,9 @@ type AdminSearchParams = PageProps<"/admin">["searchParams"];
 
 export default function AdminPage({ searchParams }: PageProps<"/admin">) {
   return (
-    <AppShell activeHref="/admin">
-      <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 sm:py-10">
-        <h1 className="text-2xl font-semibold tracking-tight font-stretch-[115%] sm:text-3xl">Painel do RH</h1>
-        <p className="mt-1 text-muted-foreground">
-          Convide pessoas, acompanhe o clima da equipe e mantenha os dados em dia.
-        </p>
-        <div className="mt-6">
+    <AppShell activeHref="/admin" title="Painel do RH" layout="wide">
+      <main className="flex-1 p-4">
+        <div>
           <Suspense fallback={<TeamSkeleton />}>
             <Team searchParams={searchParams} />
           </Suspense>
@@ -43,13 +39,13 @@ async function Team({ searchParams }: { searchParams: AdminSearchParams }) {
   return (
     <div className="space-y-8">
       <InvitePersonForm isConfigured={isAdminClientConfigured()} />
-      <Suspense fallback={<div className="h-96 animate-pulse rounded-2xl bg-background/70" />}>
+      <Suspense fallback={<div className="h-96 animate-pulse rounded-2xl bg-muted" />}>
         <Insights
           searchParams={searchParams}
           signedInPeopleCount={teamMembers.filter((teamMember) => teamMember.has_signed_in).length}
         />
       </Suspense>
-      <Suspense fallback={<div className="h-48 animate-pulse rounded-2xl bg-background/70" />}>
+      <Suspense fallback={<div className="h-48 animate-pulse rounded-2xl bg-muted" />}>
         <MoodSummary />
       </Suspense>
       <section aria-labelledby="team-title" className="space-y-4">
@@ -89,7 +85,7 @@ function TeamSkeleton() {
   return (
     <div className="space-y-3">
       {Array.from({ length: 4 }, (_, skeletonIndex) => (
-        <div key={skeletonIndex} className="h-36 animate-pulse rounded-2xl bg-background/70" />
+        <div key={skeletonIndex} className="h-36 animate-pulse rounded-2xl bg-muted" />
       ))}
     </div>
   );

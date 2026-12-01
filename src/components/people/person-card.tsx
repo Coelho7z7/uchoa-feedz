@@ -32,50 +32,63 @@ export function PersonCard({ personProfile, praiseCounts, isViewer }: PersonCard
   const DepartmentIcon = departmentStyle?.icon;
 
   return (
-    <section className="overflow-hidden rounded-2xl bg-background shadow-xs ring-1 ring-foreground/5">
+    <section className="border-b">
       <div
         aria-hidden
         className={cn(
-          "relative h-24 bg-linear-to-br",
+          "relative h-32 overflow-hidden bg-linear-to-br sm:h-48",
           departmentStyle?.bannerClassName ?? "from-[#2764af] to-[#01081a]",
         )}
       >
         {DepartmentIcon && (
-          <DepartmentIcon className="absolute -right-4 -bottom-8 size-36 -rotate-12 text-white/20" strokeWidth={1.5} />
+          <DepartmentIcon className="absolute -right-4 -bottom-10 size-48 -rotate-12 text-white/20" strokeWidth={1.5} />
         )}
       </div>
-      <div className="px-5 pb-5 sm:px-6 sm:pb-6">
-        <div className="relative -mt-12 [&_[data-slot=avatar]]:ring-4 [&_[data-slot=avatar]]:ring-background">
-          {isViewer ? (
-            <AvatarUploader
-              userId={personProfile.id}
-              fullName={personProfile.full_name}
-              avatarUrl={personProfile.avatar_url}
-            />
-          ) : (
-            <UserAvatar
-              fullName={personProfile.full_name}
-              avatarUrl={personProfile.avatar_url}
-              className="size-24 [&_[data-slot=avatar-fallback]]:text-3xl"
-            />
+      <div className="px-4 pb-4">
+        <div className="flex items-start justify-between gap-3">
+          <div className="relative -mt-12 [&_[data-slot=avatar]]:ring-4 [&_[data-slot=avatar]]:ring-background sm:-mt-14">
+            {isViewer ? (
+              <AvatarUploader
+                userId={personProfile.id}
+                fullName={personProfile.full_name}
+                avatarUrl={personProfile.avatar_url}
+              />
+            ) : (
+              <UserAvatar
+                fullName={personProfile.full_name}
+                avatarUrl={personProfile.avatar_url}
+                className="size-24 [&_[data-slot=avatar-fallback]]:text-3xl"
+              />
+            )}
+          </div>
+          {!isViewer && (
+            <Link
+              href={`/feedback?to=${personProfile.id}`}
+              className={cn(buttonVariants({ variant: "outline" }), "mt-3 h-9 rounded-full px-4 font-bold")}
+            >
+              <MessageSquareHeart />
+              Enviar feedback
+            </Link>
           )}
         </div>
-        <h1 className="mt-4 text-2xl font-semibold tracking-tight break-words font-stretch-[110%]">{personProfile.full_name}</h1>
+        <h2 className="mt-3 flex items-center gap-2 text-xl font-extrabold tracking-tight break-words">
+          {personProfile.full_name}
+          <DepartmentBadge department={personProfile.department} isLinked />
+        </h2>
         <p className="text-muted-foreground">{personProfile.job_title ?? "Cargo não informado"}</p>
-        <DepartmentBadge department={personProfile.department} withLabel isLinked className="mt-3" />
 
-        <dl className="mt-5 space-y-3 text-sm">
+        <dl className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5 text-sm text-muted-foreground">
           {personProfile.hireDate && (
             <PersonDetail icon={BriefcaseBusiness} label="Na Uchôa desde">
               {hireDateFormatter.format(new Date(`${personProfile.hireDate}T00:00:00Z`))}
             </PersonDetail>
           )}
           {personProfile.birthday && (
-            <PersonDetail icon={Cake} label="Aniversário">
+            <PersonDetail icon={Cake} label="Aniversário em">
               {formatBirthday(personProfile.birthday)}
             </PersonDetail>
           )}
-          <PersonDetail icon={Mail} label="E-mail">
+          <PersonDetail icon={Mail} label="E-mail" isLabelHidden>
             <a
               href={`mailto:${personProfile.email}`}
               className="break-all text-primary underline-offset-4 outline-none hover:underline focus-visible:underline"
@@ -85,38 +98,27 @@ export function PersonCard({ personProfile, praiseCounts, isViewer }: PersonCard
           </PersonDetail>
         </dl>
 
-        {!isViewer && (
-          <Link
-            href={`/feedback?to=${personProfile.id}`}
-            className={cn(buttonVariants({ variant: "outline" }), "mt-5 h-10 w-full rounded-xl")}
-          >
-            <MessageSquareHeart />
-            Enviar feedback privado
-          </Link>
+        <p className="mt-3 text-sm text-muted-foreground">
+          <span className="font-bold text-foreground tabular-nums">{totalPraiseCount}</span>{" "}
+          {totalPraiseCount === 1 ? "elogio recebido" : "elogios recebidos"}
+        </p>
+        {receivedValues.length > 0 && (
+          <ul className="mt-3 flex flex-wrap gap-2">
+            {receivedValues.map(({ value, label }) => {
+              const ValueIcon = PRAISE_VALUE_ICONS[value];
+              return (
+                <li
+                  key={value}
+                  className="flex h-7 items-center gap-1.5 rounded-full bg-primary/8 px-2.5 text-xs font-medium text-primary"
+                >
+                  <ValueIcon className="size-3.5" />
+                  {label}
+                  <span className="tabular-nums text-primary/70">{praiseCounts[value]}</span>
+                </li>
+              );
+            })}
+          </ul>
         )}
-
-        <div className="mt-5 border-t pt-5">
-          <p className="text-sm font-medium">
-            {totalPraiseCount === 1 ? "1 elogio recebido" : `${totalPraiseCount} elogios recebidos`}
-          </p>
-          {receivedValues.length > 0 && (
-            <ul className="mt-3 flex flex-wrap gap-2">
-              {receivedValues.map(({ value, label }) => {
-                const ValueIcon = PRAISE_VALUE_ICONS[value];
-                return (
-                  <li
-                    key={value}
-                    className="flex h-7 items-center gap-1.5 rounded-full bg-primary/8 px-2.5 text-xs font-medium text-primary"
-                  >
-                    <ValueIcon className="size-3.5" />
-                    {label}
-                    <span className="tabular-nums text-primary/70">{praiseCounts[value]}</span>
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-        </div>
       </div>
     </section>
   );
@@ -125,17 +127,16 @@ export function PersonCard({ personProfile, praiseCounts, isViewer }: PersonCard
 type PersonDetailProps = {
   icon: LucideIcon;
   label: string;
+  isLabelHidden?: boolean;
   children: ReactNode;
 };
 
-function PersonDetail({ icon: DetailIcon, label, children }: PersonDetailProps) {
+function PersonDetail({ icon: DetailIcon, label, isLabelHidden = false, children }: PersonDetailProps) {
   return (
-    <div className="flex items-start gap-3">
-      <DetailIcon className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
-      <div className="min-w-0">
-        <dt className="text-xs text-muted-foreground">{label}</dt>
-        <dd className="font-medium">{children}</dd>
-      </div>
+    <div className="flex min-w-0 items-center gap-1">
+      <DetailIcon aria-hidden className="mr-0.5 size-4 shrink-0" />
+      <dt className={cn(isLabelHidden && "sr-only")}>{label}</dt>
+      <dd className="min-w-0">{children}</dd>
     </div>
   );
 }
