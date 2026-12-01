@@ -1,7 +1,7 @@
 "use client";
 
 import { LockKeyhole } from "lucide-react";
-import { useOptimistic, useState, useTransition } from "react";
+import { useId, useOptimistic, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { saveMoodCheckin } from "@/app/mood/actions";
 import { getMood, MOODS, type MoodValue } from "@/lib/mood";
@@ -13,6 +13,7 @@ type MoodCheckinCardProps = {
 
 export function MoodCheckinCard({ todayMood }: MoodCheckinCardProps) {
   const [optimisticMood, setOptimisticMood] = useOptimistic(todayMood);
+  const titleId = useId();
   const [isChanging, setIsChanging] = useState(false);
   const [, startSaving] = useTransition();
 
@@ -54,13 +55,13 @@ export function MoodCheckinCard({ todayMood }: MoodCheckinCardProps) {
 
   return (
     <section
-      aria-labelledby="mood-checkin-title"
+      aria-labelledby={titleId}
       className="rounded-2xl bg-background p-4 shadow-xs ring-1 ring-foreground/5 sm:p-5"
     >
-      <h2 id="mood-checkin-title" className="font-semibold">
+      <h2 id={titleId} className="font-semibold">
         Como você está hoje?
       </h2>
-      <div role="group" aria-labelledby="mood-checkin-title" className="mt-3 grid grid-cols-5 gap-1.5">
+      <div role="group" aria-labelledby={titleId} className="mt-3 grid grid-cols-5 gap-1.5">
         {MOODS.map(({ value, emoji, label }) => (
           <button
             key={value}
