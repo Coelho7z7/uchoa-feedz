@@ -55,7 +55,7 @@ O Supabase CLI também lê o `.env.local`, e cada linha dele precisa estar no fo
 
 O `.env.local` continua apontando para a produção e é usado pelo `npm run build` e pelo `npm run deploy`. Para criá-lo, copie `.env.example` e preencha com a URL e a chave publicável do projeto (em *Project Settings → API Keys*). A `SUPABASE_SECRET_KEY` é opcional: só é necessária para o RH enviar convites pelo painel. Ela dá acesso total ao banco, então fica só no servidor (nunca com o prefixo `NEXT_PUBLIC_`) e nunca vai para o Git.
 
-Para rodar os testes, use `npm test`.
+Para rodar os testes, use `npm test`. Os testes das regras de acesso do banco (quem vê e quem altera o quê) ficam em `supabase/tests/` e rodam com o Supabase local no ar: `npx supabase test db`.
 
 ## Configuração do Supabase
 
