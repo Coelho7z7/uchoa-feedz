@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { getUpcomingCelebrations } from "@/lib/celebrations";
 import { createClient } from "@/lib/supabase/server";
 
@@ -34,7 +35,7 @@ function pluralize(count: number, singular: string, plural: string) {
   return count === 1 ? `1 ${singular}` : `${count} ${plural}`;
 }
 
-export async function getTodaySummary(viewerId: string): Promise<TodayItem[]> {
+export const getTodaySummary = cache(async (viewerId: string): Promise<TodayItem[]> => {
   const supabase = await createClient();
   const openPollsSince = new Date(Date.now() - OPEN_POLL_PERIOD_IN_DAYS * DAY_IN_MILLISECONDS).toISOString();
   const pendingAnnouncementsSince = new Date(
@@ -166,4 +167,4 @@ export async function getTodaySummary(viewerId: string): Promise<TodayItem[]> {
   }
 
   return items;
-}
+});
