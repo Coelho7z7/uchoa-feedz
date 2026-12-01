@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { AppShell } from "@/components/app-shell";
 import { AnnouncementReadersPanel } from "@/components/feed/announcement-readers-panel";
 import { PostCard } from "@/components/feed/post-card";
+import { PostGroup } from "@/components/feed/post-group";
 import { getAnnouncementReaders } from "@/lib/announcement-reads";
 import { getCurrentProfile } from "@/lib/auth";
 import { getFeedPosts } from "@/lib/feed";
@@ -46,7 +47,9 @@ async function PostContent({ postId }: { postId: string }) {
   const viewerIsAdmin = viewer.role === "admin";
   return (
     <>
-      <PostCard post={post} viewerIsAdmin={viewerIsAdmin} areCommentsInitiallyOpen />
+      <PostGroup>
+        <PostCard post={post} viewerIsAdmin={viewerIsAdmin} areCommentsInitiallyOpen />
+      </PostGroup>
       {viewerIsAdmin && post.kind === "announcement" && (
         <Suspense fallback={<div className="h-48 animate-pulse rounded-2xl bg-muted" />}>
           <AnnouncementReaders postId={post.id} authorId={post.author.id} />

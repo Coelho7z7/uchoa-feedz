@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { AppShell } from "@/components/app-shell";
 import { PostCard } from "@/components/feed/post-card";
+import { PostGroup } from "@/components/feed/post-group";
 import { BadgeCollection } from "@/components/people/badge-collection";
 import { PersonCard } from "@/components/people/person-card";
 import { getCurrentProfile } from "@/lib/auth";
@@ -79,9 +80,11 @@ async function PersonProfileContent({ personId }: { personId: string }) {
               )}
             </div>
           ) : (
-            receivedPraise.map((post) => (
-              <PostCard key={post.id} post={post} viewerIsAdmin={viewer.role === "admin"} />
-            ))
+            <PostGroup>
+              {receivedPraise.map((post) => (
+                <PostCard key={post.id} post={post} viewerIsAdmin={viewer.role === "admin"} />
+              ))}
+            </PostGroup>
           )}
         </section>
       </div>

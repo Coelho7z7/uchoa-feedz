@@ -19,15 +19,13 @@ export default function Home({ searchParams }: PageProps<"/">) {
     <AppShell activeHref="/">
       <main className="flex-1">
         <FeedLiveUpdates />
-        <div className="p-4 pb-0">
-          <Suspense fallback={<div className="h-19 animate-pulse rounded-2xl bg-muted" />}>
-            <CurrentUserComposer searchParams={searchParams} />
-          </Suspense>
-        </div>
+        <Suspense fallback={<div className="h-31 border-b" />}>
+          <CurrentUserComposer searchParams={searchParams} />
+        </Suspense>
         <Suspense fallback={null}>
           <TodayItems />
         </Suspense>
-        <div className="px-4 pt-4 lg:hidden">
+        <div className="border-b p-4 lg:hidden">
           <Suspense fallback={<div className="h-20 animate-pulse rounded-2xl bg-muted" />}>
             <MoodCheckin />
           </Suspense>
@@ -43,7 +41,7 @@ export default function Home({ searchParams }: PageProps<"/">) {
 async function TodayItems() {
   const profile = await getCurrentProfile();
   const items = await getTodaySummary(profile.id);
-  return <TodaySummary items={items} className="px-4 pt-4" />;
+  return <TodaySummary items={items} className="border-b px-4 py-3" />;
 }
 
 async function Feed({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
@@ -55,24 +53,26 @@ async function Feed({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
   const loadMoreParams = new URLSearchParams({ ...(searchQuery && { q: searchQuery }), posts: String(feedSize + FEED_PAGE_SIZE) });
 
   return (
-    <div className="space-y-4 p-4">
-      <FeedSearchForm key={searchQuery} searchQuery={searchQuery} />
-      {searchQuery && (
-        <div className="flex items-baseline justify-between gap-3 text-sm">
-          <p className="min-w-0 truncate text-muted-foreground">
-            Publicações com <span className="font-medium text-foreground">“{searchQuery}”</span>
-          </p>
-          <Link
-            href="/"
-            scroll={false}
-            className="shrink-0 text-primary underline-offset-4 outline-none hover:underline focus-visible:underline"
-          >
-            Limpar busca
-          </Link>
-        </div>
-      )}
+    <div>
+      <div className="space-y-3 border-b px-4 py-3">
+        <FeedSearchForm key={searchQuery} searchQuery={searchQuery} />
+        {searchQuery && (
+          <div className="flex items-baseline justify-between gap-3 text-sm">
+            <p className="min-w-0 truncate text-muted-foreground">
+              Publicações com <span className="font-medium text-foreground">“{searchQuery}”</span>
+            </p>
+            <Link
+              href="/"
+              scroll={false}
+              className="shrink-0 text-primary underline-offset-4 outline-none hover:underline focus-visible:underline"
+            >
+              Limpar busca
+            </Link>
+          </div>
+        )}
+      </div>
       {posts.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-foreground/10 px-6 py-14 text-center">
+        <div className="px-6 py-14 text-center">
           <p className="font-semibold">{searchQuery ? "Nenhuma publicação encontrada" : "O mural ainda está vazio"}</p>
           <p className="mt-1 text-sm text-muted-foreground">
             {searchQuery
@@ -84,7 +84,7 @@ async function Feed({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
         posts.map((post) => <PostCard key={post.id} post={post} viewerIsAdmin={profile.role === "admin"} />)
       )}
       {canLoadMorePosts(feedSize, posts.length) && (
-        <div className="flex justify-center pt-2">
+        <div className="flex justify-center py-4">
           <LoadMorePostsLink href={`/?${loadMoreParams}`} />
         </div>
       )}
