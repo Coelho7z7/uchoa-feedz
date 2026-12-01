@@ -35,7 +35,7 @@ export function TodaySummary({ items, className }: TodaySummaryProps) {
   }
 
   return (
-    <ul aria-label="Para hoje" className={cn("flex gap-2 overflow-x-auto [scrollbar-width:none]", className)}>
+    <ul aria-label="Para hoje" className={cn("flex gap-2", className)}>
       {items.map((item, itemIndex) => {
         const { icon: ItemIcon, iconClassName } = TODAY_ITEM_STYLES[item.kind];
         return (
