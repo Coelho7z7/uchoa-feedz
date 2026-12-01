@@ -50,24 +50,24 @@
 }
 
 :root {
-  --canvas: #eef2f7;
+  --canvas: oklch(0.958 0.009 255.5);
   --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
+  --foreground: oklch(0.19 0.028 262);
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
+  --card-foreground: oklch(0.19 0.028 262);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
+  --popover-foreground: oklch(0.19 0.028 262);
   --primary: oklch(0.504 0.135 255.5);
   --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
+  --secondary: oklch(0.965 0.008 255.5);
+  --secondary-foreground: oklch(0.25 0.03 262);
+  --muted: oklch(0.965 0.008 255.5);
+  --muted-foreground: oklch(0.52 0.025 258);
   --accent: oklch(0.965 0.018 255.5);
   --accent-foreground: oklch(0.38 0.11 255.5);
   --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
+  --border: oklch(0.915 0.012 255.5);
+  --input: oklch(0.9 0.014 255.5);
   --ring: oklch(0.504 0.135 255.5);
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
@@ -130,6 +130,9 @@
   html {
     @apply font-sans;
   }
+  ::selection {
+    @apply bg-primary/20;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -139,6 +142,9 @@
 }
 
 @theme {
+  --shadow-xs: 0 1px 2px 0 oklch(0.25 0.05 260 / 0.06), 0 1px 1px -1px oklch(0.25 0.05 260 / 0.04);
+  --shadow-md: 0 10px 24px -8px oklch(0.25 0.06 260 / 0.16), 0 2px 6px -2px oklch(0.25 0.06 260 / 0.08);
+
   --animate-stripe-drift: stripe-drift 9s ease-in-out infinite alternate;
 
   @keyframes stripe-drift {
