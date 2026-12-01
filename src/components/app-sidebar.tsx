@@ -12,16 +12,16 @@ type AppSidebarProps = {
 
 export function AppSidebar({ activeHref }: AppSidebarProps) {
   return (
-    <div className="flex h-full flex-col px-2 xl:px-3">
+    <div className="flex h-full flex-col overflow-y-auto px-2 [scrollbar-width:none] xl:px-3">
       <Link
         href="/"
-        className="my-1 flex h-13 items-center rounded-full px-3 outline-none hover:bg-foreground/8 focus-visible:ring-3 focus-visible:ring-ring/50 max-xl:mx-auto max-xl:justify-center"
+        className="my-1 flex h-12 shrink-0 items-center rounded-full px-3 outline-none hover:bg-foreground/8 focus-visible:ring-3 focus-visible:ring-ring/50 max-xl:mx-auto max-xl:justify-center"
       >
         <BrandLogo className="text-lg" labelClassName="max-xl:sr-only" />
       </Link>
       <AppNavigation activeHref={activeHref} variant="sidebar" />
       <ComposeLink
-        className="mt-4 size-13 shadow-md max-xl:mx-auto xl:h-13 xl:w-full xl:text-[1.0625rem]"
+        className="mt-3 size-12 shrink-0 shadow-md max-xl:mx-auto xl:h-11 xl:w-full xl:text-[0.9375rem]"
         iconClassName="xl:hidden"
         labelClassName="max-xl:sr-only"
       />
