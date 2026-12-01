@@ -13,8 +13,8 @@ import { isUuid } from "@/lib/uuid";
 
 export default function PersonPage({ params }: PageProps<"/people/[id]">) {
   return (
-    <AppShell activeHref="/people">
-      <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 sm:py-10">
+    <AppShell activeHref="/people" title="Perfil" layout="wide">
+      <main className="flex-1 p-4">
         <Suspense fallback={<PersonProfileSkeleton />}>
           {params.then(({ id }) => (
             <PersonProfileContent personId={id} />
@@ -47,7 +47,7 @@ async function PersonProfileContent({ personId }: { personId: string }) {
 
   return (
     <div className="grid items-start gap-4 lg:grid-cols-[320px_minmax(0,1fr)] lg:gap-6">
-      <div className="lg:sticky lg:top-26">
+      <div className="lg:sticky lg:top-18">
         <PersonCard personProfile={personProfile} praiseCounts={praiseCounts} isViewer={isViewer} />
       </div>
       <div className="min-w-0 space-y-6">
@@ -92,10 +92,10 @@ async function PersonProfileContent({ personId }: { personId: string }) {
 function PersonProfileSkeleton() {
   return (
     <div className="grid items-start gap-4 lg:grid-cols-[320px_minmax(0,1fr)] lg:gap-6">
-      <div className="h-96 animate-pulse rounded-2xl bg-background/70" />
+      <div className="h-96 animate-pulse rounded-2xl bg-muted" />
       <div className="space-y-4">
-        <div className="h-7 w-48 animate-pulse rounded-lg bg-background/70" />
-        <div className="h-64 animate-pulse rounded-2xl bg-background/70" />
+        <div className="h-7 w-48 animate-pulse rounded-lg bg-muted" />
+        <div className="h-64 animate-pulse rounded-2xl bg-muted" />
       </div>
     </div>
   );
