@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Archivo, Geist_Mono } from "next/font/google";
 import { AppToaster } from "@/components/app-toaster";
 import { THEME_SCRIPT } from "@/lib/theme";
@@ -18,6 +18,14 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: "Uchôa Feedz",
   description: "A rede de interação da Uchôa Construções.",
+};
+
+// Matches the top bar, so the phone's status bar blends into the installed app.
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#131a24" },
+  ],
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
