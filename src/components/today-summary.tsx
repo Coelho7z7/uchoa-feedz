@@ -35,13 +35,13 @@ export function TodaySummary({ items, className }: TodaySummaryProps) {
   }
 
   return (
-    <ul aria-label="Para hoje" className={cn("flex flex-wrap gap-2", className)}>
+    <ul aria-label="Para hoje" className={cn("flex gap-2 overflow-x-auto [scrollbar-width:none]", className)}>
       {items.map((item, itemIndex) => {
         const { icon: ItemIcon, iconClassName } = TODAY_ITEM_STYLES[item.kind];
         return (
           <li
             key={item.key}
-            className="animate-in fade-in-0 fill-mode-both duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] motion-safe:slide-in-from-bottom-1"
+            className="shrink-0 animate-in fade-in-0 fill-mode-both duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] motion-safe:slide-in-from-bottom-1"
             style={{ animationDelay: `${itemIndex * 50}ms` }}
           >
             <Link
