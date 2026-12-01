@@ -74,7 +74,11 @@ export function ReactionBar({ postId, reactions }: ReactionBarProps) {
               unoptimized
               draggable={false}
               data-reaction-emoji
-              className="size-[18px]"
+              className={cn(
+                "size-[18px] transition-[filter,opacity] duration-150",
+                count === 0 &&
+                  "opacity-50 grayscale group-hover/reaction:opacity-100 group-hover/reaction:grayscale-0 group-focus-visible/reaction:opacity-100 group-focus-visible/reaction:grayscale-0",
+              )}
             />
             {count > 0 && <AnimatedCount value={count} />}
             <span

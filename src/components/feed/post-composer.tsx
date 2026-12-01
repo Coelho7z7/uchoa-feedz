@@ -344,9 +344,6 @@ export function PostComposer({
               <ImagePlus />
               <span className="sr-only sm:not-sr-only">Foto</span>
             </Button>
-            <Button type="button" disabled className="ml-auto h-9 rounded-full px-4 font-bold">
-              Publicar
-            </Button>
           </div>
           {imageInput}
         </div>
