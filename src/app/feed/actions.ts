@@ -4,7 +4,7 @@ import { refresh } from "next/cache";
 import type { FormState } from "@/app/auth/actions";
 import { isDepartment } from "@/lib/departments";
 import type { PostKind } from "@/lib/feed";
-import { findMentions, MAXIMUM_MENTIONS, type MentionablePerson } from "@/lib/mentions";
+import { findMentions, MAXIMUM_MENTIONS } from "@/lib/mentions";
 import { MAXIMUM_POLL_OPTION_LENGTH, MAXIMUM_POLL_OPTIONS, MINIMUM_POLL_OPTIONS } from "@/lib/polls";
 import { POST_IMAGES_BUCKET } from "@/lib/post-images";
 import { isPraiseValue } from "@/lib/praise";
@@ -34,8 +34,7 @@ async function lookUpMentions(body: string): Promise<MentionLookup> {
   const supabase = await createClient();
   const { data: people, error } = await supabase
     .from("profiles")
-    .select("id, full_name")
-    .overrideTypes<MentionablePerson[], { merge: false }>();
+    .select("id, full_name");
 
   if (error) {
     console.error("Failed to load people to find mentions", error);
@@ -221,8 +220,7 @@ export async function deletePost(postId: string): Promise<FormState> {
     .from("posts")
     .delete()
     .eq("id", postId)
-    .select("image_path")
-    .overrideTypes<{ image_path: string | null }[], { merge: false }>();
+    .select("image_path");
 
   if (error) {
     console.error(`Failed to delete post ${postId}`, error);
