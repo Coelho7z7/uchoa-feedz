@@ -43,7 +43,7 @@ async function TodayItems() {
   return (
     <section
       aria-labelledby="today-items-title"
-      className="rounded-2xl bg-background p-4 shadow-xs ring-1 ring-foreground/5 sm:p-5"
+      className="rounded-2xl bg-background p-4 shadow-xs ring-1 ring-border sm:p-5"
     >
       <h2 id="today-items-title" className="font-semibold">
         Para hoje
