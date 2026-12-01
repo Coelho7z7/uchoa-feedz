@@ -7,11 +7,9 @@ export default function CelebrationsPage({ searchParams }: PageProps<"/celebrati
   return (
     <AppShell activeHref="/celebrations" layout="wide">
       <main className="flex-1 p-4">
-        <div>
-          <Suspense fallback={<CalendarSkeleton />}>
-            <CelebrationCalendarContent searchParams={searchParams} />
-          </Suspense>
-        </div>
+        <Suspense fallback={<CalendarSkeleton />}>
+          <CelebrationCalendarContent searchParams={searchParams} />
+        </Suspense>
       </main>
     </AppShell>
   );
