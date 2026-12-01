@@ -13,22 +13,12 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { UserAvatar } from "@/components/user-avatar";
-import type { NotificationInbox, NotificationKind } from "@/lib/notifications";
+import { NOTIFICATION_MESSAGES } from "@/lib/notification-messages";
+import type { NotificationInbox } from "@/lib/notifications";
 import { createClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
 
 const MAXIMUM_DISPLAYED_UNREAD_COUNT = 9;
-
-const NOTIFICATION_MESSAGES: Record<NotificationKind, string> = {
-  praise: "te elogiou",
-  department_praise: "elogiou o seu setor",
-  comment: "comentou na sua publicação",
-  reaction: "reagiu à sua publicação",
-  feedback: "te enviou um feedback privado",
-  feedback_reply: "respondeu a um feedback privado",
-  mention: "mencionou você",
-  announcement_reminder: "pediu para você confirmar a leitura de um comunicado",
-};
 
 type NotificationBellProps = {
   viewerId: string;

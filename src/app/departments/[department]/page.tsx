@@ -20,7 +20,7 @@ type DepartmentSearchParams = PageProps<"/departments/[department]">["searchPara
 
 export default function DepartmentPage({ params, searchParams }: PageProps<"/departments/[department]">) {
   return (
-    <AppShell activeHref="/people" title="Setor" layout="wide">
+    <AppShell activeHref="/departments" title="Setor" layout="wide">
       <main className="flex-1 p-4">
         <Suspense fallback={<DepartmentSkeleton />}>
           {params.then(({ department }) => (
