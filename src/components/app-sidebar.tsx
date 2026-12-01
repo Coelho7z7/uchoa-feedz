@@ -26,7 +26,7 @@ export function AppSidebar({ activeHref }: AppSidebarProps) {
         iconClassName="xl:hidden"
         labelClassName="max-xl:sr-only"
       />
-      <div className="mt-auto py-3">
+      <div className="mt-4 py-3">
         <Suspense fallback={<div className="mx-auto size-16 animate-pulse rounded-full bg-muted xl:w-full" />}>
           <CurrentUserAccount />
         </Suspense>
