@@ -32,7 +32,9 @@ type CelebrationRow = {
 
 export async function getUpcomingCelebrations(): Promise<Celebration[]> {
   const supabase = await createClient();
-  const { data, error } = await supabase.rpc("get_upcoming_celebrations", { days_ahead: CELEBRATION_WINDOW_IN_DAYS });
+  const { data, error } = await supabase
+    .rpc("get_upcoming_celebrations", { days_ahead: CELEBRATION_WINDOW_IN_DAYS })
+    .overrideTypes<CelebrationRow[], { merge: false }>();
 
   if (error) {
     throw new Error(`Failed to load upcoming celebrations: ${error.message}`);
