@@ -24,7 +24,7 @@ export function AppShell({ activeHref, title, layout = "feed", children }: AppSh
       </div>
       <div
         className={cn(
-          "flex min-w-0 flex-1 flex-col pb-16 sm:border-x sm:pb-0",
+          "flex min-w-0 flex-1 flex-col pb-36 sm:border-x sm:pb-0",
           hasAside ? "max-w-[37.5rem]" : "max-w-[60rem]",
         )}
       >
