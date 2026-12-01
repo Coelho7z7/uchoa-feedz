@@ -138,6 +138,44 @@
   }
 }
 
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+/* Only the first eight children wait their turn, so long lists never keep content hidden. */
+@utility stagger-in {
+  @media (prefers-reduced-motion: no-preference) {
+    & > * {
+      animation: rise-in 450ms cubic-bezier(0.23, 1, 0.32, 1);
+      animation-fill-mode: backwards;
+    }
+    & > :nth-child(2) {
+      animation-delay: 50ms;
+    }
+    & > :nth-child(3) {
+      animation-delay: 100ms;
+    }
+    & > :nth-child(4) {
+      animation-delay: 150ms;
+    }
+    & > :nth-child(5) {
+      animation-delay: 200ms;
+    }
+    & > :nth-child(6) {
+      animation-delay: 250ms;
+    }
+    & > :nth-child(7) {
+      animation-delay: 300ms;
+    }
+    & > :nth-child(8) {
+      animation-delay: 350ms;
+    }
+  }
+}
+
 @theme {
   --animate-stripe-drift: stripe-drift 9s ease-in-out infinite alternate;
 

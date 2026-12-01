@@ -63,7 +63,7 @@ export function HrInsightsSection({ insights, weekCount, signedInPeopleCount }: 
         />
       </div>
 
-      <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <dl className="stagger-in grid grid-cols-2 gap-3 lg:grid-cols-4">
         {statTiles.map((statTile) => (
           <div key={statTile.label} className="rounded-2xl bg-background p-4 shadow-xs ring-1 ring-foreground/5">
             <dt className="text-sm text-muted-foreground">{statTile.label}</dt>
