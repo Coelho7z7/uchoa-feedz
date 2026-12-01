@@ -482,7 +482,7 @@ export function PostComposer({
                 width={0}
                 height={0}
                 unoptimized
-                className="h-auto max-h-64 w-auto max-w-full rounded-xl ring-1 ring-foreground/5"
+                className="h-auto max-h-64 w-auto max-w-full rounded-xl ring-1 ring-border"
               />
               <button
                 type="button"
