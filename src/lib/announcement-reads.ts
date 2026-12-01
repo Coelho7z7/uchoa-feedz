@@ -15,8 +15,7 @@ export async function getAnnouncementReaders(postId: string, authorId: string): 
       .from("announcement_reads")
       .select("user_id, confirmed_at")
       .eq("post_id", postId)
-      .order("confirmed_at", { ascending: false })
-      .overrideTypes<{ user_id: string; confirmed_at: string }[], { merge: false }>(),
+      .order("confirmed_at", { ascending: false }),
   ]);
 
   if (readsResult.error) {

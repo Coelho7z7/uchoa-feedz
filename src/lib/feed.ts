@@ -289,8 +289,7 @@ async function getMentionedPeople(mentionedUserIds: string[]): Promise<Map<strin
   const { data: mentionedPeople, error } = await supabase
     .from("profiles")
     .select("id, full_name")
-    .in("id", [...new Set(mentionedUserIds)])
-    .overrideTypes<MentionablePerson[], { merge: false }>();
+    .in("id", [...new Set(mentionedUserIds)]);
 
   if (error) {
     throw new Error(`Failed to load the people mentioned in the feed: ${error.message}`);

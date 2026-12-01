@@ -45,6 +45,7 @@ Em desenvolvimento, o app usa um Supabase local, em Docker, e nunca o banco de p
 No dia a dia:
 
 - `npx supabase db reset` apaga o banco local e roda de novo as migrations e os dados de exemplo. Use depois de criar uma migration.
+- `npm run db:types` atualiza `src/lib/supabase/database.types.ts` a partir do banco local. Rode depois de cada migration e faça commit do arquivo: é ele que faz o TypeScript reclamar quando o código usa uma tabela ou coluna que não existe.
 - Os e-mails de convite e de nova senha não saem da máquina: aparecem no Mailpit, em [http://127.0.0.1:54324](http://127.0.0.1:54324).
 - O Supabase Studio local fica em [http://127.0.0.1:54323](http://127.0.0.1:54323).
 - `npx supabase stop` desliga tudo e mantém os dados.

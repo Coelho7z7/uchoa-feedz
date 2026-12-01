@@ -17,7 +17,7 @@ export type TeamMember = {
 
 export async function getTeamMembers(): Promise<TeamMember[]> {
   const supabase = await createClient();
-  const { data, error } = await supabase.rpc("get_people_for_admin");
+  const { data, error } = await supabase.rpc("get_people_for_admin").overrideTypes<TeamMember[], { merge: false }>();
 
   if (error) {
     throw new Error(`Failed to load team members: ${error.message}`);

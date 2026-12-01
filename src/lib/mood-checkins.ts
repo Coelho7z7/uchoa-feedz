@@ -40,7 +40,7 @@ export async function getTodayMood(viewerId: string): Promise<MoodValue | null> 
 
 export async function getMoodSummary(): Promise<{ periodInDays: number; rows: MoodSummaryRow[] }> {
   const supabase = await createClient();
-  const { data, error } = await supabase.rpc("get_mood_summary");
+  const { data, error } = await supabase.rpc("get_mood_summary").overrideTypes<MoodSummaryResultRow[], { merge: false }>();
 
   if (error) {
     throw new Error(`Failed to load the mood summary: ${error.message}`);

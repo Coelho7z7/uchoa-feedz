@@ -41,7 +41,7 @@ async function fetchMentionCandidates() {
     candidatesQuery = candidatesQuery.neq("id", viewerId);
   }
 
-  const { data: candidates, error } = await candidatesQuery.overrideTypes<MentionCandidate[], { merge: false }>();
+  const { data: candidates, error } = await candidatesQuery;
   if (error) {
     throw new Error(`Failed to load the people who can be mentioned: ${error.message}`);
   }
