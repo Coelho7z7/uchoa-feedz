@@ -10,23 +10,49 @@ Rede de interação interna da Uchôa Construções: mural da empresa, reconheci
 
 ## Como rodar
 
-1. Instale as dependências:
+Em desenvolvimento, o app usa um Supabase local, em Docker, e nunca o banco de produção.
+
+1. Instale as dependências e abra o [Docker Desktop](https://www.docker.com/products/docker-desktop/):
 
    ```bash
    npm install
    ```
 
-2. Copie `.env.example` para `.env.local` e preencha com a URL e a chave publicável do projeto Supabase (em *Project Settings → API Keys*).
+2. Suba o Supabase local. Na primeira vez ele baixa as imagens, o que leva alguns minutos. Ele roda todas as migrations de `supabase/migrations/` e os dados de exemplo:
 
-   A `SUPABASE_SECRET_KEY` é opcional: só é necessária para o RH enviar convites pelo painel. Ela dá acesso total ao banco, então fica só no servidor (nunca com o prefixo `NEXT_PUBLIC_`) e nunca vai para o Git.
+   ```bash
+   npx supabase start
+   ```
 
-3. Inicie o servidor de desenvolvimento:
+3. Crie o `.env.development.local` com os endereços locais. No `npm run dev`, ele tem prioridade sobre o `.env.local`:
+
+   ```bash
+   NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321
+   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_ACJWlzQHlZjBrEguHvfOxg_3BJgxAaH
+   SUPABASE_SECRET_KEY=sb_secret_N7UND0UgjKTVK-Uodkm0Hg_xSvEMPvz
+   ```
+
+   Essas são as chaves padrão de todo Supabase local, e `npx supabase status` mostra as mesmas. Elas não servem para nada fora da sua máquina.
+
+4. Inicie o servidor de desenvolvimento e acesse [http://localhost:3000](http://localhost:3000):
 
    ```bash
    npm run dev
    ```
 
-4. Acesse [http://localhost:3000](http://localhost:3000).
+5. Entre com `rh@demo.uchoa.local` e a senha `uchoa-local`, uma conta de RH que só existe no banco local.
+
+No dia a dia:
+
+- `npx supabase db reset` apaga o banco local e roda de novo as migrations e os dados de exemplo. Use depois de criar uma migration.
+- Os e-mails de convite e de nova senha não saem da máquina: aparecem no Mailpit, em [http://127.0.0.1:54324](http://127.0.0.1:54324).
+- O Supabase Studio local fica em [http://127.0.0.1:54323](http://127.0.0.1:54323).
+- `npx supabase stop` desliga tudo e mantém os dados.
+- Trocar a foto de perfil não funciona no banco local, porque o banco só aceita fotos com endereço `https://...supabase.co`.
+
+O Supabase CLI também lê o `.env.local`, e cada linha dele precisa estar no formato `NOME=valor`.
+
+O `.env.local` continua apontando para a produção e é usado pelo `npm run build` e pelo `npm run deploy`. Para criá-lo, copie `.env.example` e preencha com a URL e a chave publicável do projeto (em *Project Settings → API Keys*). A `SUPABASE_SECRET_KEY` é opcional: só é necessária para o RH enviar convites pelo painel. Ela dá acesso total ao banco, então fica só no servidor (nunca com o prefixo `NEXT_PUBLIC_`) e nunca vai para o Git.
 
 Para rodar os testes, use `npm test`.
 
@@ -94,7 +120,7 @@ update public.profiles set role = 'admin' where email = 'pessoa@empresa.com.br';
 
 ## Dados de exemplo
 
-Para testar o app com movimento, rode `supabase/seed/demo-data.sql` no *SQL Editor*. Ele cria 14 pessoas fictícias, com publicações, elogios, enquete, menções, feedbacks com respostas e respostas de humor. Essas pessoas não conseguem entrar no app.
+O banco local já sobe com eles. Para testar outro projeto Supabase com movimento, rode `supabase/seed/demo-data.sql` no *SQL Editor*. Ele cria 14 pessoas fictícias, com publicações, elogios, enquete, menções, feedbacks com respostas e respostas de humor. Essas pessoas não conseguem entrar no app.
 
 Para apagar tudo, rode `supabase/seed/remove-demo-data.sql`. Ele remove só as pessoas com e-mail `@demo.uchoa.local` e tudo o que elas criaram.
 
