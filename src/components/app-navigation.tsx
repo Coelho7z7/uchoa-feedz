@@ -26,36 +26,44 @@ export function getNavigationItem(href: NavigationHref): NavigationItem {
   return navigationItems.find((navigationItem) => navigationItem.href === href) ?? NAVIGATION_ITEMS[0];
 }
 
+type NavigationVariant = "sidebar" | "tabs";
+
 type AppNavigationProps = {
   activeHref: NavigationHref;
+  variant: NavigationVariant;
+  className?: string;
 };
 
-export function AppNavigation({ activeHref }: AppNavigationProps) {
+export function AppNavigation({ activeHref, variant, className }: AppNavigationProps) {
   return (
-    <nav aria-label="Principal" className="px-3">
-      <ul className="space-y-1">
+    <nav aria-label="Principal" className={className}>
+      <ul className={cn(variant === "sidebar" ? "space-y-1" : "flex h-full items-stretch")}>
         {NAVIGATION_ITEMS.map((navigationItem) => (
-          <li key={navigationItem.href}>
-            <NavigationLink navigationItem={navigationItem} isActive={navigationItem.href === activeHref} />
+          <li key={navigationItem.href} className={cn(variant === "tabs" && "flex-1")}>
+            <NavigationLink
+              navigationItem={navigationItem}
+              isActive={navigationItem.href === activeHref}
+              variant={variant}
+            />
           </li>
         ))}
         <Suspense fallback={null}>
-          <AdminNavigationLink isActive={activeHref === ADMIN_NAVIGATION_ITEM.href} />
+          <AdminNavigationLink isActive={activeHref === ADMIN_NAVIGATION_ITEM.href} variant={variant} />
         </Suspense>
       </ul>
     </nav>
   );
 }
 
-async function AdminNavigationLink({ isActive }: { isActive: boolean }) {
+async function AdminNavigationLink({ isActive, variant }: { isActive: boolean; variant: NavigationVariant }) {
   const profile = await getCurrentProfile();
   if (profile.role !== "admin") {
     return null;
   }
 
   return (
-    <li>
-      <NavigationLink navigationItem={ADMIN_NAVIGATION_ITEM} isActive={isActive} />
+    <li className={cn(variant === "tabs" && "flex-1")}>
+      <NavigationLink navigationItem={ADMIN_NAVIGATION_ITEM} isActive={isActive} variant={variant} />
     </li>
   );
 }
@@ -63,23 +71,45 @@ async function AdminNavigationLink({ isActive }: { isActive: boolean }) {
 type NavigationLinkProps = {
   navigationItem: NavigationItem;
   isActive: boolean;
+  variant: NavigationVariant;
 };
 
-function NavigationLink({ navigationItem, isActive }: NavigationLinkProps) {
+function NavigationLink({ navigationItem, isActive, variant }: NavigationLinkProps) {
   const { href, label, icon: LinkIcon } = navigationItem;
+  const iconStrokeWidth = isActive ? 2.4 : 1.8;
+
+  if (variant === "tabs") {
+    return (
+      <Link
+        href={href}
+        aria-current={isActive ? "page" : undefined}
+        className={cn(
+          "flex h-full flex-col items-center justify-center gap-0.5 text-[0.6875rem] outline-none focus-visible:bg-muted",
+          isActive ? "font-semibold text-foreground" : "text-muted-foreground",
+        )}
+      >
+        <LinkIcon className="size-6" strokeWidth={iconStrokeWidth} />
+        {label}
+      </Link>
+    );
+  }
 
   return (
     <Link
       href={href}
       title={label}
       aria-current={isActive ? "page" : undefined}
-      className={cn(
-        "flex h-10 items-center gap-3 rounded-lg px-3 text-sm font-medium whitespace-nowrap transition-colors duration-150 outline-none focus-visible:ring-2 focus-visible:ring-white/60 lg:max-xl:justify-center lg:max-xl:px-0",
-        isActive ? "bg-primary text-white" : "text-white/65 hover:bg-white/8 hover:text-white",
-      )}
+      className="group/navigation flex outline-none max-xl:justify-center"
     >
-      <LinkIcon className="size-[1.125rem] shrink-0" />
-      <span className="lg:max-xl:sr-only">{label}</span>
+      <span
+        className={cn(
+          "flex h-13 items-center gap-4 rounded-full px-3 text-xl whitespace-nowrap transition-colors duration-150 group-hover/navigation:bg-foreground/8 group-focus-visible/navigation:ring-3 group-focus-visible/navigation:ring-ring/50 xl:pr-6",
+          isActive ? "font-bold" : "font-normal",
+        )}
+      >
+        <LinkIcon className="size-7 shrink-0" strokeWidth={iconStrokeWidth} />
+        <span className="max-xl:sr-only">{label}</span>
+      </span>
     </Link>
   );
 }

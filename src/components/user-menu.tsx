@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown, LogOut, Monitor, Moon, Sun, UserRound, type LucideIcon } from "lucide-react";
+import { Ellipsis, LogOut, Monitor, Moon, Sun, UserRound, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { useTransition } from "react";
 import { signOut } from "@/app/auth/actions";
@@ -19,6 +19,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { isThemePreference, THEME_PREFERENCES, type ThemePreference } from "@/lib/theme";
+import { cn } from "@/lib/utils";
 
 const THEME_ICONS: Record<ThemePreference, LucideIcon> = {
   light: Sun,
@@ -31,20 +32,35 @@ type UserMenuProps = {
   fullName: string;
   email: string;
   avatarUrl: string | null;
+  variant: "account" | "avatar";
 };
 
-export function UserMenu({ profileId, fullName, email, avatarUrl }: UserMenuProps) {
+export function UserMenu({ profileId, fullName, email, avatarUrl, variant }: UserMenuProps) {
+  const isAccount = variant === "account";
   const [isSigningOut, startSignOut] = useTransition();
   const themePreference = useThemePreference();
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger className="flex items-center gap-2 rounded-full p-1 text-sm transition-colors duration-150 outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 data-popup-open:bg-muted sm:pr-3">
-        <UserAvatar fullName={fullName} avatarUrl={avatarUrl} />
-        <span className="sr-only max-w-48 truncate font-medium sm:not-sr-only">{fullName}</span>
-        <ChevronDown className="hidden size-4 shrink-0 text-muted-foreground sm:block" />
+      <DropdownMenuTrigger
+        aria-label={`Conta de ${fullName}`}
+        className={cn(
+          "flex items-center rounded-full text-left transition-colors duration-150 outline-none hover:bg-foreground/8 focus-visible:ring-3 focus-visible:ring-ring/50 data-popup-open:bg-foreground/8",
+          isAccount ? "w-full gap-3 p-3 max-xl:justify-center max-xl:p-2" : "p-0.5",
+        )}
+      >
+        <UserAvatar fullName={fullName} avatarUrl={avatarUrl} size={isAccount ? "lg" : "default"} />
+        {isAccount && (
+          <>
+            <span className="min-w-0 flex-1 max-xl:hidden">
+              <span className="block truncate text-[0.9375rem] font-bold">{fullName}</span>
+              <span className="block truncate text-sm text-muted-foreground">{email}</span>
+            </span>
+            <Ellipsis className="size-5 shrink-0 max-xl:hidden" />
+          </>
+        )}
       </DropdownMenuTrigger>
-      <DropdownMenuContent side="bottom" align="end" className="w-60">
+      <DropdownMenuContent side={isAccount ? "top" : "bottom"} align="start" className="w-60">
         <DropdownMenuGroup>
           <DropdownMenuLabel className="space-y-0.5 px-2 py-1.5">
             <span className="block truncate text-sm font-semibold text-foreground">{fullName}</span>
