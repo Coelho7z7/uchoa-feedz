@@ -282,39 +282,56 @@ export function PostComposer({
 
   if (!isExpanded) {
     return (
-      <div className="flex items-center gap-2 rounded-2xl bg-background p-3 shadow-xs ring-1 ring-foreground/5 sm:gap-3 sm:p-4">
+      <div className="flex gap-3 border-b px-4 pt-4 pb-2">
         <UserAvatar fullName={fullName} avatarUrl={avatarUrl} size="lg" />
-        <button
-          ref={(promptButton) => {
-            if (promptButton && shouldFocusPromptRef.current) {
-              shouldFocusPromptRef.current = false;
-              promptButton.focus();
-            }
-          }}
-          type="button"
-          onClick={() => expandComposer()}
-          className="h-11 min-w-0 flex-1 truncate rounded-full bg-canvas px-4 text-left text-[0.95rem] text-muted-foreground transition-colors duration-150 outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50"
-        >
-          {greeting}, {firstName}! O que há de novo?
-        </button>
-        <Button type="button" variant="ghost" onClick={() => expandComposer("praise")} className="h-10 px-3 text-muted-foreground">
-          <Award />
-          <span className="sr-only sm:not-sr-only">Elogio</span>
-        </Button>
-        <Button type="button" variant="ghost" onClick={() => expandComposer("poll")} className="h-10 px-3 text-muted-foreground">
-          <ListChecks />
-          <span className="sr-only sm:not-sr-only">Enquete</span>
-        </Button>
-        <Button
-          type="button"
-          variant="ghost"
-          onClick={() => imageInputRef.current?.click()}
-          className="h-10 px-3 text-muted-foreground"
-        >
-          <ImagePlus />
-          <span className="sr-only sm:not-sr-only">Foto</span>
-        </Button>
-        {imageInput}
+        <div className="min-w-0 flex-1">
+          <button
+            ref={(promptButton) => {
+              if (promptButton && shouldFocusPromptRef.current) {
+                shouldFocusPromptRef.current = false;
+                promptButton.focus();
+              }
+            }}
+            type="button"
+            onClick={() => expandComposer()}
+            className="block h-12 w-full truncate rounded-lg text-left text-xl text-muted-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+          >
+            {greeting}, {firstName}! O que há de novo?
+          </button>
+          <div className="mt-1 flex items-center gap-1 border-t pt-2">
+            <Button
+              type="button"
+              variant="ghost"
+              onClick={() => expandComposer("praise")}
+              className="-ml-2 h-9 rounded-full px-2.5 text-primary hover:bg-primary/10 hover:text-primary"
+            >
+              <Award />
+              <span className="sr-only sm:not-sr-only">Elogio</span>
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              onClick={() => expandComposer("poll")}
+              className="h-9 rounded-full px-2.5 text-primary hover:bg-primary/10 hover:text-primary"
+            >
+              <ListChecks />
+              <span className="sr-only sm:not-sr-only">Enquete</span>
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              onClick={() => imageInputRef.current?.click()}
+              className="h-9 rounded-full px-2.5 text-primary hover:bg-primary/10 hover:text-primary"
+            >
+              <ImagePlus />
+              <span className="sr-only sm:not-sr-only">Foto</span>
+            </Button>
+            <Button type="button" disabled className="ml-auto h-9 rounded-full px-4 font-bold">
+              Publicar
+            </Button>
+          </div>
+          {imageInput}
+        </div>
       </div>
     );
   }
@@ -322,7 +339,7 @@ export function PostComposer({
   return (
     <form
       onSubmit={handleSubmit}
-      className="space-y-4 rounded-2xl bg-background p-4 shadow-xs ring-1 ring-foreground/5 animate-in fade-in-0 duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] sm:p-5"
+      className="space-y-4 border-b p-4 animate-in fade-in-0 duration-200 ease-[cubic-bezier(0.23,1,0.32,1)]"
     >
       {availableModes.length > 1 && (
         <div role="group" aria-label="Tipo de publicação" className="inline-flex rounded-full bg-canvas p-1">

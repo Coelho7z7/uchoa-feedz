@@ -7,6 +7,7 @@ import { DepartmentHeader } from "@/components/departments/department-header";
 import { DepartmentMembers } from "@/components/departments/department-members";
 import { FeedSkeleton } from "@/components/feed/feed-skeleton";
 import { PostCard } from "@/components/feed/post-card";
+import { PostGroup } from "@/components/feed/post-group";
 import { BadgeCollection } from "@/components/people/badge-collection";
 import { getCurrentProfile } from "@/lib/auth";
 import { getDepartmentBadges } from "@/lib/badges";
@@ -136,7 +137,11 @@ async function DepartmentFeed({ department, memberIds, viewerId, viewerIsAdmin, 
           </p>
         </div>
       ) : (
-        posts.map((post) => <PostCard key={post.id} post={post} viewerIsAdmin={viewerIsAdmin} />)
+        <PostGroup>
+          {posts.map((post) => (
+            <PostCard key={post.id} post={post} viewerIsAdmin={viewerIsAdmin} />
+          ))}
+        </PostGroup>
       )}
     </div>
   );
