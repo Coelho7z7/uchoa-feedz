@@ -21,7 +21,7 @@ export function PostPhoto({ imageUrl, authorName }: PostPhotoProps) {
     <Dialog.Root open={isViewerOpen} onOpenChange={setIsViewerOpen}>
       <Dialog.Trigger
         aria-label={`Ampliar a foto publicada por ${authorName}`}
-        className="block w-full cursor-zoom-in overflow-hidden rounded-xl bg-canvas ring-1 ring-foreground/5 outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+        className="block w-full cursor-zoom-in overflow-hidden rounded-xl bg-canvas ring-1 ring-border outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
       >
         <Image
           src={imageUrl}

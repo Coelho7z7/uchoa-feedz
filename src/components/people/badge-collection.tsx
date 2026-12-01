@@ -66,7 +66,7 @@ export function BadgeCollection({ title, badges, emptyMessage }: BadgeCollection
   const remainingBadges = lockedBadges.slice(MAXIMUM_NEXT_BADGES);
 
   return (
-    <section aria-labelledby="badges-title" className="rounded-2xl bg-background p-4 shadow-xs ring-1 ring-foreground/5 sm:p-5">
+    <section aria-labelledby="badges-title" className="rounded-2xl bg-background p-4 shadow-xs ring-1 ring-border sm:p-5">
       <div className="flex items-baseline justify-between gap-3">
         <h2 id="badges-title" className="text-lg font-semibold tracking-tight">
           {title}

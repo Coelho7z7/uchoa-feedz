@@ -42,7 +42,7 @@ function FeedbackItem({ feedback, box }: { feedback: Feedback; box: FeedbackBox 
   const { icon: KindIcon, chipClassName } = FEEDBACK_KIND_STYLES[feedback.kind];
 
   return (
-    <li className="space-y-3 rounded-2xl bg-background p-4 shadow-xs ring-1 ring-foreground/5 sm:p-5">
+    <li className="space-y-3 rounded-2xl bg-background p-4 shadow-xs ring-1 ring-border sm:p-5">
       <div className="flex items-start gap-3">
         <Link href={`/people/${feedback.person.id}`} tabIndex={-1} aria-hidden className="shrink-0">
           <UserAvatar fullName={feedback.person.full_name} avatarUrl={feedback.person.avatar_url} size="lg" />
