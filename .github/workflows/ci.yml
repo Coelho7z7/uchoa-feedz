@@ -26,3 +26,24 @@ jobs:
       - run: npx next typegen
       - run: npx tsc --noEmit
       - run: npm run build
+
+  database:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # Runs every migration and the seed on an empty database, so a migration that only works on top of
+      # hand-made changes fails here instead of in production.
+      - run: npx supabase start
+      - run: npx supabase test db
+      - name: Check that the database types match the migrations
+        run: |
+          npm run db:types
+          if ! git diff --exit-code src/lib/supabase/database.types.ts; then
+            echo "::error::src/lib/supabase/database.types.ts is out of date. Run npm run db:types and commit the result."
+            exit 1
+          fi
