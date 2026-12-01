@@ -20,7 +20,7 @@ type DepartmentSearchParams = PageProps<"/departments/[department]">["searchPara
 
 export default function DepartmentPage({ params, searchParams }: PageProps<"/departments/[department]">) {
   return (
-    <AppShell activeHref="/people" title="Setor" layout="wide">
+    <AppShell activeHref="/departments" title="Setor" layout="wide">
       <main className="flex-1 p-4">
         <Suspense fallback={<DepartmentSkeleton />}>
           {params.then(({ department }) => (
@@ -59,7 +59,7 @@ async function DepartmentContent({ department, searchParams }: DepartmentContent
           {teamCelebrations.length > 0 && (
             <section
               aria-labelledby="department-celebrations-title"
-              className="rounded-2xl bg-background p-4 shadow-xs ring-1 ring-foreground/5 sm:p-5"
+              className="rounded-2xl bg-background p-4 shadow-xs ring-1 ring-border sm:p-5"
             >
               <h2 id="department-celebrations-title" className="font-semibold">
                 Comemorações do time

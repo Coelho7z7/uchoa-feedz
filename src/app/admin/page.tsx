@@ -4,6 +4,7 @@ import { HrInsightsSection } from "@/components/admin/hr-insights-section";
 import { InvitePersonForm } from "@/components/admin/invite-person-form";
 import { TeamDirectory } from "@/components/admin/team-directory";
 import { AppShell } from "@/components/app-shell";
+import { LinkTabs } from "@/components/link-tabs";
 import { MoodSummaryCard } from "@/components/mood/mood-summary-card";
 import { MoodTrendChart } from "@/components/mood/mood-trend-chart";
 import { getCurrentProfile } from "@/lib/auth";
@@ -18,11 +19,9 @@ export default function AdminPage({ searchParams }: PageProps<"/admin">) {
   return (
     <AppShell activeHref="/admin" title="Painel do RH" layout="wide">
       <main className="flex-1 p-4">
-        <div>
-          <Suspense fallback={<TeamSkeleton />}>
-            <Team searchParams={searchParams} />
-          </Suspense>
-        </div>
+        <Suspense fallback={<TeamSkeleton />}>
+          <Team searchParams={searchParams} />
+        </Suspense>
       </main>
     </AppShell>
   );
@@ -34,26 +33,38 @@ async function Team({ searchParams }: { searchParams: AdminSearchParams }) {
     notFound();
   }
 
-  const teamMembers = await getTeamMembers();
+  const [teamMembers, { section }] = await Promise.all([getTeamMembers(), searchParams]);
+  const isTeamSection = section === "team";
 
   return (
     <div className="space-y-8">
-      <InvitePersonForm isConfigured={isAdminClientConfigured()} />
-      <Suspense fallback={<div className="h-96 animate-pulse rounded-2xl bg-muted" />}>
-        <Insights
-          searchParams={searchParams}
-          signedInPeopleCount={teamMembers.filter((teamMember) => teamMember.has_signed_in).length}
-        />
-      </Suspense>
-      <Suspense fallback={<div className="h-48 animate-pulse rounded-2xl bg-muted" />}>
-        <MoodSummary />
-      </Suspense>
-      <section aria-labelledby="team-title" className="space-y-4">
-        <h2 id="team-title" className="text-lg font-semibold tracking-tight">
-          Equipe <span className="font-normal text-muted-foreground tabular-nums">({teamMembers.length})</span>
-        </h2>
-        <TeamDirectory teamMembers={teamMembers} currentUserId={profile.id} />
-      </section>
+      <LinkTabs
+        label="Seções do painel"
+        tabs={[
+          { href: "/admin", label: "Visão geral", isActive: !isTeamSection },
+          { href: "/admin?section=team", label: `Equipe (${teamMembers.length})`, isActive: isTeamSection },
+        ]}
+      />
+      {isTeamSection ? (
+        <>
+          <InvitePersonForm isConfigured={isAdminClientConfigured()} />
+          <section aria-label="Equipe">
+            <TeamDirectory teamMembers={teamMembers} currentUserId={profile.id} />
+          </section>
+        </>
+      ) : (
+        <>
+          <Suspense fallback={<div className="h-96 animate-pulse rounded-2xl bg-muted" />}>
+            <Insights
+              searchParams={searchParams}
+              signedInPeopleCount={teamMembers.filter((teamMember) => teamMember.has_signed_in).length}
+            />
+          </Suspense>
+          <Suspense fallback={<div className="h-48 animate-pulse rounded-2xl bg-muted" />}>
+            <MoodSummary />
+          </Suspense>
+        </>
+      )}
     </div>
   );
 }

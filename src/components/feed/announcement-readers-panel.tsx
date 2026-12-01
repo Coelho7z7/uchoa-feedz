@@ -17,7 +17,7 @@ export function AnnouncementReadersPanel({ postId, readers }: AnnouncementReader
     <section
       id="leituras"
       aria-labelledby="readers-title"
-      className="scroll-mt-24 space-y-4 rounded-2xl bg-background p-4 shadow-xs ring-1 ring-foreground/5 sm:p-5"
+      className="scroll-mt-24 space-y-4 rounded-2xl bg-background p-4 shadow-xs ring-1 ring-border sm:p-5"
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>

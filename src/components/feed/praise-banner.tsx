@@ -37,7 +37,7 @@ function PersonTarget({ recipient }: { recipient: FeedAuthor }) {
       <UserAvatar
         fullName={recipient.full_name}
         avatarUrl={recipient.avatar_url}
-        className="size-14 ring-2 ring-white/40 [&_[data-slot=avatar-fallback]]:bg-white [&_[data-slot=avatar-fallback]]:text-lg [&_[data-slot=avatar-fallback]]:text-[#2764af]"
+        className="size-14 ring-2 ring-white/40 [&_[data-slot=avatar-fallback]]:text-lg"
       />
       <div className="min-w-0 flex-1">
         <p className="text-sm text-white/70">Elogio para</p>

@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { getCompanyToday } from "@/lib/company-calendar";
 import type { Department } from "@/lib/departments";
 import type { MoodValue } from "@/lib/mood";
@@ -22,7 +23,8 @@ type MoodSummaryResultRow = {
   average_mood: number;
 };
 
-export async function getTodayMood(viewerId: string): Promise<MoodValue | null> {
+// The Mural asks for it twice in one request: once for phones and once for the side column.
+export const getTodayMood = cache(async (viewerId: string): Promise<MoodValue | null> => {
   const supabase = await createClient();
   const { data: checkin, error } = await supabase
     .from("mood_checkins")
@@ -36,7 +38,7 @@ export async function getTodayMood(viewerId: string): Promise<MoodValue | null> 
   }
 
   return checkin?.mood ?? null;
-}
+});
 
 export async function getMoodSummary(): Promise<{ periodInDays: number; rows: MoodSummaryRow[] }> {
   const supabase = await createClient();
