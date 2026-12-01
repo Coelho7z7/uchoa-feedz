@@ -35,7 +35,7 @@ export function TodaySummary({ items, className }: TodaySummaryProps) {
   }
 
   return (
-    <ul aria-label="Para hoje" className={cn("flex gap-2 overflow-x-auto [scrollbar-width:none]", className)}>
+    <ul aria-label="Para hoje" className={cn("flex gap-2", className)}>
       {items.map((item, itemIndex) => {
         const { icon: ItemIcon, iconClassName } = TODAY_ITEM_STYLES[item.kind];
         return (
@@ -46,7 +46,7 @@ export function TodaySummary({ items, className }: TodaySummaryProps) {
           >
             <Link
               href={item.href}
-              className="flex h-10 items-center gap-2 rounded-full bg-background py-1 pr-4 pl-1 text-sm font-medium shadow-xs ring-1 ring-foreground/5 transition-shadow duration-150 outline-none hover:ring-primary/40 focus-visible:ring-3 focus-visible:ring-ring/50"
+              className="flex h-10 items-center gap-2 rounded-full bg-background py-1 pr-4 pl-1 text-sm font-medium shadow-xs ring-1 ring-border transition-shadow duration-150 outline-none hover:ring-primary/40 focus-visible:ring-3 focus-visible:ring-ring/50"
             >
               <span className={cn("flex size-8 items-center justify-center rounded-full", iconClassName)}>
                 <ItemIcon aria-hidden className="size-4" />

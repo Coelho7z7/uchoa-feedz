@@ -24,7 +24,7 @@ export function DepartmentHighlightCard({ ranking, monthName }: DepartmentHighli
   return (
     <section
       aria-labelledby="department-highlight-title"
-      className="rounded-2xl bg-background p-4 shadow-xs ring-1 ring-foreground/5 sm:p-5"
+      className="rounded-2xl bg-background p-4 shadow-xs ring-1 ring-border sm:p-5"
     >
       <h2 id="department-highlight-title" className="flex items-center gap-2 font-semibold">
         <Trophy className="size-4 text-primary" />

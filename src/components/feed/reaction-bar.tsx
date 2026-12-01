@@ -74,12 +74,16 @@ export function ReactionBar({ postId, reactions }: ReactionBarProps) {
               unoptimized
               draggable={false}
               data-reaction-emoji
-              className="size-[18px]"
+              className={cn(
+                "size-[18px] transition-[filter,opacity] duration-150",
+                count === 0 &&
+                  "opacity-50 grayscale group-hover/reaction:opacity-100 group-hover/reaction:grayscale-0 group-focus-visible/reaction:opacity-100 group-focus-visible/reaction:grayscale-0",
+              )}
             />
             {count > 0 && <AnimatedCount value={count} />}
             <span
               aria-hidden
-              className="pointer-events-none absolute bottom-full left-1/2 z-20 mb-1.5 w-max max-w-56 -translate-x-1/2 origin-bottom scale-95 rounded-md bg-foreground px-2 py-1 text-center text-xs text-background opacity-0 transition-[opacity,scale] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover/reaction:scale-100 group-hover/reaction:opacity-100 group-hover/reaction:delay-150 group-focus-visible/reaction:scale-100 group-focus-visible/reaction:opacity-100"
+              className="pointer-events-none absolute bottom-full left-1/2 z-20 pointer-coarse:hidden mb-1.5 w-max max-w-56 -translate-x-1/2 origin-bottom scale-95 rounded-md bg-foreground px-2 py-1 text-center text-xs text-background opacity-0 transition-[opacity,scale] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover/reaction:scale-100 group-hover/reaction:opacity-100 group-hover/reaction:delay-150 group-focus-visible/reaction:scale-100 group-focus-visible/reaction:opacity-100"
             >
               <span className="font-medium">{label}</span>
               {reactorsDescription && <span className="block font-normal opacity-80">{reactorsDescription}</span>}

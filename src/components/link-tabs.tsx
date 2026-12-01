@@ -16,7 +16,7 @@ export function LinkTabs({ label, tabs }: LinkTabsProps) {
   return (
     <nav
       aria-label={label}
-      className="inline-flex max-w-full overflow-x-auto rounded-full bg-background p-1 shadow-xs ring-1 ring-foreground/5"
+      className="inline-flex max-w-full overflow-x-auto rounded-full [scrollbar-width:none] bg-background p-1 shadow-xs ring-1 ring-border"
     >
       {tabs.map((tab) => (
         <Link

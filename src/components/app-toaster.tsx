@@ -10,6 +10,8 @@ export function AppToaster() {
   return (
     <Toaster
       position="bottom-right"
+      // Phones keep a tab bar along the bottom edge, so toasts open above it.
+      mobileOffset={{ bottom: "calc(4rem + 16px)" }}
       theme={themePreference}
       icons={{
         success: <CircleCheck className="size-4 text-primary" />,
