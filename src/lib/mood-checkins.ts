@@ -23,7 +23,6 @@ type MoodSummaryResultRow = {
   average_mood: number;
 };
 
-// The Mural asks for it twice in one request: once for phones and once for the side column.
 export const getTodayMood = cache(async (viewerId: string): Promise<MoodValue | null> => {
   const supabase = await createClient();
   const { data: checkin, error } = await supabase
