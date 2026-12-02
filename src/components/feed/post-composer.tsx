@@ -446,7 +446,7 @@ export function PostComposer({
             placeholder={isPraise && isDepartmentPraise ? "Conte o que o time fez" : activeMode.placeholder}
             maxLength={2000}
             autoFocus={!isPraise}
-            className="min-h-20 resize-none border-0 bg-transparent px-0 py-2 text-base shadow-none focus-visible:ring-0 md:text-base"
+            className="min-h-20 resize-none border-0 bg-transparent px-0 py-2 text-base shadow-none focus-visible:ring-0 md:text-base dark:bg-transparent"
           />
           {isPoll && <PollOptionsEditor options={pollOptions} onOptionsChange={setPollOptions} />}
           {selectedImage && !isPoll && (
