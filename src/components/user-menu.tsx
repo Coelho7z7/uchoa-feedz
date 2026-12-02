@@ -46,7 +46,7 @@ export function UserMenu({ profileId, fullName, email, avatarUrl, variant }: Use
         aria-label={`Conta de ${fullName}`}
         className={cn(
           "flex items-center rounded-full text-left transition-colors duration-150 outline-none hover:bg-foreground/8 focus-visible:ring-3 focus-visible:ring-ring/50 data-popup-open:bg-foreground/8",
-          isAccount ? "w-full gap-3 p-3 max-xl:justify-center max-xl:p-2" : "p-0.5",
+          isAccount ? "w-full gap-3 p-3 max-xl:justify-center max-xl:p-2" : "p-0.5 pointer-coarse:p-1.5",
         )}
       >
         <UserAvatar fullName={fullName} avatarUrl={avatarUrl} size={isAccount ? "lg" : "default"} />
