@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { AUTHOR_COLUMNS, type FeedAuthor } from "@/lib/feed";
 import { createClient } from "@/lib/supabase/server";
 
@@ -46,7 +47,7 @@ function buildNotificationHref(notificationRow: NotificationRow, viewerId: strin
   return notificationRow.feedback?.recipient_id === viewerId ? "/feedback" : "/feedback?box=sent";
 }
 
-export async function getNotificationInbox(viewerId: string): Promise<NotificationInbox> {
+export const getNotificationInbox = cache(async (viewerId: string): Promise<NotificationInbox> => {
   const supabase = await createClient();
   const [notificationsResult, unreadResult] = await Promise.all([
     supabase
@@ -84,4 +85,4 @@ export async function getNotificationInbox(viewerId: string): Promise<Notificati
     })),
     unreadCount: unreadResult.count ?? 0,
   };
-}
+});
