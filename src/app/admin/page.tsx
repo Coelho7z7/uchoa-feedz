@@ -15,7 +15,12 @@ import { getTeamMembers } from "@/lib/team";
 
 type AdminSearchParams = PageProps<"/admin">["searchParams"];
 
-export default function AdminPage({ searchParams }: PageProps<"/admin">) {
+export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
+  const profile = await getCurrentProfile();
+  if (profile.role !== "admin") {
+    notFound();
+  }
+
   return (
     <AppShell activeHref="/admin" title="Painel do RH" layout="wide">
       <main className="flex-1 p-4">
@@ -28,12 +33,7 @@ export default function AdminPage({ searchParams }: PageProps<"/admin">) {
 }
 
 async function Team({ searchParams }: { searchParams: AdminSearchParams }) {
-  const profile = await getCurrentProfile();
-  if (profile.role !== "admin") {
-    notFound();
-  }
-
-  const [teamMembers, { section }] = await Promise.all([getTeamMembers(), searchParams]);
+  const [profile, teamMembers, { section }] = await Promise.all([getCurrentProfile(), getTeamMembers(), searchParams]);
   const isTeamSection = section === "team";
 
   return (
