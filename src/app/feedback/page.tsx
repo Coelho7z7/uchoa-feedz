@@ -4,7 +4,7 @@ import { FeedSkeleton } from "@/components/feed/feed-skeleton";
 import { FeedbackForm } from "@/components/feedback/feedback-form";
 import { FeedbackList } from "@/components/feedback/feedback-list";
 import { LinkTabs } from "@/components/link-tabs";
-import { getCurrentProfile } from "@/lib/auth";
+import { getCurrentUserId } from "@/lib/auth";
 import { getColleagues } from "@/lib/feed";
 import { getFeedbacks, type FeedbackBox } from "@/lib/feedback-inbox";
 
@@ -34,8 +34,7 @@ export default function FeedbackPage({ searchParams }: PageProps<"/feedback">) {
 
 async function FeedbackFormWithColleagues({ searchParams }: { searchParams: FeedbackSearchParams }) {
   const { to } = await searchParams;
-  const viewer = await getCurrentProfile();
-  const colleagues = await getColleagues(viewer.id);
+  const colleagues = await getColleagues(await getCurrentUserId());
   const initialRecipient = colleagues.find((colleague) => colleague.id === to) ?? null;
 
   return <FeedbackForm key={initialRecipient?.id ?? "anyone"} colleagues={colleagues} initialRecipient={initialRecipient} />;
@@ -44,8 +43,7 @@ async function FeedbackFormWithColleagues({ searchParams }: { searchParams: Feed
 async function FeedbackInbox({ searchParams }: { searchParams: FeedbackSearchParams }) {
   const { box } = await searchParams;
   const activeBox: FeedbackBox = box === "sent" ? "sent" : "received";
-  const viewer = await getCurrentProfile();
-  const feedbacks = await getFeedbacks(viewer.id, activeBox);
+  const feedbacks = await getFeedbacks(await getCurrentUserId(), activeBox);
 
   return (
     <>

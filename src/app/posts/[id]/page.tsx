@@ -7,7 +7,7 @@ import { AnnouncementReadersPanel } from "@/components/feed/announcement-readers
 import { PostCard } from "@/components/feed/post-card";
 import { PostGroup } from "@/components/feed/post-group";
 import { getAnnouncementReaders } from "@/lib/announcement-reads";
-import { getCurrentProfile } from "@/lib/auth";
+import { getCurrentProfile, getCurrentUserId } from "@/lib/auth";
 import { getFeedPosts } from "@/lib/feed";
 import { isUuid } from "@/lib/uuid";
 
@@ -37,8 +37,7 @@ async function PostContent({ postId }: { postId: string }) {
     notFound();
   }
 
-  const viewer = await getCurrentProfile();
-  const [post] = await getFeedPosts(viewer.id, { postId });
+  const [viewer, [post]] = await Promise.all([getCurrentProfile(), getFeedPosts(await getCurrentUserId(), { postId })]);
 
   if (!post) {
     notFound();
