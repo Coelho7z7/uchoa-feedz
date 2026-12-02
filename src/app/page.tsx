@@ -30,7 +30,7 @@ export default function Home({ searchParams }: PageProps<"/">) {
           <TodayItems />
         </Suspense>
         <Suspense fallback={null}>
-          <UnansweredMoodCheckin />
+          <PhoneMoodCheckin />
         </Suspense>
         <Suspense fallback={<FeedSkeleton />}>
           <Feed searchParams={searchParams} />
@@ -50,16 +50,12 @@ async function TodayItems() {
   );
 }
 
-// Phones have no side column, so the check-in shows above the timeline until it is answered.
-async function UnansweredMoodCheckin() {
+// Phones have no side column, so the check-in shows above the timeline, where it can also be changed.
+async function PhoneMoodCheckin() {
   const todayMood = await getTodayMood(await getCurrentUserId());
-  if (todayMood) {
-    return null;
-  }
-
   return (
     <div className="border-b p-4 lg:hidden">
-      <MoodCheckinCard todayMood={null} />
+      <MoodCheckinCard todayMood={todayMood} />
     </div>
   );
 }
