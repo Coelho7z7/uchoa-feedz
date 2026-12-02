@@ -15,7 +15,7 @@ import {
 import { UserAvatar } from "@/components/user-avatar";
 import { NOTIFICATION_MESSAGES } from "@/lib/notification-messages";
 import type { NotificationInbox } from "@/lib/notifications";
-import { createClient } from "@/lib/supabase/client";
+import { connectRealtimeAsViewer, createClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
 
 const MAXIMUM_DISPLAYED_UNREAD_COUNT = 9;
@@ -34,21 +34,33 @@ export function NotificationBell({ viewerId, inbox }: NotificationBellProps) {
 
   useEffect(() => {
     const supabase = createClient();
-    const notificationChannel = supabase
-      .channel("notifications")
-      .on(
-        "postgres_changes",
-        { event: "INSERT", schema: "public", table: "notifications", filter: `recipient_id=eq.${viewerId}` },
-        () => router.refresh(),
-      )
-      .subscribe((status, error) => {
-        if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
-          console.error(`Live notifications are unavailable (${status})`, error);
-        }
-      });
+    let notificationChannel: ReturnType<typeof supabase.channel> | undefined;
+    let isMounted = true;
+
+    void connectRealtimeAsViewer(supabase).then(() => {
+      if (!isMounted) {
+        return;
+      }
+
+      notificationChannel = supabase
+        .channel("notifications")
+        .on(
+          "postgres_changes",
+          { event: "INSERT", schema: "public", table: "notifications", filter: `recipient_id=eq.${viewerId}` },
+          () => router.refresh(),
+        )
+        .subscribe((status, error) => {
+          if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
+            console.error(`Live notifications are unavailable (${status})`, error);
+          }
+        });
+    });
 
     return () => {
-      void supabase.removeChannel(notificationChannel);
+      isMounted = false;
+      if (notificationChannel) {
+        void supabase.removeChannel(notificationChannel);
+      }
     };
   }, [router, viewerId]);
 
@@ -74,7 +86,7 @@ export function NotificationBell({ viewerId, inbox }: NotificationBellProps) {
     <DropdownMenu onOpenChange={handleOpenChange}>
       <DropdownMenuTrigger
         aria-label={unreadCount > 0 ? `Notificações, ${unreadCount} não lidas` : "Notificações"}
-        className="relative flex size-10 items-center justify-center rounded-full text-muted-foreground transition-colors duration-150 outline-none hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 data-popup-open:bg-muted data-popup-open:text-foreground"
+        className="relative flex size-10 items-center pointer-coarse:size-11 justify-center rounded-full text-muted-foreground transition-colors duration-150 outline-none hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 data-popup-open:bg-muted data-popup-open:text-foreground"
       >
         <Bell className="size-5" />
         {unreadCount > 0 && (

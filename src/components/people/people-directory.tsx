@@ -134,7 +134,7 @@ function DepartmentFilterButton({ isSelected, selectedClassName, onClick, childr
       onClick={onClick}
       aria-pressed={isSelected}
       className={cn(
-        "flex h-8 shrink-0 items-center gap-1.5 rounded-full px-3 text-sm whitespace-nowrap transition-[background-color,color,box-shadow] duration-150 outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
+        "flex h-8 shrink-0 items-center gap-1.5 rounded-full pointer-coarse:h-11 px-3 text-sm whitespace-nowrap transition-[background-color,color,box-shadow] duration-150 outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
         isSelected
           ? cn("font-medium ring-1 ring-current/20", selectedClassName ?? "bg-primary text-primary-foreground")
           : "bg-background text-muted-foreground ring-1 ring-foreground/10 hover:text-foreground",

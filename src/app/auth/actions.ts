@@ -7,6 +7,7 @@ import { createClient } from "@/lib/supabase/server";
 export type FormState = { errorMessage: string } | null;
 
 const MINIMUM_PASSWORD_LENGTH = 8;
+const UNIQUE_VIOLATION_ERROR_CODE = "23505";
 
 export async function signIn(_previousState: FormState, formData: FormData): Promise<FormState> {
   const email = String(formData.get("email") ?? "").trim();
@@ -55,21 +56,25 @@ export async function completeWelcome(_previousState: FormState, formData: FormD
     redirect("/login");
   }
 
-  const { error: passwordError } = await supabase.auth.updateUser({ password });
-
-  if (passwordError) {
-    console.error("Failed to set password", passwordError);
-    return { errorMessage: "Não foi possível salvar sua senha. Tente novamente." };
-  }
-
   const { error: profileError } = await supabase
     .from("profiles")
     .update({ full_name: fullName })
     .eq("id", userId);
 
+  if (profileError?.code === UNIQUE_VIOLATION_ERROR_CODE) {
+    return { errorMessage: "Já existe alguém com esse nome. Inclua um sobrenome para diferenciar." };
+  }
+
   if (profileError) {
     console.error("Failed to save profile name", profileError);
-    return { errorMessage: "Sua senha foi salva, mas não conseguimos salvar seu nome. Tente novamente." };
+    return { errorMessage: "Não foi possível salvar seu nome. Tente novamente." };
+  }
+
+  const { error: passwordError } = await supabase.auth.updateUser({ password });
+
+  if (passwordError) {
+    console.error("Failed to set password", passwordError);
+    return { errorMessage: "Não foi possível salvar sua senha. Tente novamente." };
   }
 
   redirect("/");
