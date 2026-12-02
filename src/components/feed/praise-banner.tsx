@@ -7,7 +7,7 @@ import type { FeedAuthor, FeedPraise } from "@/lib/feed";
 import { getPraiseValueLabel } from "@/lib/praise";
 import { cn } from "@/lib/utils";
 
-const TARGET_NAME_CLASS_NAME = "truncate underline-offset-4 outline-none hover:underline focus-visible:underline";
+const TARGET_NAME_CLASS_NAME = "line-clamp-2 break-words underline-offset-4 outline-none hover:underline focus-visible:underline";
 
 type PraiseBannerProps = {
   praise: FeedPraise;
@@ -47,7 +47,7 @@ function PersonTarget({ recipient }: { recipient: FeedAuthor }) {
           </Link>
           <DepartmentBadge department={recipient.department} isLinked className="font-stretch-normal tracking-normal" />
         </p>
-        {recipient.job_title && <p className="truncate text-sm text-white/70">{recipient.job_title}</p>}
+        {recipient.job_title && <p className="line-clamp-2 text-sm text-white/70">{recipient.job_title}</p>}
       </div>
     </div>
   );
