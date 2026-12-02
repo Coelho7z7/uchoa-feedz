@@ -90,7 +90,8 @@ type PostComposerProps = {
   colleagues: FeedAuthor[];
   departments: Department[];
   isAdmin: boolean;
-  congratulatedColleague: FeedAuthor | null;
+  greetedColleague: FeedAuthor | null;
+  greetingMessage: string;
   initialPraisedColleague: FeedAuthor | null;
   greeting: string;
 };
@@ -102,7 +103,8 @@ export function PostComposer({
   colleagues,
   departments,
   isAdmin,
-  congratulatedColleague,
+  greetedColleague,
+  greetingMessage,
   initialPraisedColleague,
   greeting,
 }: PostComposerProps) {
@@ -113,7 +115,7 @@ export function PostComposer({
     composerMode.mode === "post" || (composerMode.isAdminOnly && !isAdmin) ? [] : [composerMode],
   );
   const [isExpanded, setIsExpanded] = useState(
-    isComposeRequested || congratulatedColleague !== null || initialPraisedColleague !== null,
+    isComposeRequested || greetedColleague !== null || initialPraisedColleague !== null,
   );
   const [wasComposeRequested, setWasComposeRequested] = useState(isComposeRequested);
   // The "Publicar" links open the composer without discarding what is already written.
@@ -125,9 +127,7 @@ export function PostComposer({
   }
   const [mode, setMode] = useState<ComposerMode>(initialPraisedColleague ? "praise" : "post");
   const activeMode = COMPOSER_MODES.find((composerMode) => composerMode.mode === mode) ?? COMPOSER_MODES[0];
-  const [postBody, setPostBody] = useState(
-    congratulatedColleague ? `Parabéns, @${congratulatedColleague.full_name}! 🎉 ` : "",
-  );
+  const [postBody, setPostBody] = useState(greetingMessage);
   const [praiseTargetKind, setPraiseTargetKind] = useState<PraiseTarget["kind"]>("person");
   const [praisedColleague, setPraisedColleague] = useState(initialPraisedColleague);
   const [praisedDepartment, setPraisedDepartment] = useState<Department | null>(null);
@@ -168,9 +168,9 @@ export function PostComposer({
     window.history.replaceState(null, "", `${currentUrl.pathname}${currentUrl.search}`);
   }, [isComposeRequested]);
 
-  // The congratulation message is already started, so the caret goes after it, ready to keep writing.
+  // The greeting is already started, so the caret goes after it, ready to keep writing.
   useEffect(() => {
-    if (!congratulatedColleague) {
+    if (!greetedColleague) {
       return;
     }
     const bodyField = document.getElementById("new-post-body");
@@ -178,7 +178,7 @@ export function PostComposer({
       bodyField.focus();
       bodyField.setSelectionRange(bodyField.value.length, bodyField.value.length);
     }
-  }, [congratulatedColleague]);
+  }, [greetedColleague]);
 
   function expandComposer(nextMode: ComposerMode = "post") {
     setMode(nextMode);
@@ -201,7 +201,7 @@ export function PostComposer({
     setErrorMessage(undefined);
     setMode("post");
     setIsExpanded(false);
-    if (congratulatedColleague || initialPraisedColleague) {
+    if (greetedColleague || initialPraisedColleague) {
       router.replace("/", { scroll: false });
     }
   }
