@@ -23,9 +23,9 @@ export const NAVIGATION_ITEMS = [
   { href: "/praise", label: "Elogios", icon: Award, isOnPhoneTabBar: false },
   { href: "/people", label: "Pessoas", icon: Users, isOnPhoneTabBar: true },
   { href: "/departments", label: "Setores", icon: Network, isOnPhoneTabBar: false },
-  { href: "/celebrations", label: "Comemorações", icon: PartyPopper, isOnPhoneTabBar: true },
+  { href: "/celebrations", label: "Comemorações", icon: PartyPopper, isOnPhoneTabBar: false },
   { href: "/feedback", label: "Feedbacks", icon: MessageSquareHeart, isOnPhoneTabBar: true },
-  { href: "/notifications", label: "Notificações", icon: Bell, isOnPhoneTabBar: false },
+  { href: "/notifications", label: "Notificações", icon: Bell, isOnPhoneTabBar: true },
 ] as const satisfies (NavigationItem & { isOnPhoneTabBar: boolean })[];
 
 export const ADMIN_NAVIGATION_ITEM = { href: "/admin", label: "RH", icon: ShieldCheck } as const satisfies NavigationItem;
