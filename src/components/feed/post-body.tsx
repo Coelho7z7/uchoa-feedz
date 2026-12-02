@@ -55,6 +55,10 @@ function PostBodyEditor({ postId, initialBody }: { postId: string; initialBody: 
 
     startSaving(async () => {
       const result = await editPost(postId, editedBody);
+      if (result?.isPostDeleted) {
+        toast.error(result.errorMessage);
+        return;
+      }
       if (result) {
         setErrorMessage(result.errorMessage);
         return;
