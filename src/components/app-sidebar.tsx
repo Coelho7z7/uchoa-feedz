@@ -16,7 +16,7 @@ export function AppSidebar({ activeHref }: AppSidebarProps) {
     <div className="flex h-full flex-col overflow-y-auto px-2 [scrollbar-width:none] xl:px-3">
       <Link
         href="/"
-        className="my-1 flex h-12 shrink-0 items-center rounded-full px-3 outline-none hover:bg-foreground/8 focus-visible:ring-3 focus-visible:ring-ring/50 max-xl:mx-auto max-xl:justify-center"
+        className="mt-auto mb-1 flex h-12 shrink-0 items-center rounded-full px-3 outline-none hover:bg-foreground/8 focus-visible:ring-3 focus-visible:ring-ring/50 max-xl:mx-auto max-xl:justify-center"
       >
         <BrandLogo className="text-lg" labelClassName="max-xl:sr-only" />
       </Link>
@@ -26,7 +26,7 @@ export function AppSidebar({ activeHref }: AppSidebarProps) {
         iconClassName="xl:hidden"
         labelClassName="max-xl:sr-only"
       />
-      <div className="mt-4 py-3">
+      <div className="mt-4 mb-auto py-3">
         <Suspense fallback={<div className="mx-auto size-16 animate-pulse rounded-full bg-muted xl:w-full" />}>
           <CurrentUserAccount />
         </Suspense>
