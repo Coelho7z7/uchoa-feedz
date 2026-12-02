@@ -9,7 +9,7 @@ type CurrentUserComposerProps = {
 };
 
 export async function CurrentUserComposer({ searchParams }: CurrentUserComposerProps) {
-  const [profile, colleagues, { congratulate: congratulatedId, compose }] = await Promise.all([
+  const [profile, colleagues, { congratulate: congratulatedId }] = await Promise.all([
     getCurrentProfile(),
     getColleagues(await getCurrentUserId()),
     searchParams,
@@ -19,7 +19,6 @@ export async function CurrentUserComposer({ searchParams }: CurrentUserComposerP
     value !== profile.department && colleagues.some((colleague) => colleague.department === value) ? [value] : [],
   );
   const congratulatedColleague = colleagues.find((colleague) => colleague.id === congratulatedId) ?? null;
-  const isComposeRequested = compose !== undefined;
 
   return (
     <PostComposer
@@ -32,7 +31,6 @@ export async function CurrentUserComposer({ searchParams }: CurrentUserComposerP
       departments={praisableDepartments}
       isAdmin={profile.role === "admin"}
       congratulatedColleague={congratulatedColleague}
-      isComposeRequested={isComposeRequested}
       greeting={getCompanyGreeting()}
     />
   );
