@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useOptimistic, useState, useTransition } from "react";
+import { toast } from "sonner";
 import { toggleReaction } from "@/app/feed/actions";
 import { AnimatedCount } from "@/components/animated-count";
 import { playReactionAnimation, preloadReactionAnimations } from "@/components/feed/reaction-animations";
@@ -40,6 +41,10 @@ export function ReactionBar({ postId, reactions }: ReactionBarProps) {
     startReactionUpdate(async () => {
       toggleOptimisticReaction(kind);
       const result = await toggleReaction(postId, kind, shouldReact);
+      if (result?.isPostDeleted) {
+        toast.error(result.errorMessage);
+        return;
+      }
       setErrorMessage(result?.errorMessage);
     });
   }

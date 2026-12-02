@@ -46,6 +46,10 @@ export function CommentSection({ postId, comments, canModerate }: CommentSection
 
     startSending(async () => {
       const result = await addComment(postId, commentBody);
+      if (result?.isPostDeleted) {
+        toast.error(result.errorMessage);
+        return;
+      }
       if (result) {
         setErrorMessage(result.errorMessage);
         return;
