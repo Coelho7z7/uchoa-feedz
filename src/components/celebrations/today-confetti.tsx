@@ -16,7 +16,7 @@ export function TodayConfetti({ date }: TodayConfettiProps) {
   useEffect(() => {
     // Phones hide the side column that holds the card; the burst waits for a screen that shows it.
     const celebrationsCard = anchorRef.current?.parentElement;
-    if (!celebrationsCard?.checkVisibility()) {
+    if (!celebrationsCard || celebrationsCard.getClientRects().length === 0) {
       return;
     }
 
