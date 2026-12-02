@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { FEED_PAGE_SIZE, parseFeedSize, splitFeedPage } from "@/lib/feed";
+import { escapeRegexPattern, FEED_PAGE_SIZE, parseFeedSize, splitFeedPage } from "@/lib/feed";
 
 describe("parseFeedSize", () => {
   it.each([undefined, "", "abc", "-60", "30.5", "10"])("falls back to one page for %j", (requestedSize) => {
@@ -30,5 +30,19 @@ describe("splitFeedPage", () => {
 
   it("never offers more past the maximum", () => {
     expect(splitFeedPage(fetchPosts(301), 300).canLoadMore).toBe(false);
+  });
+});
+
+describe("escapeRegexPattern", () => {
+  it("makes every special character match literally", () => {
+    const search = "conc*laje 50% a_b (1+1)? [x] {2} ^$ | . \\";
+    const pattern = new RegExp(escapeRegexPattern(search));
+
+    expect(pattern.test(`Nota: ${search}`)).toBe(true);
+    expect(pattern.test("Concretagem da laje")).toBe(false);
+  });
+
+  it("leaves plain text untouched", () => {
+    expect(escapeRegexPattern("Concretagem da laje")).toBe("Concretagem da laje");
   });
 });
