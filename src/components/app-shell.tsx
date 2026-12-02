@@ -5,6 +5,7 @@ import { AppSidebar } from "@/components/app-sidebar";
 import { AppTopBar } from "@/components/app-top-bar";
 import { ComposeLink } from "@/components/compose-link";
 import { getNavigationItem, type NavigationHref } from "@/components/navigation-items";
+import { NotificationLiveUpdates } from "@/components/notification-live-updates";
 import { cn } from "@/lib/utils";
 
 type AppShellProps = {
@@ -46,6 +47,7 @@ export function AppShell({ activeHref, title, layout = "feed", children }: AppSh
         variant="tabs"
         className="fixed inset-x-0 bottom-0 z-40 h-16 border-t bg-background/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-md sm:hidden"
       />
+      <NotificationLiveUpdates />
     </div>
   );
 }
