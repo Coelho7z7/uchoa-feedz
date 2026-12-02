@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight, PartyPopper } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { CelebrationListItem } from "@/components/celebrations/celebration-list-item";
 import { buttonVariants } from "@/components/ui/button";
@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils";
 
 const WEEKDAY_LABELS = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
 const MAXIMUM_AVATARS_PER_DAY = 2;
+const MAXIMUM_DOTS_PER_DAY = 3;
 
 const monthTitleFormatter = new Intl.DateTimeFormat("pt-BR", { month: "long", year: "numeric", timeZone: "UTC" });
 const monthNameFormatter = new Intl.DateTimeFormat("pt-BR", { month: "long", timeZone: "UTC" });
@@ -39,12 +40,9 @@ export function CelebrationCalendarGrid({ calendar }: CelebrationCalendarProps) 
   }
 
   return (
-    <section
-      aria-labelledby="calendar-title"
-      className="rounded-2xl bg-background p-3 shadow-xs ring-1 ring-border sm:p-5"
-    >
-      <div className="flex items-center justify-between gap-3 px-1 sm:px-0">
-        <h2 id="calendar-title" className="text-lg font-semibold tracking-tight first-letter:uppercase">
+    <section aria-labelledby="calendar-title" className="border-b px-4 py-3">
+      <div className="flex items-center justify-between gap-3">
+        <h2 id="calendar-title" className="text-lg font-bold tracking-tight first-letter:uppercase">
           {monthTitleFormatter.format(monthStart)}
         </h2>
         <div className="flex items-center gap-1">
@@ -70,10 +68,10 @@ export function CelebrationCalendarGrid({ calendar }: CelebrationCalendarProps) 
         </div>
       </div>
 
-      {/* The month list next to the calendar carries the same information for screen readers. */}
-      <div aria-hidden className="mt-4 grid grid-cols-7 gap-1">
+      {/* The month list below the calendar carries the same information for screen readers. */}
+      <div aria-hidden className="mt-2 grid grid-cols-7 gap-1">
         {WEEKDAY_LABELS.map((weekdayLabel) => (
-          <span key={weekdayLabel} className="px-1.5 pb-1 text-xs text-muted-foreground sm:px-2">
+          <span key={weekdayLabel} className="pb-1 text-center text-xs text-muted-foreground">
             {weekdayLabel}
           </span>
         ))}
@@ -85,13 +83,16 @@ export function CelebrationCalendarGrid({ calendar }: CelebrationCalendarProps) 
           const dayCelebrations = celebrationsByDay.get(day) ?? [];
           const hasCelebrations = dayCelebrations.length > 0;
           const isToday = isCurrentMonth && Number(today.slice(8)) === day;
-          const hiddenAvatarCount = dayCelebrations.length - MAXIMUM_AVATARS_PER_DAY;
+          // When a day has more people than fit, the last slot shows how many are left instead of a face.
+          const visibleAvatarCount =
+            dayCelebrations.length > MAXIMUM_AVATARS_PER_DAY ? MAXIMUM_AVATARS_PER_DAY - 1 : dayCelebrations.length;
+          const hiddenAvatarCount = dayCelebrations.length - visibleAvatarCount;
 
           return (
             <div
               key={day}
               className={cn(
-                "flex min-h-14 flex-col items-start gap-1 rounded-lg p-1.5 sm:min-h-24 sm:p-2",
+                "flex min-h-11 flex-col items-center gap-1 rounded-lg p-1 sm:min-h-16",
                 hasCelebrations && "bg-primary/6",
               )}
             >
@@ -106,21 +107,24 @@ export function CelebrationCalendarGrid({ calendar }: CelebrationCalendarProps) 
               </span>
               {hasCelebrations && (
                 <>
-                  <span className="mt-auto flex size-5 items-center justify-center rounded-full bg-primary text-[0.65rem] font-semibold text-primary-foreground sm:hidden">
-                    {dayCelebrations.length}
+                  <span className="flex gap-0.5 sm:hidden">
+                    {dayCelebrations.slice(0, MAXIMUM_DOTS_PER_DAY).map((celebration) => (
+                      <span key={`${celebration.kind}-${celebration.profileId}`} className="size-1.5 rounded-full bg-primary" />
+                    ))}
                   </span>
-                  <span className="mt-auto hidden items-center -space-x-1.5 sm:flex">
-                    {dayCelebrations.slice(0, MAXIMUM_AVATARS_PER_DAY).map((celebration) => (
+                  <span className="hidden items-center gap-0.5 sm:flex">
+                    {dayCelebrations.slice(0, visibleAvatarCount).map((celebration) => (
                       <UserAvatar
                         key={`${celebration.kind}-${celebration.profileId}`}
                         fullName={celebration.fullName}
                         avatarUrl={celebration.avatarUrl}
                         size="sm"
-                        className="ring-2 ring-background"
                       />
                     ))}
                     {hiddenAvatarCount > 0 && (
-                      <span className="pl-2.5 text-xs text-muted-foreground">+{hiddenAvatarCount}</span>
+                      <span className="flex size-6 items-center justify-center rounded-full bg-muted text-[0.65rem] font-semibold text-muted-foreground tabular-nums">
+                        +{hiddenAvatarCount}
+                      </span>
                     )}
                   </span>
                 </>
@@ -133,24 +137,31 @@ export function CelebrationCalendarGrid({ calendar }: CelebrationCalendarProps) 
   );
 }
 
-export function MonthCelebrationList({ calendar }: CelebrationCalendarProps) {
+type MonthCelebrationListProps = CelebrationCalendarProps & {
+  viewerId: string;
+};
+
+export function MonthCelebrationList({ calendar, viewerId }: MonthCelebrationListProps) {
   const monthName = monthNameFormatter.format(getMonthStart(calendar));
 
   return (
-    <section
-      aria-labelledby="month-celebrations-title"
-      className="rounded-2xl bg-background p-4 shadow-xs ring-1 ring-border sm:p-5"
-    >
-      <h2 id="month-celebrations-title" className="flex items-center gap-2 font-semibold">
-        <PartyPopper className="size-4 text-primary" />
+    <section aria-labelledby="month-celebrations-title">
+      <h2 id="month-celebrations-title" className="border-b px-4 py-3 text-lg font-bold tracking-tight">
         Comemorações de {monthName}
       </h2>
       {calendar.celebrations.length === 0 ? (
-        <p className="mt-3 text-sm text-muted-foreground">Nenhum aniversário ou tempo de casa em {monthName}.</p>
+        <p className="px-6 py-14 text-center text-sm text-muted-foreground">
+          Nenhum aniversário ou tempo de casa em {monthName}.
+        </p>
       ) : (
-        <ul className="mt-3 space-y-1">
+        <ul>
           {calendar.celebrations.map((celebration) => (
-            <CelebrationListItem key={`${celebration.kind}-${celebration.profileId}`} celebration={celebration} />
+            <CelebrationListItem
+              key={`${celebration.kind}-${celebration.profileId}`}
+              celebration={celebration}
+              canCongratulate={celebration.profileId !== viewerId}
+              variant="timeline"
+            />
           ))}
         </ul>
       )}
