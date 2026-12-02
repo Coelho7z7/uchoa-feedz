@@ -13,12 +13,18 @@ import { getTodaySummary, type TodayItemKind } from "@/lib/today-summary";
 // Birthdays and work anniversaries already have their own card right below.
 const CELEBRATION_ITEM_KINDS: TodayItemKind[] = ["birthday", "work_anniversary"];
 
-export function AppAside() {
+type AppAsideProps = {
+  isOnMural: boolean;
+};
+
+export function AppAside({ isOnMural }: AppAsideProps) {
   return (
     <>
-      <Suspense fallback={null}>
-        <TodayItems />
-      </Suspense>
+      {isOnMural && (
+        <Suspense fallback={null}>
+          <TodayItems />
+        </Suspense>
+      )}
       <Suspense fallback={<div className="h-20 animate-pulse rounded-2xl bg-muted" />}>
         <MoodCheckin />
       </Suspense>
