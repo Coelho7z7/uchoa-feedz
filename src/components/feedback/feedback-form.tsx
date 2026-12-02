@@ -1,7 +1,7 @@
 "use client";
 
-import { LockKeyhole } from "lucide-react";
-import { useState, useTransition, type FormEvent } from "react";
+import { LockKeyhole, SquarePen } from "lucide-react";
+import { useRef, useState, useTransition, type FormEvent } from "react";
 import { toast } from "sonner";
 import { sendFeedback } from "@/app/feedback/actions";
 import { ColleaguePicker } from "@/components/feed/colleague-picker";
@@ -20,12 +20,37 @@ type FeedbackFormProps = {
 };
 
 export function FeedbackForm({ colleagues, initialRecipient }: FeedbackFormProps) {
+  // A link to someone's feedback (from their profile) arrives with the form already open for that person.
+  const [isOpen, setIsOpen] = useState(initialRecipient !== null);
+  const shouldMoveFocusRef = useRef(false);
   const [recipient, setRecipient] = useState<FeedAuthor | null>(initialRecipient);
   const [kind, setKind] = useState<FeedbackKind>("recognition");
   const [body, setBody] = useState("");
   const [errorMessage, setErrorMessage] = useState<string>();
   const [isSending, startSending] = useTransition();
   const canSend = recipient !== null && body.trim().length > 0 && !isSending;
+
+  function openForm() {
+    shouldMoveFocusRef.current = true;
+    setIsOpen(true);
+  }
+
+  function closeForm() {
+    shouldMoveFocusRef.current = true;
+    setIsOpen(false);
+    setRecipient(null);
+    setKind("recognition");
+    setBody("");
+    setErrorMessage(undefined);
+  }
+
+  function moveFocusTo(element: HTMLElement | null) {
+    if (!element || !shouldMoveFocusRef.current) {
+      return;
+    }
+    shouldMoveFocusRef.current = false;
+    element.focus();
+  }
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -40,22 +65,36 @@ export function FeedbackForm({ colleagues, initialRecipient }: FeedbackFormProps
         return;
       }
       toast.success(`Feedback enviado para ${recipient.full_name.split(" ")[0]}`);
-      setRecipient(null);
-      setKind("recognition");
-      setBody("");
-      setErrorMessage(undefined);
+      closeForm();
     });
   }
 
-  return (
-    <form onSubmit={handleSubmit} className="space-y-4 rounded-2xl bg-background p-4 shadow-xs ring-1 ring-border sm:p-5">
-      <div>
-        <h2 className="font-semibold">Enviar feedback</h2>
-        <p className="mt-1 flex items-center gap-1.5 text-sm text-muted-foreground">
-          <LockKeyhole className="size-3.5 shrink-0" />
-          Só a pessoa vai ler.
-        </p>
+  if (!isOpen) {
+    return (
+      <div className="flex items-center gap-3 border-b px-4 py-2.5">
+        <PrivacyNotice />
+        <Button
+          ref={moveFocusTo}
+          onClick={openForm}
+          aria-label="Novo feedback"
+          size="lg"
+          className="rounded-full px-4 font-bold"
+        >
+          <SquarePen />
+          Novo<span className="max-sm:hidden"> feedback</span>
+        </Button>
       </div>
+    );
+  }
+
+  return (
+    <form
+      aria-label="Novo feedback"
+      ref={(form) => moveFocusTo(form?.querySelector<HTMLElement>("#feedback-recipient") ?? null)}
+      onSubmit={handleSubmit}
+      className="space-y-4 border-b p-4 fade-in-0 duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] motion-safe:animate-in"
+    >
+      <PrivacyNotice />
 
       <div className="space-y-2">
         <Label htmlFor="feedback-recipient">Para quem?</Label>
@@ -109,9 +148,23 @@ export function FeedbackForm({ colleagues, initialRecipient }: FeedbackFormProps
       </div>
 
       <FormError message={errorMessage} />
-      <Button type="submit" disabled={!canSend} className="h-10 w-full">
-        {isSending ? "Enviando..." : "Enviar feedback"}
-      </Button>
+      <div className="flex justify-end gap-2">
+        <Button type="button" variant="ghost" onClick={closeForm} className="h-10 rounded-full px-4">
+          Cancelar
+        </Button>
+        <Button type="submit" disabled={!canSend} className="h-10 rounded-full px-5 font-bold">
+          {isSending ? "Enviando..." : "Enviar feedback"}
+        </Button>
+      </div>
     </form>
+  );
+}
+
+function PrivacyNotice() {
+  return (
+    <p className="flex min-w-0 flex-1 items-center gap-1.5 text-sm text-muted-foreground">
+      <LockKeyhole className="size-3.5 shrink-0" />
+      <span className="truncate">Só quem recebe lê. Nem o RH.</span>
+    </p>
   );
 }

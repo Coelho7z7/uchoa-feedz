@@ -16,21 +16,21 @@ type FeedbackListProps = {
 export function FeedbackList({ feedbacks, box }: FeedbackListProps) {
   if (feedbacks.length === 0) {
     return (
-      <div className="rounded-2xl border border-dashed border-foreground/10 px-6 py-14 text-center">
+      <div className="px-6 py-14 text-center">
         <p className="font-semibold">
           {box === "received" ? "Você ainda não recebeu feedbacks" : "Você ainda não enviou feedbacks"}
         </p>
         <p className="mt-1 text-sm text-muted-foreground">
           {box === "received"
             ? "Quando um colega te mandar um feedback, ele aparece aqui. Só você vê."
-            : "Reconheça alguém ou sugira uma melhoria pelo formulário ao lado."}
+            : "Use o botão Novo feedback para reconhecer alguém ou sugerir uma melhoria."}
         </p>
       </div>
     );
   }
 
   return (
-    <ul className="space-y-3">
+    <ul>
       {feedbacks.map((feedback) => (
         <FeedbackItem key={feedback.id} feedback={feedback} box={box} />
       ))}
@@ -42,12 +42,12 @@ function FeedbackItem({ feedback, box }: { feedback: Feedback; box: FeedbackBox 
   const { icon: KindIcon, chipClassName } = FEEDBACK_KIND_STYLES[feedback.kind];
 
   return (
-    <li className="space-y-3 rounded-2xl bg-background p-4 shadow-xs ring-1 ring-border sm:p-5">
-      <div className="flex items-start gap-3">
-        <Link href={`/people/${feedback.person.id}`} tabIndex={-1} aria-hidden className="shrink-0">
-          <UserAvatar fullName={feedback.person.full_name} avatarUrl={feedback.person.avatar_url} size="lg" />
-        </Link>
-        <div className="min-w-0 flex-1">
+    <li className="flex gap-3 border-b px-4 pt-3 pb-2">
+      <Link href={`/people/${feedback.person.id}`} tabIndex={-1} aria-hidden className="shrink-0">
+        <UserAvatar fullName={feedback.person.full_name} avatarUrl={feedback.person.avatar_url} size="lg" />
+      </Link>
+      <div className="min-w-0 flex-1 space-y-2">
+        <div>
           <p className="flex min-w-0 items-center gap-1.5 font-semibold">
             {box === "sent" && <span className="shrink-0 font-normal text-muted-foreground">Para</span>}
             <Link
@@ -58,29 +58,29 @@ function FeedbackItem({ feedback, box }: { feedback: Feedback; box: FeedbackBox 
             </Link>
             <DepartmentBadge department={feedback.person.department} isLinked />
           </p>
-          <p className="truncate text-sm text-muted-foreground">
+          <p className="flex items-center gap-2 text-sm text-muted-foreground">
             <RelativeTime isoDate={feedback.createdAt} />
+            <span
+              className={cn(
+                "inline-flex h-6 shrink-0 items-center gap-1 rounded-full px-2 text-xs font-medium",
+                chipClassName,
+              )}
+            >
+              <KindIcon className="size-3.5" />
+              {getFeedbackKindLabel(feedback.kind)}
+            </span>
           </p>
         </div>
-        <span
-          className={cn(
-            "inline-flex h-7 shrink-0 items-center gap-1.5 rounded-full px-2.5 text-xs font-medium",
-            chipClassName,
-          )}
-        >
-          <KindIcon className="size-3.5" />
-          {getFeedbackKindLabel(feedback.kind)}
-        </span>
+        <p className="text-[0.95rem] leading-relaxed break-words whitespace-pre-wrap">{feedback.body}</p>
+        {feedback.replies.length > 0 && (
+          <ul aria-label="Respostas" className="space-y-3 border-t pt-4">
+            {feedback.replies.map((reply) => (
+              <FeedbackReplyItem key={reply.id} reply={reply} />
+            ))}
+          </ul>
+        )}
+        <FeedbackReplyForm feedbackId={feedback.id} />
       </div>
-      <p className="text-[0.95rem] leading-relaxed break-words whitespace-pre-wrap">{feedback.body}</p>
-      {feedback.replies.length > 0 && (
-        <ul aria-label="Respostas" className="space-y-3 border-t pt-4">
-          {feedback.replies.map((reply) => (
-            <FeedbackReplyItem key={reply.id} reply={reply} />
-          ))}
-        </ul>
-      )}
-      <FeedbackReplyForm feedbackId={feedback.id} />
     </li>
   );
 }

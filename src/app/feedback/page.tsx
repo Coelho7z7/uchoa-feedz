@@ -12,23 +12,40 @@ type FeedbackSearchParams = PageProps<"/feedback">["searchParams"];
 
 export default function FeedbackPage({ searchParams }: PageProps<"/feedback">) {
   return (
-    <AppShell activeHref="/feedback" layout="wide">
-      <main className="flex-1 p-4">
-        <p className="mb-4 text-sm text-muted-foreground">Mensagens privadas entre você e um colega. Ninguém mais vê, nem o RH.</p>
-        <div className="grid items-start gap-4 lg:grid-cols-[360px_minmax(0,1fr)] lg:gap-6">
-          <div className="lg:sticky lg:top-18">
-            <Suspense fallback={<div className="h-96 animate-pulse rounded-2xl bg-muted" />}>
-              <FeedbackFormWithColleagues searchParams={searchParams} />
-            </Suspense>
-          </div>
-          <div className="min-w-0 space-y-4">
-            <Suspense fallback={<FeedSkeleton />}>
-              <FeedbackInbox searchParams={searchParams} />
-            </Suspense>
-          </div>
-        </div>
+    <AppShell activeHref="/feedback">
+      <main className="flex-1">
+        <Suspense fallback={<div className="h-16 border-b pointer-coarse:h-19" />}>
+          <FeedbackBoxTabs searchParams={searchParams} />
+        </Suspense>
+        <Suspense fallback={<div className="h-14 border-b pointer-coarse:h-16" />}>
+          <FeedbackFormWithColleagues searchParams={searchParams} />
+        </Suspense>
+        <Suspense fallback={<FeedSkeleton />}>
+          <FeedbackInbox searchParams={searchParams} />
+        </Suspense>
       </main>
     </AppShell>
+  );
+}
+
+async function getActiveBox(searchParams: FeedbackSearchParams): Promise<FeedbackBox> {
+  const { box } = await searchParams;
+  return box === "sent" ? "sent" : "received";
+}
+
+async function FeedbackBoxTabs({ searchParams }: { searchParams: FeedbackSearchParams }) {
+  const activeBox = await getActiveBox(searchParams);
+
+  return (
+    <div className="border-b px-4 py-3">
+      <LinkTabs
+        label="Caixa de feedbacks"
+        tabs={[
+          { href: "/feedback", label: "Recebidos", isActive: activeBox === "received" },
+          { href: "/feedback?box=sent", label: "Enviados", isActive: activeBox === "sent" },
+        ]}
+      />
+    </div>
   );
 }
 
@@ -41,20 +58,8 @@ async function FeedbackFormWithColleagues({ searchParams }: { searchParams: Feed
 }
 
 async function FeedbackInbox({ searchParams }: { searchParams: FeedbackSearchParams }) {
-  const { box } = await searchParams;
-  const activeBox: FeedbackBox = box === "sent" ? "sent" : "received";
+  const activeBox = await getActiveBox(searchParams);
   const feedbacks = await getFeedbacks(await getCurrentUserId(), activeBox);
 
-  return (
-    <>
-      <LinkTabs
-        label="Caixa de feedbacks"
-        tabs={[
-          { href: "/feedback", label: "Recebidos", isActive: activeBox === "received" },
-          { href: "/feedback?box=sent", label: "Enviados", isActive: activeBox === "sent" },
-        ]}
-      />
-      <FeedbackList feedbacks={feedbacks} box={activeBox} />
-    </>
-  );
+  return <FeedbackList feedbacks={feedbacks} box={activeBox} />;
 }
