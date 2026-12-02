@@ -1,8 +1,6 @@
 import { Suspense } from "react";
-import { NotificationBell } from "@/components/notification-bell";
 import { UserMenu } from "@/components/user-menu";
-import { getCurrentProfile, getCurrentUserId } from "@/lib/auth";
-import { getNotificationInbox } from "@/lib/notifications";
+import { getCurrentProfile } from "@/lib/auth";
 
 type AppTopBarProps = {
   title: string;
@@ -17,19 +15,8 @@ export function AppTopBar({ title }: AppTopBarProps) {
         </Suspense>
       </div>
       <h1 className="min-w-0 truncate text-xl font-bold tracking-tight">{title}</h1>
-      <div className="ml-auto">
-        <Suspense fallback={<div className="size-10" />}>
-          <CurrentUserNotifications />
-        </Suspense>
-      </div>
     </header>
   );
-}
-
-async function CurrentUserNotifications() {
-  const viewerId = await getCurrentUserId();
-  const inbox = await getNotificationInbox(viewerId);
-  return <NotificationBell viewerId={viewerId} inbox={inbox} />;
 }
 
 async function CurrentUserAvatarMenu() {
