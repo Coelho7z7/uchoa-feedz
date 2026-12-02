@@ -5,7 +5,7 @@ import { AppShell } from "@/components/app-shell";
 import { PostCard } from "@/components/feed/post-card";
 import { BadgeCollection } from "@/components/people/badge-collection";
 import { PersonCard } from "@/components/people/person-card";
-import { getCurrentProfile } from "@/lib/auth";
+import { getCurrentProfile, getCurrentUserId } from "@/lib/auth";
 import { getPersonBadges } from "@/lib/badges";
 import { getFeedPosts } from "@/lib/feed";
 import { getPersonProfile, getReceivedPraiseCounts } from "@/lib/people";
@@ -30,11 +30,12 @@ async function PersonProfileContent({ personId }: { personId: string }) {
     notFound();
   }
 
-  const viewer = await getCurrentProfile();
-  const [personProfile, praiseCounts, receivedPraise] = await Promise.all([
+  const viewerId = await getCurrentUserId();
+  const [viewer, personProfile, praiseCounts, receivedPraise] = await Promise.all([
+    getCurrentProfile(),
     getPersonProfile(personId),
     getReceivedPraiseCounts(personId),
-    getFeedPosts(viewer.id, { kind: "praise", praisedUserIds: [personId] }),
+    getFeedPosts(viewerId, { kind: "praise", praisedUserIds: [personId] }),
   ]);
 
   if (!personProfile) {
@@ -42,7 +43,7 @@ async function PersonProfileContent({ personId }: { personId: string }) {
   }
 
   const badges = await getPersonBadges(personProfile.id, personProfile.hireDate, praiseCounts);
-  const isViewer = personProfile.id === viewer.id;
+  const isViewer = personProfile.id === viewerId;
   const firstName = personProfile.full_name.split(" ")[0];
 
   return (

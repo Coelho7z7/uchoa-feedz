@@ -60,17 +60,24 @@ export function PostCard({ post, viewerIsAdmin, areCommentsInitiallyOpen = false
             <p className="flex min-w-0 items-center gap-1.5 text-[0.9375rem]">
               <Link
                 href={`/people/${post.author.id}`}
-                className="truncate font-bold underline-offset-4 outline-none hover:underline focus-visible:underline"
+                className="min-w-0 truncate font-bold underline-offset-4 outline-none hover:underline focus-visible:underline"
               >
                 {post.author.full_name}
               </Link>
               <DepartmentBadge department={post.author.department} isLinked />
-              <span className="shrink-0 text-muted-foreground">
+              <span className="shrink-0 text-muted-foreground max-sm:hidden">
                 · <RelativeTime isoDate={post.createdAt} />
                 {post.editedAt && <span> · editado</span>}
               </span>
             </p>
-            {post.author.job_title && <p className="truncate text-sm text-muted-foreground">{post.author.job_title}</p>}
+            <p className="truncate text-sm text-muted-foreground">
+              {post.author.job_title}
+              <span className="sm:hidden">
+                {post.author.job_title && " · "}
+                <RelativeTime isoDate={post.createdAt} />
+                {post.editedAt && " · editado"}
+              </span>
+            </p>
           </div>
           {canDelete && (
             <PostMenu

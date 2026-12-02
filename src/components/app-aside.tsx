@@ -3,7 +3,7 @@ import { CelebrationsCard } from "@/components/celebrations-card";
 import { DepartmentHighlightCard } from "@/components/departments/department-highlight-card";
 import { MoodCheckinCard } from "@/components/mood/mood-checkin-card";
 import { TodaySummary } from "@/components/today-summary";
-import { getCurrentProfile } from "@/lib/auth";
+import { getCurrentUserId } from "@/lib/auth";
 import { getUpcomingCelebrations } from "@/lib/celebrations";
 import { formatCompanyMonth } from "@/lib/company-calendar";
 import { getMonthlyDepartmentRanking } from "@/lib/department-ranking";
@@ -13,12 +13,18 @@ import { getTodaySummary, type TodayItemKind } from "@/lib/today-summary";
 // Birthdays and work anniversaries already have their own card right below.
 const CELEBRATION_ITEM_KINDS: TodayItemKind[] = ["birthday", "work_anniversary"];
 
-export function AppAside() {
+type AppAsideProps = {
+  isOnMural: boolean;
+};
+
+export function AppAside({ isOnMural }: AppAsideProps) {
   return (
     <>
-      <Suspense fallback={null}>
-        <TodayItems />
-      </Suspense>
+      {isOnMural && (
+        <Suspense fallback={null}>
+          <TodayItems />
+        </Suspense>
+      )}
       <Suspense fallback={<div className="h-20 animate-pulse rounded-2xl bg-muted" />}>
         <MoodCheckin />
       </Suspense>
@@ -33,8 +39,7 @@ export function AppAside() {
 }
 
 async function TodayItems() {
-  const profile = await getCurrentProfile();
-  const items = await getTodaySummary(profile.id);
+  const items = await getTodaySummary(await getCurrentUserId());
   const pendingItems = items.filter((item) => !CELEBRATION_ITEM_KINDS.includes(item.kind));
   if (pendingItems.length === 0) {
     return null;
@@ -54,8 +59,7 @@ async function TodayItems() {
 }
 
 async function MoodCheckin() {
-  const profile = await getCurrentProfile();
-  const todayMood = await getTodayMood(profile.id);
+  const todayMood = await getTodayMood(await getCurrentUserId());
   return <MoodCheckinCard todayMood={todayMood} />;
 }
 
@@ -65,6 +69,6 @@ async function DepartmentHighlight() {
 }
 
 async function UpcomingCelebrations() {
-  const [profile, celebrations] = await Promise.all([getCurrentProfile(), getUpcomingCelebrations()]);
-  return <CelebrationsCard celebrations={celebrations} viewerId={profile.id} />;
+  const [viewerId, celebrations] = await Promise.all([getCurrentUserId(), getUpcomingCelebrations()]);
+  return <CelebrationsCard celebrations={celebrations} viewerId={viewerId} />;
 }

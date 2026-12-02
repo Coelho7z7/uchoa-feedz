@@ -229,6 +229,12 @@ export async function deletePost(postId: string): Promise<FormState> {
     return { errorMessage: "Não foi possível excluir a publicação. Tente novamente." };
   }
 
+  // RLS silently skips rows the viewer may not delete, and the post may already be gone.
+  if (deletedPosts.length === 0) {
+    refresh();
+    return { errorMessage: "Essa publicação já foi excluída ou não pode ser excluída por você." };
+  }
+
   const deletedImagePaths = deletedPosts.flatMap((deletedPost) => deletedPost.image_path ?? []);
   if (deletedImagePaths.length > 0) {
     const { error: storageError } = await supabase.storage.from(POST_IMAGES_BUCKET).remove(deletedImagePaths);

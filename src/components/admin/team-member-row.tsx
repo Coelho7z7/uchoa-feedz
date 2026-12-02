@@ -63,9 +63,9 @@ export function TeamMemberRow({ teamMember, isCurrentUser }: TeamMemberRowProps)
           <p className="truncate text-sm text-muted-foreground">{teamMember.email}</p>
         </div>
         {!isEditing && (
-          <Button variant="outline" onClick={() => setIsEditing(true)} className="shrink-0">
+          <Button variant="outline" onClick={() => setIsEditing(true)} className="shrink-0 max-sm:size-11">
             <Pencil />
-            Editar
+            <span className="max-sm:sr-only">Editar</span>
           </Button>
         )}
       </div>

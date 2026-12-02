@@ -9,7 +9,7 @@ import { LoadMorePostsLink } from "@/components/feed/load-more-posts-link";
 import { PostCard } from "@/components/feed/post-card";
 import { MoodCheckinCard } from "@/components/mood/mood-checkin-card";
 import { TodaySummary } from "@/components/today-summary";
-import { getCurrentProfile } from "@/lib/auth";
+import { getCurrentProfile, getCurrentUserId } from "@/lib/auth";
 import { canLoadMorePosts, FEED_PAGE_SIZE, getFeedPosts, parseFeedSize } from "@/lib/feed";
 import { parseFeedSearch } from "@/lib/feed-search";
 import { getTodayMood } from "@/lib/mood-checkins";
@@ -41,8 +41,7 @@ export default function Home({ searchParams }: PageProps<"/">) {
 }
 
 async function TodayItems() {
-  const profile = await getCurrentProfile();
-  const items = await getTodaySummary(profile.id);
+  const items = await getTodaySummary(await getCurrentUserId());
   return (
     <TodaySummary
       items={items}
@@ -53,8 +52,7 @@ async function TodayItems() {
 
 // Phones have no side column, so the check-in shows above the timeline until it is answered.
 async function UnansweredMoodCheckin() {
-  const profile = await getCurrentProfile();
-  const todayMood = await getTodayMood(profile.id);
+  const todayMood = await getTodayMood(await getCurrentUserId());
   if (todayMood) {
     return null;
   }
@@ -97,8 +95,10 @@ async function Feed({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
   const { posts: requestedSize, q: requestedSearch } = await searchParams;
   const feedSize = parseFeedSize(requestedSize);
   const searchQuery = parseFeedSearch(requestedSearch);
-  const profile = await getCurrentProfile();
-  const posts = await getFeedPosts(profile.id, { limit: feedSize, search: searchQuery || undefined });
+  const [profile, posts] = await Promise.all([
+    getCurrentProfile(),
+    getFeedPosts(await getCurrentUserId(), { limit: feedSize, search: searchQuery || undefined }),
+  ]);
   const loadMoreParams = new URLSearchParams({ ...(searchQuery && { q: searchQuery }), posts: String(feedSize + FEED_PAGE_SIZE) });
 
   return (

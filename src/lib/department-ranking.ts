@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { getCompanyMonthStart } from "@/lib/company-calendar";
 import { getDepartmentLabel, type Department } from "@/lib/departments";
 import { createClient } from "@/lib/supabase/server";
@@ -15,7 +16,7 @@ type MonthlyPraiseRow = {
 };
 
 // Ranks by praise per person, so small departments can stand out as much as large ones.
-export async function getMonthlyDepartmentRanking(): Promise<DepartmentRankingEntry[]> {
+export const getMonthlyDepartmentRanking = cache(async (): Promise<DepartmentRankingEntry[]> => {
   const supabase = await createClient();
   const [praiseResult, peopleResult] = await Promise.all([
     supabase
@@ -63,4 +64,4 @@ export async function getMonthlyDepartmentRanking(): Promise<DepartmentRankingEn
         second.praiseCount - first.praiseCount ||
         getDepartmentLabel(first.department).localeCompare(getDepartmentLabel(second.department)),
     );
-}
+});
