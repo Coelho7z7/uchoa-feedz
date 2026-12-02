@@ -9,7 +9,7 @@ type CurrentUserComposerProps = {
 };
 
 export async function CurrentUserComposer({ searchParams }: CurrentUserComposerProps) {
-  const [profile, colleagues, { congratulate: congratulatedId, praise: praisedId }] = await Promise.all([
+  const [profile, colleagues, { congratulate: congratulatedId, welcome: welcomedId, praise: praisedId }] = await Promise.all([
     getCurrentProfile(),
     getColleagues(await getCurrentUserId()),
     searchParams,
@@ -19,19 +19,27 @@ export async function CurrentUserComposer({ searchParams }: CurrentUserComposerP
     value !== profile.department && colleagues.some((colleague) => colleague.department === value) ? [value] : [],
   );
   const congratulatedColleague = colleagues.find((colleague) => colleague.id === congratulatedId) ?? null;
+  const welcomedColleague = colleagues.find((colleague) => colleague.id === welcomedId) ?? null;
+  const greetedColleague = congratulatedColleague ?? welcomedColleague;
+  const greetingMessage = congratulatedColleague
+    ? `Parabéns, @${congratulatedColleague.full_name}! 🎉 `
+    : welcomedColleague
+      ? `Boas-vindas à equipe, @${welcomedColleague.full_name}! 👋 `
+      : "";
   const praisedColleague = colleagues.find((colleague) => colleague.id === praisedId) ?? null;
 
   return (
     <PostComposer
-      // A new person to congratulate or praise opens a fresh composer already filled in for them.
-      key={congratulatedColleague?.id ?? praisedColleague?.id}
+      // A new person to greet or praise opens a fresh composer already filled in for them.
+      key={greetedColleague?.id ?? praisedColleague?.id}
       currentUserId={profile.id}
       fullName={profile.full_name}
       avatarUrl={profile.avatar_url}
       colleagues={colleagues}
       departments={praisableDepartments}
       isAdmin={profile.role === "admin"}
-      congratulatedColleague={congratulatedColleague}
+      greetedColleague={greetedColleague}
+      greetingMessage={greetingMessage}
       initialPraisedColleague={praisedColleague}
       greeting={getCompanyGreeting()}
     />
