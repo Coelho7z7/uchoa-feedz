@@ -141,8 +141,8 @@ function LockedBadgeRow({ badge }: { badge: Badge }) {
         <BadgeIcon className="size-4" />
       </span>
       <div className="min-w-0 flex-1">
-        <p className="truncate text-sm font-medium">{badge.name}</p>
-        <p className="truncate text-xs text-muted-foreground">{badge.description}</p>
+        <p className="line-clamp-2 text-sm font-medium">{badge.name}</p>
+        <p className="line-clamp-2 text-xs text-muted-foreground">{badge.description}</p>
       </div>
       <div className="flex shrink-0 items-center gap-2">
         <div
