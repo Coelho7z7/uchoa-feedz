@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { AppShell } from "@/components/app-shell";
 import { PeopleDirectory } from "@/components/people/people-directory";
-import { getCurrentProfile } from "@/lib/auth";
+import { getCurrentUserId } from "@/lib/auth";
 import { getPeople } from "@/lib/people";
 
 export default function PeoplePage() {
@@ -17,8 +17,8 @@ export default function PeoplePage() {
 }
 
 async function People() {
-  const [profile, people] = await Promise.all([getCurrentProfile(), getPeople()]);
-  return <PeopleDirectory people={people} currentUserId={profile.id} />;
+  const [viewerId, people] = await Promise.all([getCurrentUserId(), getPeople()]);
+  return <PeopleDirectory people={people} currentUserId={viewerId} />;
 }
 
 function PeopleSkeleton() {

@@ -3,7 +3,7 @@ import { CelebrationsCard } from "@/components/celebrations-card";
 import { DepartmentHighlightCard } from "@/components/departments/department-highlight-card";
 import { MoodCheckinCard } from "@/components/mood/mood-checkin-card";
 import { TodaySummary } from "@/components/today-summary";
-import { getCurrentProfile } from "@/lib/auth";
+import { getCurrentUserId } from "@/lib/auth";
 import { getUpcomingCelebrations } from "@/lib/celebrations";
 import { formatCompanyMonth } from "@/lib/company-calendar";
 import { getMonthlyDepartmentRanking } from "@/lib/department-ranking";
@@ -33,8 +33,7 @@ export function AppAside() {
 }
 
 async function TodayItems() {
-  const profile = await getCurrentProfile();
-  const items = await getTodaySummary(profile.id);
+  const items = await getTodaySummary(await getCurrentUserId());
   const pendingItems = items.filter((item) => !CELEBRATION_ITEM_KINDS.includes(item.kind));
   if (pendingItems.length === 0) {
     return null;
@@ -54,8 +53,7 @@ async function TodayItems() {
 }
 
 async function MoodCheckin() {
-  const profile = await getCurrentProfile();
-  const todayMood = await getTodayMood(profile.id);
+  const todayMood = await getTodayMood(await getCurrentUserId());
   return <MoodCheckinCard todayMood={todayMood} />;
 }
 
@@ -65,6 +63,6 @@ async function DepartmentHighlight() {
 }
 
 async function UpcomingCelebrations() {
-  const [profile, celebrations] = await Promise.all([getCurrentProfile(), getUpcomingCelebrations()]);
-  return <CelebrationsCard celebrations={celebrations} viewerId={profile.id} />;
+  const [viewerId, celebrations] = await Promise.all([getCurrentUserId(), getUpcomingCelebrations()]);
+  return <CelebrationsCard celebrations={celebrations} viewerId={viewerId} />;
 }
