@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canLoadMorePosts, FEED_PAGE_SIZE, parseFeedSize } from "@/lib/feed";
+import { FEED_PAGE_SIZE, parseFeedSize, splitFeedPage } from "@/lib/feed";
 
 describe("parseFeedSize", () => {
   it.each([undefined, "", "abc", "-60", "30.5", "10"])("falls back to one page for %j", (requestedSize) => {
@@ -16,10 +16,19 @@ describe("parseFeedSize", () => {
   });
 });
 
-describe("canLoadMorePosts", () => {
-  it("offers more only when the page came back full and below the maximum", () => {
-    expect(canLoadMorePosts(30, 30)).toBe(true);
-    expect(canLoadMorePosts(30, 12)).toBe(false);
-    expect(canLoadMorePosts(300, 300)).toBe(false);
+describe("splitFeedPage", () => {
+  const fetchPosts = (count: number) => Array.from({ length: count }, (_, index) => index);
+
+  it("offers more only when a post past the page exists, without showing it", () => {
+    expect(splitFeedPage(fetchPosts(31), 30)).toEqual({ posts: fetchPosts(30), canLoadMore: true });
+  });
+
+  it("does not offer more when exactly one page exists", () => {
+    expect(splitFeedPage(fetchPosts(30), 30)).toEqual({ posts: fetchPosts(30), canLoadMore: false });
+    expect(splitFeedPage(fetchPosts(12), 30)).toEqual({ posts: fetchPosts(12), canLoadMore: false });
+  });
+
+  it("never offers more past the maximum", () => {
+    expect(splitFeedPage(fetchPosts(301), 300).canLoadMore).toBe(false);
   });
 });

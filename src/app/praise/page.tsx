@@ -5,7 +5,7 @@ import { FeedSkeleton } from "@/components/feed/feed-skeleton";
 import { LoadMorePostsLink } from "@/components/feed/load-more-posts-link";
 import { PostCard } from "@/components/feed/post-card";
 import { getCurrentProfile, getCurrentUserId } from "@/lib/auth";
-import { canLoadMorePosts, FEED_PAGE_SIZE, getFeedPosts, parseFeedSize } from "@/lib/feed";
+import { FEED_PAGE_SIZE, getFeedPage, parseFeedSize } from "@/lib/feed";
 
 export default function PraisePage({ searchParams }: PageProps<"/praise">) {
   return (
@@ -22,9 +22,9 @@ export default function PraisePage({ searchParams }: PageProps<"/praise">) {
 async function PraiseTimeline({ searchParams }: Pick<PageProps<"/praise">, "searchParams">) {
   const { posts: requestedSize } = await searchParams;
   const feedSize = parseFeedSize(requestedSize);
-  const [profile, posts] = await Promise.all([
+  const [profile, { posts, canLoadMore }] = await Promise.all([
     getCurrentProfile(),
-    getFeedPosts(await getCurrentUserId(), { kind: "praise", limit: feedSize }),
+    getFeedPage(await getCurrentUserId(), feedSize, { kind: "praise" }),
   ]);
 
   if (posts.length === 0) {
@@ -46,7 +46,7 @@ async function PraiseTimeline({ searchParams }: Pick<PageProps<"/praise">, "sear
       {posts.map((post) => (
         <PostCard key={post.id} post={post} viewerIsAdmin={profile.role === "admin"} />
       ))}
-      {canLoadMorePosts(feedSize, posts.length) && (
+      {canLoadMore && (
         <div className="flex justify-center py-4">
           <LoadMorePostsLink href={`/praise?posts=${feedSize + FEED_PAGE_SIZE}`} />
         </div>

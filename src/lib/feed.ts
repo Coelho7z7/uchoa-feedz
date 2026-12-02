@@ -131,8 +131,16 @@ function escapeLikePattern(text: string) {
   return text.replace(/[\\%_]/g, (character) => `\\${character}`);
 }
 
-export function canLoadMorePosts(feedSize: number, loadedPostCount: number) {
-  return loadedPostCount === feedSize && feedSize < MAXIMUM_FEED_SIZE;
+// One post past the page is fetched only to know whether "Carregar mais" would bring anything, and is never shown.
+export function splitFeedPage<Post>(fetchedPosts: Post[], feedSize: number) {
+  return {
+    posts: fetchedPosts.slice(0, feedSize),
+    canLoadMore: fetchedPosts.length > feedSize && feedSize < MAXIMUM_FEED_SIZE,
+  };
+}
+
+export async function getFeedPage(currentUserId: string, feedSize: number, filters: Omit<FeedFilters, "limit"> = {}) {
+  return splitFeedPage(await getFeedPosts(currentUserId, { ...filters, limit: feedSize + 1 }), feedSize);
 }
 
 export async function getFeedPosts(currentUserId: string, filters: FeedFilters = {}): Promise<FeedPost[]> {
