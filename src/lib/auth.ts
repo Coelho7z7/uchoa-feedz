@@ -16,7 +16,7 @@ export type Profile = {
   role: "member" | "admin";
 };
 
-export const getCurrentProfile = cache(async (): Promise<Profile> => {
+export const getCurrentUserId = cache(async (): Promise<string> => {
   const supabase = await createClient();
   const { data: claimsResult } = await supabase.auth.getClaims();
   const userId = claimsResult?.claims.sub;
@@ -25,6 +25,11 @@ export const getCurrentProfile = cache(async (): Promise<Profile> => {
     redirect("/login");
   }
 
+  return userId;
+});
+
+export const getCurrentProfile = cache(async (): Promise<Profile> => {
+  const [supabase, userId] = await Promise.all([createClient(), getCurrentUserId()]);
   const { data: profile, error } = await supabase
     .from("profiles")
     .select("id, full_name, email, job_title, department, avatar_url, role")
