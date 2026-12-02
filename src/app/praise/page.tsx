@@ -4,7 +4,7 @@ import { AppShell } from "@/components/app-shell";
 import { FeedSkeleton } from "@/components/feed/feed-skeleton";
 import { LoadMorePostsLink } from "@/components/feed/load-more-posts-link";
 import { PostCard } from "@/components/feed/post-card";
-import { getCurrentProfile } from "@/lib/auth";
+import { getCurrentProfile, getCurrentUserId } from "@/lib/auth";
 import { canLoadMorePosts, FEED_PAGE_SIZE, getFeedPosts, parseFeedSize } from "@/lib/feed";
 
 export default function PraisePage({ searchParams }: PageProps<"/praise">) {
@@ -22,8 +22,10 @@ export default function PraisePage({ searchParams }: PageProps<"/praise">) {
 async function PraiseTimeline({ searchParams }: Pick<PageProps<"/praise">, "searchParams">) {
   const { posts: requestedSize } = await searchParams;
   const feedSize = parseFeedSize(requestedSize);
-  const profile = await getCurrentProfile();
-  const posts = await getFeedPosts(profile.id, { kind: "praise", limit: feedSize });
+  const [profile, posts] = await Promise.all([
+    getCurrentProfile(),
+    getFeedPosts(await getCurrentUserId(), { kind: "praise", limit: feedSize }),
+  ]);
 
   if (posts.length === 0) {
     return (

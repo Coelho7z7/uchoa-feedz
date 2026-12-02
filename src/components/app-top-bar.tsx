@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { NotificationBell } from "@/components/notification-bell";
 import { UserMenu } from "@/components/user-menu";
-import { getCurrentProfile } from "@/lib/auth";
+import { getCurrentProfile, getCurrentUserId } from "@/lib/auth";
 import { getNotificationInbox } from "@/lib/notifications";
 
 type AppTopBarProps = {
@@ -27,9 +27,9 @@ export function AppTopBar({ title }: AppTopBarProps) {
 }
 
 async function CurrentUserNotifications() {
-  const profile = await getCurrentProfile();
-  const inbox = await getNotificationInbox(profile.id);
-  return <NotificationBell viewerId={profile.id} inbox={inbox} />;
+  const viewerId = await getCurrentUserId();
+  const inbox = await getNotificationInbox(viewerId);
+  return <NotificationBell viewerId={viewerId} inbox={inbox} />;
 }
 
 async function CurrentUserAvatarMenu() {

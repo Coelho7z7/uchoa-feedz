@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { AppShell } from "@/components/app-shell";
 import { NotificationList } from "@/components/notification-list";
-import { getCurrentProfile } from "@/lib/auth";
+import { getCurrentUserId } from "@/lib/auth";
 import { getNotificationInbox } from "@/lib/notifications";
 
 export default function NotificationsPage() {
@@ -17,8 +17,7 @@ export default function NotificationsPage() {
 }
 
 async function Notifications() {
-  const profile = await getCurrentProfile();
-  const { notifications } = await getNotificationInbox(profile.id);
+  const { notifications } = await getNotificationInbox(await getCurrentUserId());
 
   if (notifications.length === 0) {
     return (
