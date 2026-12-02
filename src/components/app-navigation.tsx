@@ -46,24 +46,25 @@ export function AppNavigation({ activeHref, variant, className }: AppNavigationP
           </li>
         ))}
         <Suspense fallback={null}>
-          <ViewerSidebarLinks isAdminActive={activeHref === ADMIN_NAVIGATION_ITEM.href} />
+          <ViewerSidebarLinks activeHref={activeHref} />
         </Suspense>
       </ul>
     </nav>
   );
 }
 
-async function ViewerSidebarLinks({ isAdminActive }: { isAdminActive: boolean }) {
+async function ViewerSidebarLinks({ activeHref }: { activeHref: NavigationHref }) {
   const profile = await getCurrentProfile();
+  const profileNavigationItem = getProfileNavigationItem(profile.id);
 
   return (
     <>
       <li>
-        <SidebarLink navigationItem={getProfileNavigationItem(profile.id)} isActive={false} />
+        <SidebarLink navigationItem={profileNavigationItem} isActive={profileNavigationItem.href === activeHref} />
       </li>
       {profile.role === "admin" && (
         <li>
-          <SidebarLink navigationItem={ADMIN_NAVIGATION_ITEM} isActive={isAdminActive} />
+          <SidebarLink navigationItem={ADMIN_NAVIGATION_ITEM} isActive={ADMIN_NAVIGATION_ITEM.href === activeHref} />
         </li>
       )}
     </>
