@@ -34,7 +34,7 @@ export function AppShell({ activeHref, title, layout = "feed", children }: AppSh
       </div>
       {hasAside && (
         <aside className="sticky top-0 hidden h-dvh w-[22rem] shrink-0 space-y-4 overflow-y-auto px-6 py-3 lg:block">
-          <AppAside isOnMural={activeHref === "/"} />
+          <AppAside isOnMural={activeHref === "/"} isOnCelebrations={activeHref === "/celebrations"} />
         </aside>
       )}
       <ComposeLink
