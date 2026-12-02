@@ -61,7 +61,7 @@ export function ReactionBar({ postId, reactions }: ReactionBarProps) {
             aria-pressed={reactedByMe}
             aria-label={reactorsDescription ? `${label} (${count}): ${reactorsDescription}` : label}
             className={cn(
-              "relative flex h-8 items-center gap-1.5 rounded-full px-2 text-sm tabular-nums transition-[background-color,color,scale] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] outline-none select-none focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-95",
+              "relative flex h-8 items-center gap-1.5 rounded-full px-2 pointer-coarse:h-11 pointer-coarse:min-w-11 pointer-coarse:justify-center text-sm tabular-nums transition-[background-color,color,scale] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] outline-none select-none focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-95",
               reactedByMe ? "bg-primary/10 font-semibold text-primary" : "text-muted-foreground hover:bg-foreground/6",
               "group/reaction",
             )}

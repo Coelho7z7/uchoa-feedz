@@ -56,14 +56,14 @@ export function CelebrationCalendarGrid({ calendar }: CelebrationCalendarProps) 
           <Link
             href={getShiftedMonthHref(calendar, -1)}
             aria-label="Mês anterior"
-            className={buttonVariants({ variant: "ghost", size: "icon" })}
+            className={cn(buttonVariants({ variant: "ghost", size: "icon" }), "pointer-coarse:size-11")}
           >
             <ChevronLeft />
           </Link>
           <Link
             href={getShiftedMonthHref(calendar, 1)}
             aria-label="Próximo mês"
-            className={buttonVariants({ variant: "ghost", size: "icon" })}
+            className={cn(buttonVariants({ variant: "ghost", size: "icon" }), "pointer-coarse:size-11")}
           >
             <ChevronRight />
           </Link>

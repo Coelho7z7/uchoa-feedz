@@ -74,7 +74,7 @@ export function NotificationBell({ viewerId, inbox }: NotificationBellProps) {
     <DropdownMenu onOpenChange={handleOpenChange}>
       <DropdownMenuTrigger
         aria-label={unreadCount > 0 ? `Notificações, ${unreadCount} não lidas` : "Notificações"}
-        className="relative flex size-10 items-center justify-center rounded-full text-muted-foreground transition-colors duration-150 outline-none hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 data-popup-open:bg-muted data-popup-open:text-foreground"
+        className="relative flex size-10 items-center pointer-coarse:size-11 justify-center rounded-full text-muted-foreground transition-colors duration-150 outline-none hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 data-popup-open:bg-muted data-popup-open:text-foreground"
       >
         <Bell className="size-5" />
         {unreadCount > 0 && (

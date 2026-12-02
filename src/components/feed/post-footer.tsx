@@ -42,7 +42,7 @@ export function PostFooter({
           aria-label={describeCommentCount(comments.length)}
           title={describeCommentCount(comments.length)}
           className={cn(
-            "flex h-8 items-center gap-1.5 rounded-full px-2 text-sm tabular-nums transition-colors duration-150 outline-none hover:bg-primary/10 hover:text-primary focus-visible:ring-3 focus-visible:ring-ring/50",
+            "flex h-8 items-center gap-1.5 rounded-full px-2 pointer-coarse:h-11 pointer-coarse:min-w-11 pointer-coarse:justify-center text-sm tabular-nums transition-colors duration-150 outline-none hover:bg-primary/10 hover:text-primary focus-visible:ring-3 focus-visible:ring-ring/50",
             isCommentSectionOpen ? "font-semibold text-primary" : "text-muted-foreground",
           )}
         >
