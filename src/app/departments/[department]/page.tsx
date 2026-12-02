@@ -18,14 +18,17 @@ import { getFeedPosts } from "@/lib/feed";
 
 type DepartmentSearchParams = PageProps<"/departments/[department]">["searchParams"];
 
-export default function DepartmentPage({ params, searchParams }: PageProps<"/departments/[department]">) {
+export default async function DepartmentPage({ params, searchParams }: PageProps<"/departments/[department]">) {
+  const { department } = await params;
+  if (!isDepartment(department)) {
+    notFound();
+  }
+
   return (
     <AppShell activeHref="/departments" title="Setor" layout="wide">
       <main className="flex-1 p-4">
         <Suspense fallback={<DepartmentSkeleton />}>
-          {params.then(({ department }) => (
-            <DepartmentContent department={department} searchParams={searchParams} />
-          ))}
+          <DepartmentContent department={department} searchParams={searchParams} />
         </Suspense>
       </main>
     </AppShell>
@@ -33,15 +36,11 @@ export default function DepartmentPage({ params, searchParams }: PageProps<"/dep
 }
 
 type DepartmentContentProps = {
-  department: string;
+  department: Department;
   searchParams: DepartmentSearchParams;
 };
 
 async function DepartmentContent({ department, searchParams }: DepartmentContentProps) {
-  if (!isDepartment(department)) {
-    notFound();
-  }
-
   const [viewer, team, celebrations] = await Promise.all([
     getCurrentProfile(),
     getDepartmentTeam(department),
