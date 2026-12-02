@@ -2,7 +2,7 @@
 
 import { Award, ImagePlus, ListChecks, Megaphone, PenLine, X } from "lucide-react";
 import Image from "next/image";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
   useEffect,
   useRef,
@@ -91,7 +91,6 @@ type PostComposerProps = {
   departments: Department[];
   isAdmin: boolean;
   congratulatedColleague: FeedAuthor | null;
-  isComposeRequested: boolean;
   greeting: string;
 };
 
@@ -103,10 +102,10 @@ export function PostComposer({
   departments,
   isAdmin,
   congratulatedColleague,
-  isComposeRequested,
   greeting,
 }: PostComposerProps) {
   const router = useRouter();
+  const isComposeRequested = useSearchParams().has("compose");
   const availableModes = COMPOSER_MODES.filter((composerMode) => isAdmin || !composerMode.isAdminOnly);
   const [isExpanded, setIsExpanded] = useState(isComposeRequested || congratulatedColleague !== null);
   const [wasComposeRequested, setWasComposeRequested] = useState(isComposeRequested);
@@ -159,8 +158,8 @@ export function PostComposer({
     }
     const currentUrl = new URL(window.location.href);
     currentUrl.searchParams.delete("compose");
-    router.replace(`${currentUrl.pathname}${currentUrl.search}`, { scroll: false });
-  }, [isComposeRequested, router]);
+    window.history.replaceState(null, "", `${currentUrl.pathname}${currentUrl.search}`);
+  }, [isComposeRequested]);
 
   // The congratulation message is already started, so the caret goes after it, ready to keep writing.
   useEffect(() => {
