@@ -17,7 +17,7 @@ export function PraiseBanner({ praise }: PraiseBannerProps) {
   const ValueIcon = PRAISE_VALUE_ICONS[praise.value];
 
   return (
-    <div className="rounded-xl bg-linear-to-br from-[#2764af] to-[#173f75] p-4 text-white sm:p-5">
+    <div className="rounded-xl bg-linear-to-br from-brand to-brand-deep p-4 text-white sm:p-5">
       {praise.recipient ? (
         <PersonTarget recipient={praise.recipient} />
       ) : (

@@ -2,9 +2,9 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { cn } from "@/lib/utils";
 
 const FALLBACK_TONES = [
-  "from-[#3474c4] to-[#1d4f8f]",
+  "from-brand to-brand-deep",
   "from-sky-600 to-sky-800",
-  "from-[#1f5fa8] to-[#0b2f63]",
+  "from-brand-deep to-brand",
   "from-teal-600 to-teal-800",
   "from-slate-500 to-slate-700",
   "from-cyan-600 to-cyan-800",
