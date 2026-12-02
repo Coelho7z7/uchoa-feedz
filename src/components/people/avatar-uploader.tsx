@@ -56,7 +56,7 @@ export function AvatarUploader({ userId, fullName, avatarUrl }: AvatarUploaderPr
           onClick={() => avatarInputRef.current?.click()}
           disabled={isUploading}
           aria-label={isUploading ? "Enviando foto" : "Trocar foto"}
-          className="absolute -right-1 -bottom-1 flex size-9 items-center justify-center rounded-full bg-primary text-primary-foreground ring-4 ring-background transition-colors duration-150 outline-none hover:bg-primary/85 focus-visible:ring-ring/50 disabled:opacity-80"
+          className="absolute -right-1 -bottom-1 flex size-9 items-center pointer-coarse:size-11 justify-center rounded-full bg-primary text-primary-foreground ring-4 ring-background transition-colors duration-150 outline-none hover:bg-primary/85 focus-visible:ring-ring/50 disabled:opacity-80"
         >
           {isUploading ? <LoaderCircle className="size-4 animate-spin" /> : <Camera className="size-4" />}
         </button>

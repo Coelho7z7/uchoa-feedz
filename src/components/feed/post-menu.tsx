@@ -82,7 +82,7 @@ export function PostMenu({ postId, isPinned, canPin, canEdit, canDelete }: PostM
         <DropdownMenuTrigger
           ref={menuTriggerRef}
           aria-label="Opções da publicação"
-          className="flex size-8 items-center justify-center rounded-full text-muted-foreground transition-colors outline-none hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 data-popup-open:bg-muted"
+          className="flex size-8 items-center pointer-coarse:size-11 justify-center rounded-full text-muted-foreground transition-colors outline-none hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 data-popup-open:bg-muted"
         >
           <Ellipsis className="size-4" />
         </DropdownMenuTrigger>

@@ -70,7 +70,7 @@ type DepartmentBadgeProps = {
 };
 
 const LINKED_BADGE_CLASS_NAME =
-  "outline-none transition-shadow duration-150 hover:ring-2 hover:ring-current/25 focus-visible:ring-3 focus-visible:ring-ring/50";
+  "relative pointer-coarse:after:absolute pointer-coarse:after:-inset-3 outline-none transition-shadow duration-150 hover:ring-2 hover:ring-current/25 focus-visible:ring-3 focus-visible:ring-ring/50";
 
 export function DepartmentBadge({ department, withLabel = false, isLinked = false, className }: DepartmentBadgeProps) {
   if (!department) {
