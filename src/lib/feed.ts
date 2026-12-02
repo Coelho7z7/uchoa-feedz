@@ -126,13 +126,22 @@ export function parseFeedSize(requestedSize: string | string[] | undefined) {
   return Math.min(Math.ceil(size / FEED_PAGE_SIZE) * FEED_PAGE_SIZE, MAXIMUM_FEED_SIZE);
 }
 
-// "%" and "_" are wildcards in ilike, so searching for "50%" must match that literal text.
-function escapeLikePattern(text: string) {
-  return text.replace(/[\\%_]/g, (character) => `\\${character}`);
+// PostgREST turns "*" into a wildcard in ilike with no way to escape it, so the search is a regular expression
+// with every special character escaped, and "conc*laje" or "50%" match only that literal text.
+export function escapeRegexPattern(text: string) {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
-export function canLoadMorePosts(feedSize: number, loadedPostCount: number) {
-  return loadedPostCount === feedSize && feedSize < MAXIMUM_FEED_SIZE;
+// One post past the page is fetched only to know whether "Carregar mais" would bring anything, and is never shown.
+export function splitFeedPage<Post>(fetchedPosts: Post[], feedSize: number) {
+  return {
+    posts: fetchedPosts.slice(0, feedSize),
+    canLoadMore: fetchedPosts.length > feedSize && feedSize < MAXIMUM_FEED_SIZE,
+  };
+}
+
+export async function getFeedPage(currentUserId: string, feedSize: number, filters: Omit<FeedFilters, "limit"> = {}) {
+  return splitFeedPage(await getFeedPosts(currentUserId, { ...filters, limit: feedSize + 1 }), feedSize);
 }
 
 export async function getFeedPosts(currentUserId: string, filters: FeedFilters = {}): Promise<FeedPost[]> {
@@ -169,7 +178,7 @@ export async function getFeedPosts(currentUserId: string, filters: FeedFilters =
   }
 
   if (filters.search) {
-    postsQuery = postsQuery.ilike("body", `%${escapeLikePattern(filters.search)}%`);
+    postsQuery = postsQuery.filter("body", "imatch", escapeRegexPattern(filters.search));
   }
 
   const { data: postRows, error } = await postsQuery

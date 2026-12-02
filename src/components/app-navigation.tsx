@@ -8,8 +8,11 @@ import {
   type NavigationItem,
 } from "@/components/navigation-items";
 import { PhoneMoreMenu } from "@/components/phone-more-menu";
-import { getCurrentProfile } from "@/lib/auth";
+import { getCurrentProfile, getCurrentUserId } from "@/lib/auth";
+import { getUnreadNotificationCount } from "@/lib/notifications";
 import { cn } from "@/lib/utils";
+
+const MAXIMUM_DISPLAYED_UNREAD_COUNT = 9;
 
 type AppNavigationProps = {
   activeHref: NavigationHref;
@@ -24,7 +27,7 @@ export function AppNavigation({ activeHref, variant, className }: AppNavigationP
         <ul className="flex h-full items-stretch">
           {NAVIGATION_ITEMS.filter((navigationItem) => navigationItem.isOnPhoneTabBar).map((navigationItem) => (
             <li key={navigationItem.href} className="flex-1">
-              <TabLink navigationItem={navigationItem} isActive={navigationItem.href === activeHref} />
+              <NavigationLink variant="tabs" navigationItem={navigationItem} isActive={navigationItem.href === activeHref} />
             </li>
           ))}
           <li className="flex-1">
@@ -42,28 +45,33 @@ export function AppNavigation({ activeHref, variant, className }: AppNavigationP
       <ul className="space-y-0.5">
         {NAVIGATION_ITEMS.map((navigationItem) => (
           <li key={navigationItem.href}>
-            <SidebarLink navigationItem={navigationItem} isActive={navigationItem.href === activeHref} />
+            <NavigationLink
+              variant="sidebar"
+              navigationItem={navigationItem}
+              isActive={navigationItem.href === activeHref}
+            />
           </li>
         ))}
         <Suspense fallback={null}>
-          <ViewerSidebarLinks isAdminActive={activeHref === ADMIN_NAVIGATION_ITEM.href} />
+          <ViewerSidebarLinks activeHref={activeHref} />
         </Suspense>
       </ul>
     </nav>
   );
 }
 
-async function ViewerSidebarLinks({ isAdminActive }: { isAdminActive: boolean }) {
+async function ViewerSidebarLinks({ activeHref }: { activeHref: NavigationHref }) {
   const profile = await getCurrentProfile();
+  const profileNavigationItem = getProfileNavigationItem(profile.id);
 
   return (
     <>
       <li>
-        <SidebarLink navigationItem={getProfileNavigationItem(profile.id)} isActive={false} />
+        <SidebarLink navigationItem={profileNavigationItem} isActive={profileNavigationItem.href === activeHref} />
       </li>
       {profile.role === "admin" && (
         <li>
-          <SidebarLink navigationItem={ADMIN_NAVIGATION_ITEM} isActive={isAdminActive} />
+          <SidebarLink navigationItem={ADMIN_NAVIGATION_ITEM} isActive={ADMIN_NAVIGATION_ITEM.href === activeHref} />
         </li>
       )}
     </>
@@ -78,33 +86,79 @@ async function ViewerPhoneMoreMenu({ activeHref }: { activeHref: NavigationHref 
 type NavigationLinkProps = {
   navigationItem: NavigationItem;
   isActive: boolean;
+  unreadCount?: number;
 };
 
-function TabLink({ navigationItem, isActive }: NavigationLinkProps) {
+function NavigationLink({ variant, ...linkProps }: NavigationLinkProps & { variant: AppNavigationProps["variant"] }) {
+  const VariantLink = variant === "sidebar" ? SidebarLink : TabLink;
+  if (linkProps.navigationItem.href !== "/notifications") {
+    return <VariantLink {...linkProps} />;
+  }
+
+  return (
+    <Suspense fallback={<VariantLink {...linkProps} />}>
+      <ViewerNotificationsLink VariantLink={VariantLink} {...linkProps} />
+    </Suspense>
+  );
+}
+
+async function ViewerNotificationsLink({
+  VariantLink,
+  ...linkProps
+}: NavigationLinkProps & { VariantLink: typeof SidebarLink }) {
+  const unreadCount = await getUnreadNotificationCount(await getCurrentUserId());
+  return <VariantLink {...linkProps} unreadCount={unreadCount} />;
+}
+
+function getAccessibleLabel(label: string, unreadCount = 0) {
+  return unreadCount > 0 ? `${label}, ${unreadCount} não lidas` : undefined;
+}
+
+function UnreadBadge({ unreadCount = 0 }: { unreadCount?: number }) {
+  if (unreadCount === 0) {
+    return null;
+  }
+
+  return (
+    <span
+      aria-hidden
+      className="absolute -top-1.5 -right-2 flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-primary px-1 text-[0.65rem] leading-none font-bold text-primary-foreground tabular-nums ring-2 ring-background"
+    >
+      {unreadCount > MAXIMUM_DISPLAYED_UNREAD_COUNT ? `${MAXIMUM_DISPLAYED_UNREAD_COUNT}+` : unreadCount}
+    </span>
+  );
+}
+
+function TabLink({ navigationItem, isActive, unreadCount }: NavigationLinkProps) {
   const { href, label, icon: LinkIcon } = navigationItem;
 
   return (
     <Link
       href={href}
+      aria-label={getAccessibleLabel(label, unreadCount)}
       aria-current={isActive ? "page" : undefined}
       className={cn(
         "flex h-full flex-col items-center justify-center gap-0.5 text-[0.6875rem] outline-none focus-visible:bg-muted",
         isActive ? "font-semibold text-foreground" : "text-muted-foreground",
       )}
     >
-      <LinkIcon className="size-6" strokeWidth={isActive ? 2.4 : 1.8} />
+      <span className="relative">
+        <LinkIcon className="size-6" strokeWidth={isActive ? 2.4 : 1.8} />
+        <UnreadBadge unreadCount={unreadCount} />
+      </span>
       {label}
     </Link>
   );
 }
 
-function SidebarLink({ navigationItem, isActive }: NavigationLinkProps) {
+function SidebarLink({ navigationItem, isActive, unreadCount }: NavigationLinkProps) {
   const { href, label, icon: LinkIcon } = navigationItem;
 
   return (
     <Link
       href={href}
       title={label}
+      aria-label={getAccessibleLabel(label, unreadCount)}
       aria-current={isActive ? "page" : undefined}
       className="group/navigation flex outline-none max-xl:justify-center"
     >
@@ -114,7 +168,10 @@ function SidebarLink({ navigationItem, isActive }: NavigationLinkProps) {
           isActive ? "font-bold" : "font-normal",
         )}
       >
-        <LinkIcon className="size-6 shrink-0" strokeWidth={isActive ? 2.4 : 1.8} />
+        <span className="relative shrink-0">
+          <LinkIcon className="size-6" strokeWidth={isActive ? 2.4 : 1.8} />
+          <UnreadBadge unreadCount={unreadCount} />
+        </span>
         <span className="max-xl:sr-only">{label}</span>
       </span>
     </Link>

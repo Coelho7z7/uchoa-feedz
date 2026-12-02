@@ -15,7 +15,12 @@ import { getTeamMembers } from "@/lib/team";
 
 type AdminSearchParams = PageProps<"/admin">["searchParams"];
 
-export default function AdminPage({ searchParams }: PageProps<"/admin">) {
+export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
+  const profile = await getCurrentProfile();
+  if (profile.role !== "admin") {
+    notFound();
+  }
+
   return (
     <AppShell activeHref="/admin" title="Painel do RH" layout="wide">
       <main className="flex-1 p-4">
@@ -28,12 +33,7 @@ export default function AdminPage({ searchParams }: PageProps<"/admin">) {
 }
 
 async function Team({ searchParams }: { searchParams: AdminSearchParams }) {
-  const profile = await getCurrentProfile();
-  if (profile.role !== "admin") {
-    notFound();
-  }
-
-  const [teamMembers, { section }] = await Promise.all([getTeamMembers(), searchParams]);
+  const [profile, teamMembers, { section }] = await Promise.all([getCurrentProfile(), getTeamMembers(), searchParams]);
   const isTeamSection = section === "team";
 
   return (
@@ -57,7 +57,7 @@ async function Team({ searchParams }: { searchParams: AdminSearchParams }) {
           <Suspense fallback={<div className="h-96 animate-pulse rounded-2xl bg-muted" />}>
             <Insights
               searchParams={searchParams}
-              signedInPeopleCount={teamMembers.filter((teamMember) => teamMember.has_signed_in).length}
+              teamSize={teamMembers.length}
             />
           </Suspense>
           <Suspense fallback={<div className="h-48 animate-pulse rounded-2xl bg-muted" />}>
@@ -71,15 +71,15 @@ async function Team({ searchParams }: { searchParams: AdminSearchParams }) {
 
 async function Insights({
   searchParams,
-  signedInPeopleCount,
+  teamSize,
 }: {
   searchParams: AdminSearchParams;
-  signedInPeopleCount: number;
+  teamSize: number;
 }) {
   const { weeks } = await searchParams;
   const weekCount = parseInsightWeekCount(weeks);
   const insights = await getHrInsights(weekCount);
-  return <HrInsightsSection insights={insights} weekCount={weekCount} signedInPeopleCount={signedInPeopleCount} />;
+  return <HrInsightsSection insights={insights} weekCount={weekCount} teamSize={teamSize} />;
 }
 
 async function MoodSummary() {

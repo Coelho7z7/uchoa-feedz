@@ -2,7 +2,7 @@
 
 import { refresh } from "next/cache";
 import type { FormState } from "@/app/auth/actions";
-import { getCurrentProfile, MAXIMUM_NAME_LENGTH } from "@/lib/auth";
+import { cleanFullName, getCurrentProfile, MAXIMUM_NAME_LENGTH } from "@/lib/auth";
 import { isDepartment } from "@/lib/departments";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
@@ -36,7 +36,7 @@ export async function updateTeamMember(
   _previousState: FormState,
   formData: FormData,
 ): Promise<FormState> {
-  const fullName = readOptionalText(formData, "fullName");
+  const fullName = cleanFullName(String(formData.get("fullName") ?? ""));
   const jobTitle = readOptionalText(formData, "jobTitle");
   const department = readOptionalText(formData, "department");
   const role = formData.get("role");
@@ -92,7 +92,7 @@ export async function invitePerson(_previousState: InviteFormState, formData: Fo
   }
 
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
-  const fullName = readOptionalText(formData, "fullName");
+  const fullName = cleanFullName(String(formData.get("fullName") ?? ""));
 
   if (!EMAIL_PATTERN.test(email)) {
     return { status: "error", message: "Informe um e-mail válido." };

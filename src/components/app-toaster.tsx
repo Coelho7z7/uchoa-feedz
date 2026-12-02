@@ -10,7 +10,6 @@ export function AppToaster() {
   return (
     <Toaster
       position="bottom-right"
-      // Phones keep a tab bar and the floating Publicar button along the bottom edge, so toasts open above both.
       mobileOffset={{ bottom: "calc(8.5rem + 12px)" }}
       theme={themePreference}
       icons={{

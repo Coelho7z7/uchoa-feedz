@@ -1,6 +1,6 @@
 "use client";
 
-import { Award, ImagePlus, ListChecks, Megaphone, PenLine, X } from "lucide-react";
+import { Award, ImagePlus, ListChecks, Megaphone, X } from "lucide-react";
 import Image from "next/image";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
@@ -35,9 +35,6 @@ import { cn } from "@/lib/utils";
 const COMPOSER_MODES = [
   {
     mode: "post",
-    label: "Publicação",
-    icon: PenLine,
-    isAdminOnly: false,
     bodyLabel: "Nova publicação",
     placeholder: "Compartilhe uma novidade ou uma conquista",
     submitLabel: "Publicar",
@@ -73,6 +70,9 @@ const COMPOSER_MODES = [
 
 type ComposerMode = (typeof COMPOSER_MODES)[number]["mode"];
 
+const TOOLBAR_BUTTON_CLASS_NAME =
+  "flex min-h-11 flex-col items-center justify-center gap-0.5 rounded-xl px-2 text-xs font-medium text-primary transition-colors duration-150 outline-none hover:bg-primary/10 focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-pressed:bg-primary/10 sm:min-h-9 sm:flex-row sm:gap-1.5 sm:rounded-full sm:px-2.5 sm:text-sm sm:pointer-coarse:min-h-11";
+
 const PRAISE_TARGET_KINDS = [
   { kind: "person", label: "Pessoa" },
   { kind: "department", label: "Setor" },
@@ -90,7 +90,9 @@ type PostComposerProps = {
   colleagues: FeedAuthor[];
   departments: Department[];
   isAdmin: boolean;
-  congratulatedColleague: FeedAuthor | null;
+  greetedColleague: FeedAuthor | null;
+  greetingMessage: string;
+  initialPraisedColleague: FeedAuthor | null;
   greeting: string;
 };
 
@@ -101,13 +103,20 @@ export function PostComposer({
   colleagues,
   departments,
   isAdmin,
-  congratulatedColleague,
+  greetedColleague,
+  greetingMessage,
+  initialPraisedColleague,
   greeting,
 }: PostComposerProps) {
   const router = useRouter();
   const isComposeRequested = useSearchParams().has("compose");
-  const availableModes = COMPOSER_MODES.filter((composerMode) => isAdmin || !composerMode.isAdminOnly);
-  const [isExpanded, setIsExpanded] = useState(isComposeRequested || congratulatedColleague !== null);
+  // A plain post is what the composer writes when no other kind is picked, so it has no button of its own.
+  const toolbarModes = COMPOSER_MODES.flatMap((composerMode) =>
+    composerMode.mode === "post" || (composerMode.isAdminOnly && !isAdmin) ? [] : [composerMode],
+  );
+  const [isExpanded, setIsExpanded] = useState(
+    isComposeRequested || greetedColleague !== null || initialPraisedColleague !== null,
+  );
   const [wasComposeRequested, setWasComposeRequested] = useState(isComposeRequested);
   // The "Publicar" links open the composer without discarding what is already written.
   if (isComposeRequested !== wasComposeRequested) {
@@ -116,13 +125,11 @@ export function PostComposer({
       setIsExpanded(true);
     }
   }
-  const [mode, setMode] = useState<ComposerMode>("post");
+  const [mode, setMode] = useState<ComposerMode>(initialPraisedColleague ? "praise" : "post");
   const activeMode = COMPOSER_MODES.find((composerMode) => composerMode.mode === mode) ?? COMPOSER_MODES[0];
-  const [postBody, setPostBody] = useState(
-    congratulatedColleague ? `Parabéns, @${congratulatedColleague.full_name}! 🎉 ` : "",
-  );
+  const [postBody, setPostBody] = useState(greetingMessage);
   const [praiseTargetKind, setPraiseTargetKind] = useState<PraiseTarget["kind"]>("person");
-  const [praisedColleague, setPraisedColleague] = useState<FeedAuthor | null>(null);
+  const [praisedColleague, setPraisedColleague] = useState(initialPraisedColleague);
   const [praisedDepartment, setPraisedDepartment] = useState<Department | null>(null);
   const [praiseValue, setPraiseValue] = useState<PraiseValue | null>(null);
   const [pollOptions, setPollOptions] = useState(["", ""]);
@@ -161,9 +168,9 @@ export function PostComposer({
     window.history.replaceState(null, "", `${currentUrl.pathname}${currentUrl.search}`);
   }, [isComposeRequested]);
 
-  // The congratulation message is already started, so the caret goes after it, ready to keep writing.
+  // The greeting is already started, so the caret goes after it, ready to keep writing.
   useEffect(() => {
-    if (!congratulatedColleague) {
+    if (!greetedColleague) {
       return;
     }
     const bodyField = document.getElementById("new-post-body");
@@ -171,11 +178,15 @@ export function PostComposer({
       bodyField.focus();
       bodyField.setSelectionRange(bodyField.value.length, bodyField.value.length);
     }
-  }, [congratulatedColleague]);
+  }, [greetedColleague]);
 
   function expandComposer(nextMode: ComposerMode = "post") {
     setMode(nextMode);
     setIsExpanded(true);
+  }
+
+  function toggleMode(toolbarMode: ComposerMode) {
+    expandComposer(mode === toolbarMode ? "post" : toolbarMode);
   }
 
   function resetComposer() {
@@ -190,12 +201,12 @@ export function PostComposer({
     setErrorMessage(undefined);
     setMode("post");
     setIsExpanded(false);
-    if (congratulatedColleague) {
+    if (greetedColleague || initialPraisedColleague) {
       router.replace("/", { scroll: false });
     }
   }
 
-  function handleImageChange(event: ChangeEvent<HTMLInputElement>) {
+  async function handleImageChange(event: ChangeEvent<HTMLInputElement>) {
     const image = event.target.files?.[0];
     event.target.value = "";
     if (!image) {
@@ -203,7 +214,7 @@ export function PostComposer({
     }
 
     setIsExpanded(true);
-    const imageProblem = describePostImageProblem(image);
+    const imageProblem = await describePostImageProblem(image);
     if (imageProblem) {
       setErrorMessage(imageProblem);
       return;
@@ -285,16 +296,39 @@ export function PostComposer({
     }
   }
 
-  const imageInput = (
-    <input
-      ref={imageInputRef}
-      type="file"
-      accept={ALLOWED_POST_IMAGE_TYPES.join(",")}
-      onChange={handleImageChange}
-      className="sr-only"
-      tabIndex={-1}
-      aria-hidden
-    />
+  const toolbar = (
+    <div className="-ml-2 flex items-center gap-1">
+      {toolbarModes.map(({ mode: toolbarMode, label, icon: ModeIcon }) => (
+        <button
+          key={toolbarMode}
+          type="button"
+          onClick={() => toggleMode(toolbarMode)}
+          aria-pressed={mode === toolbarMode}
+          className={TOOLBAR_BUTTON_CLASS_NAME}
+        >
+          <ModeIcon className="size-4" />
+          {label}
+        </button>
+      ))}
+      <button
+        type="button"
+        onClick={() => imageInputRef.current?.click()}
+        disabled={isPoll}
+        className={TOOLBAR_BUTTON_CLASS_NAME}
+      >
+        <ImagePlus className="size-4" />
+        Foto
+      </button>
+      <input
+        ref={imageInputRef}
+        type="file"
+        accept={ALLOWED_POST_IMAGE_TYPES.join(",")}
+        onChange={handleImageChange}
+        className="sr-only"
+        tabIndex={-1}
+        aria-hidden
+      />
+    </div>
   );
 
   if (!isExpanded) {
@@ -315,36 +349,7 @@ export function PostComposer({
           >
             {greeting}, {firstName}! O que há de novo?
           </button>
-          <div className="mt-1 flex items-center gap-1 border-t pt-2">
-            <Button
-              type="button"
-              variant="ghost"
-              onClick={() => expandComposer("praise")}
-              className="-ml-2 h-9 rounded-full px-2.5 text-primary hover:bg-primary/10 hover:text-primary"
-            >
-              <Award />
-              <span className="sr-only sm:not-sr-only">Elogio</span>
-            </Button>
-            <Button
-              type="button"
-              variant="ghost"
-              onClick={() => expandComposer("poll")}
-              className="h-9 rounded-full px-2.5 text-primary hover:bg-primary/10 hover:text-primary"
-            >
-              <ListChecks />
-              <span className="sr-only sm:not-sr-only">Enquete</span>
-            </Button>
-            <Button
-              type="button"
-              variant="ghost"
-              onClick={() => imageInputRef.current?.click()}
-              className="h-9 rounded-full px-2.5 text-primary hover:bg-primary/10 hover:text-primary"
-            >
-              <ImagePlus />
-              <span className="sr-only sm:not-sr-only">Foto</span>
-            </Button>
-          </div>
-          {imageInput}
+          <div className="mt-1 border-t pt-2">{toolbar}</div>
         </div>
       </div>
     );
@@ -355,28 +360,6 @@ export function PostComposer({
       onSubmit={handleSubmit}
       className="space-y-4 border-b p-4 animate-in fade-in-0 duration-200 ease-[cubic-bezier(0.23,1,0.32,1)]"
     >
-      {availableModes.length > 1 && (
-        <div role="group" aria-label="Tipo de publicação" className="inline-flex rounded-full bg-canvas p-1">
-          {availableModes.map(({ mode: composerMode, label, icon: ModeIcon }) => (
-            <button
-              key={composerMode}
-              type="button"
-              onClick={() => setMode(composerMode)}
-              aria-pressed={mode === composerMode}
-              className={cn(
-                "flex h-8 items-center gap-1.5 rounded-full px-3.5 text-sm font-medium transition-[background-color,color,box-shadow] duration-150 outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
-                mode === composerMode
-                  ? "bg-background text-foreground shadow-xs"
-                  : "text-muted-foreground hover:text-foreground",
-              )}
-            >
-              <ModeIcon className="size-4" />
-              <span className={cn(mode !== composerMode && "sr-only sm:not-sr-only")}>{label}</span>
-            </button>
-          ))}
-        </div>
-      )}
-
       <div className="flex gap-3">
         <UserAvatar fullName={fullName} avatarUrl={avatarUrl} size="lg" className="hidden sm:flex" />
         <div className="min-w-0 flex-1 space-y-4">
@@ -467,7 +450,7 @@ export function PostComposer({
             placeholder={isPraise && isDepartmentPraise ? "Conte o que o time fez" : activeMode.placeholder}
             maxLength={2000}
             autoFocus={!isPraise}
-            className="min-h-20 resize-none border-0 bg-transparent px-0 py-2 text-base shadow-none focus-visible:ring-0 md:text-base"
+            className="min-h-20 resize-none border-0 bg-transparent px-0 py-2 text-base shadow-none focus-visible:ring-0 md:text-base dark:bg-transparent"
           />
           {isPoll && <PollOptionsEditor options={pollOptions} onOptionsChange={setPollOptions} />}
           {selectedImage && !isPoll && (
@@ -491,36 +474,27 @@ export function PostComposer({
             </div>
           )}
           <FormError message={errorMessage} />
-          <div className="flex flex-wrap items-center gap-2 border-t pt-3 sm:gap-3">
-            {imageInput}
-            {!isPoll && (
+          <div className="space-y-3 border-t pt-3">
+            {toolbar}
+            <div className="flex items-center gap-2 sm:gap-3">
+              <p className="hidden text-xs text-muted-foreground lg:block">
+                {mode === "announcement"
+                  ? "O comunicado fica fixado no topo do mural."
+                  : "Ctrl + Enter para publicar"}
+              </p>
               <Button
                 type="button"
                 variant="ghost"
-                onClick={() => imageInputRef.current?.click()}
-                className="h-9 px-3 text-muted-foreground"
+                onClick={resetComposer}
+                disabled={isPublishing}
+                className="ml-auto h-9 px-3 text-muted-foreground"
               >
-                <ImagePlus />
-                {selectedImage ? "Trocar foto" : "Foto"}
+                Cancelar
               </Button>
-            )}
-            <p className="hidden text-xs text-muted-foreground lg:block">
-              {mode === "announcement"
-                ? "O comunicado fica fixado no topo do mural."
-                : "Ctrl + Enter para publicar"}
-            </p>
-            <Button
-              type="button"
-              variant="ghost"
-              onClick={resetComposer}
-              disabled={isPublishing}
-              className="ml-auto h-9 px-3 text-muted-foreground"
-            >
-              Cancelar
-            </Button>
-            <Button type="submit" disabled={!canPublish} className="h-9 px-4">
-              {isPublishing ? "Publicando..." : activeMode.submitLabel}
-            </Button>
+              <Button type="submit" disabled={!canPublish} className="h-9 px-4">
+                {isPublishing ? "Publicando..." : activeMode.submitLabel}
+              </Button>
+            </div>
           </div>
         </div>
       </div>

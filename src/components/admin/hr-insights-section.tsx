@@ -14,20 +14,17 @@ function sumWeeks(insights: HrInsights, countWeek: (week: HrInsights["weeks"][nu
 type HrInsightsSectionProps = {
   insights: HrInsights;
   weekCount: number;
-  signedInPeopleCount: number;
+  teamSize: number;
 };
 
-export function HrInsightsSection({ insights, weekCount, signedInPeopleCount }: HrInsightsSectionProps) {
+export function HrInsightsSection({ insights, weekCount, teamSize }: HrInsightsSectionProps) {
   const periodLabel = INSIGHT_PERIODS.find((period) => period.weekCount === weekCount)?.label ?? `${weekCount} semanas`;
   const praiseCount = sumWeeks(insights, (week) => week.praiseCount);
   const statTiles = [
     {
       label: "Pessoas ativas",
       value: String(insights.activePeopleCount),
-      caption:
-        signedInPeopleCount > 0
-          ? `${percentFormatter.format(insights.activePeopleCount / signedInPeopleCount)} de quem já entrou (${signedInPeopleCount})`
-          : "Ninguém entrou ainda",
+      caption: `${percentFormatter.format(insights.activePeopleCount / teamSize)} da equipe (${teamSize} pessoas)`,
     },
     { label: "Elogios", value: String(praiseCount), caption: "Para pessoas e setores" },
     {
