@@ -17,14 +17,14 @@ export function DepartmentHeader({ department, team }: DepartmentHeaderProps) {
   ];
 
   return (
-    <section className="overflow-hidden rounded-2xl bg-background shadow-xs ring-1 ring-border">
+    <section className="overflow-hidden border-b">
       <div aria-hidden className={cn("relative h-28 overflow-hidden bg-linear-to-br sm:h-32", bannerClassName)}>
         <DepartmentIcon
           className="absolute -bottom-12 right-4 size-48 -rotate-12 text-white/20 sm:right-12"
           strokeWidth={1.5}
         />
       </div>
-      <div className="flex flex-col gap-5 px-5 pb-5 sm:flex-row sm:items-end sm:justify-between sm:px-6 sm:pb-6">
+      <div className="flex flex-col gap-4 px-4 pb-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <span
             className={cn(

@@ -15,9 +15,10 @@ const CELEBRATION_ITEM_KINDS: TodayItemKind[] = ["birthday", "work_anniversary"]
 
 type AppAsideProps = {
   isOnMural: boolean;
+  isOnCelebrations: boolean;
 };
 
-export function AppAside({ isOnMural }: AppAsideProps) {
+export function AppAside({ isOnMural, isOnCelebrations }: AppAsideProps) {
   return (
     <>
       {isOnMural && (
@@ -28,9 +29,11 @@ export function AppAside({ isOnMural }: AppAsideProps) {
       <Suspense fallback={<div className="h-20 animate-pulse rounded-2xl bg-muted" />}>
         <MoodCheckin />
       </Suspense>
-      <Suspense fallback={<div className="h-48 animate-pulse rounded-2xl bg-muted" />}>
-        <UpcomingCelebrations />
-      </Suspense>
+      {!isOnCelebrations && (
+        <Suspense fallback={<div className="h-48 animate-pulse rounded-2xl bg-muted" />}>
+          <UpcomingCelebrations />
+        </Suspense>
+      )}
       <Suspense fallback={<div className="h-40 animate-pulse rounded-2xl bg-muted" />}>
         <DepartmentHighlight />
       </Suspense>
