@@ -11,7 +11,18 @@ import { getCurrentProfile, getCurrentUserId } from "@/lib/auth";
 import { getFeedPosts } from "@/lib/feed";
 import { isUuid } from "@/lib/uuid";
 
-export default function PostPage({ params }: PageProps<"/posts/[id]">) {
+export default async function PostPage({ params }: PageProps<"/posts/[id]">) {
+  const { id: postId } = await params;
+  if (!isUuid(postId)) {
+    notFound();
+  }
+
+  const [viewer, [post]] = await Promise.all([getCurrentProfile(), getFeedPosts(await getCurrentUserId(), { postId })]);
+  if (!post) {
+    notFound();
+  }
+
+  const viewerIsAdmin = viewer.role === "admin";
   return (
     <AppShell activeHref="/" title="Publicação">
       <main className="flex-1 space-y-4 p-4">
@@ -22,39 +33,16 @@ export default function PostPage({ params }: PageProps<"/posts/[id]">) {
           <ChevronLeft className="size-4" />
           Voltar ao mural
         </Link>
-        <Suspense fallback={<div className="h-64 animate-pulse rounded-2xl bg-muted" />}>
-          {params.then(({ id }) => (
-            <PostContent postId={id} />
-          ))}
-        </Suspense>
+        <PostGroup>
+          <PostCard post={post} viewerIsAdmin={viewerIsAdmin} areCommentsInitiallyOpen />
+        </PostGroup>
+        {viewerIsAdmin && post.kind === "announcement" && (
+          <Suspense fallback={<div className="h-48 animate-pulse rounded-2xl bg-muted" />}>
+            <AnnouncementReaders postId={post.id} authorId={post.author.id} />
+          </Suspense>
+        )}
       </main>
     </AppShell>
-  );
-}
-
-async function PostContent({ postId }: { postId: string }) {
-  if (!isUuid(postId)) {
-    notFound();
-  }
-
-  const [viewer, [post]] = await Promise.all([getCurrentProfile(), getFeedPosts(await getCurrentUserId(), { postId })]);
-
-  if (!post) {
-    notFound();
-  }
-
-  const viewerIsAdmin = viewer.role === "admin";
-  return (
-    <>
-      <PostGroup>
-        <PostCard post={post} viewerIsAdmin={viewerIsAdmin} areCommentsInitiallyOpen />
-      </PostGroup>
-      {viewerIsAdmin && post.kind === "announcement" && (
-        <Suspense fallback={<div className="h-48 animate-pulse rounded-2xl bg-muted" />}>
-          <AnnouncementReaders postId={post.id} authorId={post.author.id} />
-        </Suspense>
-      )}
-    </>
   );
 }
 

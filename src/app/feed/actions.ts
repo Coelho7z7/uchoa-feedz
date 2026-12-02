@@ -22,7 +22,17 @@ export type NewPostDetails =
   | { kind: "announcement" };
 
 const CHECK_VIOLATION_ERROR_CODE = "23514";
+const FOREIGN_KEY_VIOLATION_ERROR_CODE = "23503";
 const ROW_LEVEL_SECURITY_ERROR_CODE = "42501";
+
+// The refresh takes a post deleted while the page was open off the screen, along with any message shown inside it,
+// so "isPostDeleted" tells the screen to announce it elsewhere.
+export type PostActionState = { errorMessage: string; isPostDeleted?: true } | null;
+
+function reportDeletedPost(): PostActionState {
+  refresh();
+  return { errorMessage: "Essa publicação foi excluída.", isPostDeleted: true };
+}
 
 type MentionLookup = { mentionedUserIds: string[] } | { errorMessage: string };
 
@@ -177,7 +187,7 @@ export async function createPoll(rawQuestion: string, rawOptionLabels: string[])
   return null;
 }
 
-export async function castPollVote(postId: string, optionId: string | null): Promise<FormState> {
+export async function castPollVote(postId: string, optionId: string | null): Promise<PostActionState> {
   const supabase = await createClient();
 
   // RLS only lets people change or remove their own vote, so these queries never touch anyone else's.
@@ -204,6 +214,10 @@ export async function castPollVote(postId: string, optionId: string | null): Pro
 
   if (changedVotes.length === 0) {
     const { error: castError } = await supabase.from("poll_votes").insert({ post_id: postId, option_id: optionId });
+    if (castError?.code === FOREIGN_KEY_VIOLATION_ERROR_CODE) {
+      return reportDeletedPost();
+    }
+
     // A duplicate means another click already saved a vote, which the next refresh will show.
     if (castError && castError.code !== "23505") {
       console.error(`Failed to vote on poll ${postId}`, castError);
@@ -269,7 +283,7 @@ export async function setPostPinned(postId: string, isPinned: boolean): Promise<
   return null;
 }
 
-export async function toggleReaction(postId: string, kind: string, shouldReact: boolean): Promise<FormState> {
+export async function toggleReaction(postId: string, kind: string, shouldReact: boolean): Promise<PostActionState> {
   if (!isReactionKind(kind)) {
     return { errorMessage: "Reação inválida." };
   }
@@ -282,6 +296,10 @@ export async function toggleReaction(postId: string, kind: string, shouldReact: 
 
   // A duplicate means the reaction is already saved (e.g. a double click), which is the desired state.
   const isDuplicateReaction = error?.code === "23505";
+
+  if (error?.code === FOREIGN_KEY_VIOLATION_ERROR_CODE) {
+    return reportDeletedPost();
+  }
 
   if (error && !isDuplicateReaction) {
     console.error(`Failed to update reaction ${kind} on post ${postId}`, error);
@@ -310,7 +328,7 @@ export async function deleteComment(commentId: string): Promise<FormState> {
   return null;
 }
 
-export async function addComment(postId: string, rawBody: string): Promise<FormState> {
+export async function addComment(postId: string, rawBody: string): Promise<PostActionState> {
   const body = rawBody.trim();
 
   if (!body) {
@@ -330,6 +348,10 @@ export async function addComment(postId: string, rawBody: string): Promise<FormS
   const { error } = await supabase
     .from("comments")
     .insert({ post_id: postId, body, mentioned_user_ids: mentionLookup.mentionedUserIds });
+
+  if (error?.code === FOREIGN_KEY_VIOLATION_ERROR_CODE) {
+    return reportDeletedPost();
+  }
 
   if (error) {
     console.error(`Failed to add comment to post ${postId}`, error);
@@ -372,7 +394,7 @@ export async function remindAnnouncementReaders(postId: string): Promise<Reminde
   return { remindedCount };
 }
 
-export async function editPost(postId: string, rawBody: string): Promise<FormState> {
+export async function editPost(postId: string, rawBody: string): Promise<PostActionState> {
   const body = rawBody.trim();
 
   if (body.length > MAXIMUM_POST_LENGTH) {
@@ -401,8 +423,19 @@ export async function editPost(postId: string, rawBody: string): Promise<FormSta
     return { errorMessage: "Não foi possível salvar a edição. Tente novamente." };
   }
 
-  // RLS silently skips rows the viewer may not update, so no edited row means "not allowed".
+  // RLS silently skips rows the viewer may not update, so no edited row means "not allowed" unless the post is gone.
   if (editedPosts.length === 0) {
+    const { data: remainingPost, error: lookupError } = await supabase
+      .from("posts")
+      .select("id")
+      .eq("id", postId)
+      .maybeSingle();
+    if (lookupError) {
+      console.error(`Failed to check whether post ${postId} still exists`, lookupError);
+    }
+    if (!lookupError && !remainingPost) {
+      return reportDeletedPost();
+    }
     return { errorMessage: "Você só pode editar as suas publicações, e enquetes não podem ser editadas." };
   }
 

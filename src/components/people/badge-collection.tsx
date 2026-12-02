@@ -48,7 +48,7 @@ const MEDAL_CLASS_NAMES: Record<BadgeCategory, string> = {
   generosity: "from-pink-400 to-rose-600 text-white",
   participation: "from-sky-400 to-sky-700 text-white",
   tenure: "from-emerald-400 to-emerald-700 text-white",
-  value: "from-[#4a8ad8] to-[#173f75] text-white",
+  value: "from-brand to-brand-deep text-white",
 };
 
 type BadgeCollectionProps = {

@@ -10,7 +10,7 @@ import { PostCard } from "@/components/feed/post-card";
 import { MoodCheckinCard } from "@/components/mood/mood-checkin-card";
 import { TodaySummary } from "@/components/today-summary";
 import { getCurrentProfile, getCurrentUserId } from "@/lib/auth";
-import { canLoadMorePosts, FEED_PAGE_SIZE, getFeedPosts, parseFeedSize } from "@/lib/feed";
+import { FEED_PAGE_SIZE, getFeedPage, parseFeedSize } from "@/lib/feed";
 import { parseFeedSearch } from "@/lib/feed-search";
 import { getTodayMood } from "@/lib/mood-checkins";
 import { getTodaySummary } from "@/lib/today-summary";
@@ -30,7 +30,7 @@ export default function Home({ searchParams }: PageProps<"/">) {
           <TodayItems />
         </Suspense>
         <Suspense fallback={null}>
-          <UnansweredMoodCheckin />
+          <PhoneMoodCheckin />
         </Suspense>
         <Suspense fallback={<FeedSkeleton />}>
           <Feed searchParams={searchParams} />
@@ -50,16 +50,12 @@ async function TodayItems() {
   );
 }
 
-// Phones have no side column, so the check-in shows above the timeline until it is answered.
-async function UnansweredMoodCheckin() {
+// Phones have no side column, so the check-in shows above the timeline, where it can also be changed.
+async function PhoneMoodCheckin() {
   const todayMood = await getTodayMood(await getCurrentUserId());
-  if (todayMood) {
-    return null;
-  }
-
   return (
     <div className="border-b p-4 lg:hidden">
-      <MoodCheckinCard todayMood={null} />
+      <MoodCheckinCard todayMood={todayMood} />
     </div>
   );
 }
@@ -95,9 +91,9 @@ async function Feed({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
   const { posts: requestedSize, q: requestedSearch } = await searchParams;
   const feedSize = parseFeedSize(requestedSize);
   const searchQuery = parseFeedSearch(requestedSearch);
-  const [profile, posts] = await Promise.all([
+  const [profile, { posts, canLoadMore }] = await Promise.all([
     getCurrentProfile(),
-    getFeedPosts(await getCurrentUserId(), { limit: feedSize, search: searchQuery || undefined }),
+    getFeedPage(await getCurrentUserId(), feedSize, { search: searchQuery || undefined }),
   ]);
   const loadMoreParams = new URLSearchParams({ ...(searchQuery && { q: searchQuery }), posts: String(feedSize + FEED_PAGE_SIZE) });
 
@@ -115,7 +111,7 @@ async function Feed({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
       ) : (
         posts.map((post) => <PostCard key={post.id} post={post} viewerIsAdmin={profile.role === "admin"} />)
       )}
-      {canLoadMorePosts(feedSize, posts.length) && (
+      {canLoadMore && (
         <div className="flex justify-center py-4">
           <LoadMorePostsLink href={`/?${loadMoreParams}`} />
         </div>
