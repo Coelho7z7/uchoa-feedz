@@ -9,7 +9,7 @@ type DepartmentHeaderProps = {
 };
 
 export function DepartmentHeader({ department, team }: DepartmentHeaderProps) {
-  const { icon: DepartmentIcon, badgeClassName, bannerClassName } = DEPARTMENT_STYLES[department];
+  const { icon: DepartmentIcon, badgeClassName } = DEPARTMENT_STYLES[department];
   const stats = [
     { label: team.members.length === 1 ? "Pessoa" : "Pessoas", value: team.members.length },
     { label: team.praiseReceivedCount === 1 ? "Elogio recebido" : "Elogios recebidos", value: team.praiseReceivedCount },
@@ -18,9 +18,9 @@ export function DepartmentHeader({ department, team }: DepartmentHeaderProps) {
 
   return (
     <section className="overflow-hidden border-b">
-      <div aria-hidden className={cn("relative h-28 overflow-hidden bg-linear-to-br sm:h-32", bannerClassName)}>
+      <div aria-hidden className="relative h-28 overflow-hidden bg-linear-to-br from-brand to-brand-deep sm:h-32">
         <DepartmentIcon
-          className="absolute -bottom-12 right-4 size-48 -rotate-12 text-white/20 sm:right-12"
+          className="absolute -bottom-12 right-4 size-48 -rotate-12 text-white/15 sm:right-12"
           strokeWidth={1.5}
         />
       </div>

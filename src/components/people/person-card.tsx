@@ -33,15 +33,9 @@ export function PersonCard({ personProfile, praiseCounts, isViewer }: PersonCard
 
   return (
     <section className="border-b">
-      <div
-        aria-hidden
-        className={cn(
-          "relative h-32 overflow-hidden bg-linear-to-br sm:h-48",
-          departmentStyle?.bannerClassName ?? "from-[#2764af] to-[#01081a]",
-        )}
-      >
+      <div aria-hidden className="relative h-32 overflow-hidden bg-linear-to-br from-brand to-brand-deep sm:h-48">
         {DepartmentIcon && (
-          <DepartmentIcon className="absolute -right-4 -bottom-10 size-48 -rotate-12 text-white/20" strokeWidth={1.5} />
+          <DepartmentIcon className="absolute -right-4 -bottom-10 size-48 -rotate-12 text-white/15" strokeWidth={1.5} />
         )}
       </div>
       <div className="px-4 pb-4">

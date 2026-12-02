@@ -53,22 +53,20 @@ export function DepartmentHighlightCard({ ranking, monthName }: DepartmentHighli
 }
 
 function LeaderLink({ leader }: { leader: DepartmentRankingEntry }) {
-  const { icon: DepartmentIcon, badgeClassName } = DEPARTMENT_STYLES[leader.department];
+  const DepartmentIcon = DEPARTMENT_STYLES[leader.department].icon;
 
   return (
     <Link
       href={getDepartmentHref(leader.department)}
-      className={cn(
-        "mt-3 flex items-center gap-3 rounded-xl p-3 ring-1 ring-current/15 transition-shadow duration-150 outline-none hover:ring-current/40 focus-visible:ring-3 focus-visible:ring-ring/50",
-        badgeClassName,
-      )}
+      className="relative mt-3 flex items-center gap-3 overflow-hidden rounded-xl bg-linear-to-br from-brand to-brand-deep p-3 text-white transition-[filter] duration-150 outline-none hover:brightness-110 focus-visible:ring-3 focus-visible:ring-ring/50"
     >
-      <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-white/70 dark:bg-white/10">
+      <DepartmentIcon aria-hidden className="absolute -right-4 -bottom-6 size-20 -rotate-12 text-white/15" strokeWidth={1.5} />
+      <span className="relative flex size-11 shrink-0 items-center justify-center rounded-xl bg-white/15">
         <DepartmentIcon aria-hidden className="size-5" />
       </span>
-      <span className="min-w-0 flex-1">
+      <span className="relative min-w-0 flex-1">
         <span className="block truncate font-semibold">{getDepartmentLabel(leader.department)}</span>
-        <span className="block truncate text-xs opacity-80">{describePraise(leader)}</span>
+        <span className="block truncate text-xs text-white/75">{describePraise(leader)}</span>
       </span>
     </Link>
   );
