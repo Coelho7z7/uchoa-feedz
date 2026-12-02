@@ -9,7 +9,7 @@ type CurrentUserComposerProps = {
 };
 
 export async function CurrentUserComposer({ searchParams }: CurrentUserComposerProps) {
-  const [profile, colleagues, { congratulate: congratulatedId }] = await Promise.all([
+  const [profile, colleagues, { congratulate: congratulatedId, praise: praisedId }] = await Promise.all([
     getCurrentProfile(),
     getColleagues(await getCurrentUserId()),
     searchParams,
@@ -19,11 +19,12 @@ export async function CurrentUserComposer({ searchParams }: CurrentUserComposerP
     value !== profile.department && colleagues.some((colleague) => colleague.department === value) ? [value] : [],
   );
   const congratulatedColleague = colleagues.find((colleague) => colleague.id === congratulatedId) ?? null;
+  const praisedColleague = colleagues.find((colleague) => colleague.id === praisedId) ?? null;
 
   return (
     <PostComposer
-      // A new person to congratulate opens a fresh composer with the message already started.
-      key={congratulatedColleague?.id}
+      // A new person to congratulate or praise opens a fresh composer already filled in for them.
+      key={congratulatedColleague?.id ?? praisedColleague?.id}
       currentUserId={profile.id}
       fullName={profile.full_name}
       avatarUrl={profile.avatar_url}
@@ -31,6 +32,7 @@ export async function CurrentUserComposer({ searchParams }: CurrentUserComposerP
       departments={praisableDepartments}
       isAdmin={profile.role === "admin"}
       congratulatedColleague={congratulatedColleague}
+      initialPraisedColleague={praisedColleague}
       greeting={getCompanyGreeting()}
     />
   );

@@ -91,6 +91,7 @@ type PostComposerProps = {
   departments: Department[];
   isAdmin: boolean;
   congratulatedColleague: FeedAuthor | null;
+  initialPraisedColleague: FeedAuthor | null;
   greeting: string;
 };
 
@@ -102,6 +103,7 @@ export function PostComposer({
   departments,
   isAdmin,
   congratulatedColleague,
+  initialPraisedColleague,
   greeting,
 }: PostComposerProps) {
   const router = useRouter();
@@ -110,7 +112,9 @@ export function PostComposer({
   const toolbarModes = COMPOSER_MODES.flatMap((composerMode) =>
     composerMode.mode === "post" || (composerMode.isAdminOnly && !isAdmin) ? [] : [composerMode],
   );
-  const [isExpanded, setIsExpanded] = useState(isComposeRequested || congratulatedColleague !== null);
+  const [isExpanded, setIsExpanded] = useState(
+    isComposeRequested || congratulatedColleague !== null || initialPraisedColleague !== null,
+  );
   const [wasComposeRequested, setWasComposeRequested] = useState(isComposeRequested);
   // The "Publicar" links open the composer without discarding what is already written.
   if (isComposeRequested !== wasComposeRequested) {
@@ -119,13 +123,13 @@ export function PostComposer({
       setIsExpanded(true);
     }
   }
-  const [mode, setMode] = useState<ComposerMode>("post");
+  const [mode, setMode] = useState<ComposerMode>(initialPraisedColleague ? "praise" : "post");
   const activeMode = COMPOSER_MODES.find((composerMode) => composerMode.mode === mode) ?? COMPOSER_MODES[0];
   const [postBody, setPostBody] = useState(
     congratulatedColleague ? `Parabéns, @${congratulatedColleague.full_name}! 🎉 ` : "",
   );
   const [praiseTargetKind, setPraiseTargetKind] = useState<PraiseTarget["kind"]>("person");
-  const [praisedColleague, setPraisedColleague] = useState<FeedAuthor | null>(null);
+  const [praisedColleague, setPraisedColleague] = useState(initialPraisedColleague);
   const [praisedDepartment, setPraisedDepartment] = useState<Department | null>(null);
   const [praiseValue, setPraiseValue] = useState<PraiseValue | null>(null);
   const [pollOptions, setPollOptions] = useState(["", ""]);
@@ -197,7 +201,7 @@ export function PostComposer({
     setErrorMessage(undefined);
     setMode("post");
     setIsExpanded(false);
-    if (congratulatedColleague) {
+    if (congratulatedColleague || initialPraisedColleague) {
       router.replace("/", { scroll: false });
     }
   }
