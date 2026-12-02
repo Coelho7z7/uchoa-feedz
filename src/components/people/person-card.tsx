@@ -1,4 +1,4 @@
-import { BriefcaseBusiness, Cake, Mail, MessageSquareHeart, type LucideIcon } from "lucide-react";
+import { Award, BriefcaseBusiness, Cake, Mail, MessageSquareHeart, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { DEPARTMENT_STYLES, DepartmentBadge } from "@/components/department-badge";
@@ -56,13 +56,22 @@ export function PersonCard({ personProfile, praiseCounts, isViewer }: PersonCard
             )}
           </div>
           {!isViewer && (
-            <Link
-              href={`/feedback?to=${personProfile.id}`}
-              className={cn(buttonVariants({ variant: "outline" }), "mt-3 h-9 rounded-full px-4 font-bold")}
-            >
-              <MessageSquareHeart />
-              Enviar feedback
-            </Link>
+            <div className="mt-3 flex gap-2">
+              <Link
+                href={`/feedback?to=${personProfile.id}`}
+                className={cn(buttonVariants({ variant: "outline" }), "h-9 rounded-full px-4 font-bold max-sm:w-9 max-sm:px-0")}
+              >
+                <MessageSquareHeart />
+                <span className="sr-only sm:not-sr-only">Enviar feedback</span>
+              </Link>
+              <Link
+                href={`/?praise=${personProfile.id}`}
+                className={cn(buttonVariants(), "h-9 rounded-full px-4 font-bold")}
+              >
+                <Award />
+                Elogiar
+              </Link>
+            </div>
           )}
         </div>
         <h2 className="mt-3 flex items-center gap-2 text-xl font-extrabold tracking-tight break-words">
