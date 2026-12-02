@@ -14,11 +14,14 @@ type NotificationListProps = {
 };
 
 export function NotificationList({ notifications }: NotificationListProps) {
-  // Keeps what was unread when the page opened highlighted, even after it is marked as read.
-  const [highlightedIds] = useState(() =>
-    notifications.filter((notification) => notification.isUnread).map(({ id }) => id),
-  );
-  const hasUnread = notifications.some((notification) => notification.isUnread);
+  // Keeps unread notifications highlighted after they are marked as read, including the ones that arrive live.
+  const [highlightedIds, setHighlightedIds] = useState<string[]>([]);
+  const unreadIds = notifications.filter((notification) => notification.isUnread).map(({ id }) => id);
+  const newUnreadIds = unreadIds.filter((unreadId) => !highlightedIds.includes(unreadId));
+  if (newUnreadIds.length > 0) {
+    setHighlightedIds([...highlightedIds, ...newUnreadIds]);
+  }
+  const hasUnread = unreadIds.length > 0;
 
   useEffect(() => {
     if (!hasUnread) {
