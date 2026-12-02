@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { AppShell } from "@/components/app-shell";
 import { PostCard } from "@/components/feed/post-card";
+import { getProfileNavigationItem } from "@/components/navigation-items";
 import { BadgeCollection } from "@/components/people/badge-collection";
 import { PersonCard } from "@/components/people/person-card";
 import { getCurrentProfile, getCurrentUserId } from "@/lib/auth";
@@ -11,14 +12,15 @@ import { getFeedPosts } from "@/lib/feed";
 import { getPersonProfile, getReceivedPraiseCounts } from "@/lib/people";
 import { isUuid } from "@/lib/uuid";
 
-export default function PersonPage({ params }: PageProps<"/people/[id]">) {
+export default async function PersonPage({ params }: PageProps<"/people/[id]">) {
+  const [{ id: personId }, viewerId] = await Promise.all([params, getCurrentUserId()]);
+  const activeHref = personId === viewerId ? getProfileNavigationItem(viewerId).href : "/people";
+
   return (
-    <AppShell activeHref="/people" title="Perfil">
+    <AppShell activeHref={activeHref} title="Perfil">
       <main className="flex-1">
         <Suspense fallback={<PersonProfileSkeleton />}>
-          {params.then(({ id }) => (
-            <PersonProfileContent personId={id} />
-          ))}
+          <PersonProfileContent personId={personId} />
         </Suspense>
       </main>
     </AppShell>
