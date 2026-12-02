@@ -195,7 +195,7 @@ export function PostComposer({
     }
   }
 
-  function handleImageChange(event: ChangeEvent<HTMLInputElement>) {
+  async function handleImageChange(event: ChangeEvent<HTMLInputElement>) {
     const image = event.target.files?.[0];
     event.target.value = "";
     if (!image) {
@@ -203,7 +203,7 @@ export function PostComposer({
     }
 
     setIsExpanded(true);
-    const imageProblem = describePostImageProblem(image);
+    const imageProblem = await describePostImageProblem(image);
     if (imageProblem) {
       setErrorMessage(imageProblem);
       return;
