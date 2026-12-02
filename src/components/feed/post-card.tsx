@@ -65,12 +65,19 @@ export function PostCard({ post, viewerIsAdmin, areCommentsInitiallyOpen = false
                 {post.author.full_name}
               </Link>
               <DepartmentBadge department={post.author.department} isLinked />
-              <span className="min-w-0 shrink-[100] truncate text-muted-foreground">
+              <span className="shrink-0 text-muted-foreground max-sm:hidden">
                 · <RelativeTime isoDate={post.createdAt} />
                 {post.editedAt && <span> · editado</span>}
               </span>
             </p>
-            {post.author.job_title && <p className="truncate text-sm text-muted-foreground">{post.author.job_title}</p>}
+            <p className="truncate text-sm text-muted-foreground">
+              {post.author.job_title}
+              <span className="sm:hidden">
+                {post.author.job_title && " · "}
+                <RelativeTime isoDate={post.createdAt} />
+                {post.editedAt && " · editado"}
+              </span>
+            </p>
           </div>
           {canDelete && (
             <PostMenu
