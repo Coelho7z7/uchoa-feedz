@@ -1,7 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { MAXIMUM_NAME_LENGTH } from "@/lib/auth";
+import { cleanFullName, MAXIMUM_NAME_LENGTH } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 
 export type FormState = { errorMessage: string } | null;
@@ -33,7 +33,7 @@ export async function signIn(_previousState: FormState, formData: FormData): Pro
 }
 
 export async function completeWelcome(_previousState: FormState, formData: FormData): Promise<FormState> {
-  const fullName = String(formData.get("fullName") ?? "").trim();
+  const fullName = cleanFullName(String(formData.get("fullName") ?? ""));
   const password = String(formData.get("password") ?? "");
 
   if (!fullName) {
