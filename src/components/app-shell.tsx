@@ -13,10 +13,11 @@ type AppShellProps = {
   title?: string;
   // Feed pages keep the narrow timeline column and the side widgets; wide pages use the extra room for content.
   layout?: "feed" | "wide";
+  viewedPersonId?: string;
   children: ReactNode;
 };
 
-export function AppShell({ activeHref, title, layout = "feed", children }: AppShellProps) {
+export function AppShell({ activeHref, title, layout = "feed", viewedPersonId, children }: AppShellProps) {
   const hasAside = layout === "feed";
 
   return (
@@ -35,7 +36,11 @@ export function AppShell({ activeHref, title, layout = "feed", children }: AppSh
       </div>
       {hasAside && (
         <aside className="sticky top-0 hidden h-dvh w-[22rem] shrink-0 space-y-4 overflow-y-auto px-6 py-3 lg:block">
-          <AppAside isOnMural={activeHref === "/"} isOnCelebrations={activeHref === "/celebrations"} />
+          <AppAside
+            isOnMural={activeHref === "/"}
+            isOnCelebrations={activeHref === "/celebrations"}
+            viewedPersonId={viewedPersonId}
+          />
         </aside>
       )}
       <ComposeLink
