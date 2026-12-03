@@ -35,6 +35,7 @@ export function ColleagueSuggestionsCard({
           <li key={colleague.id} className="flex items-center gap-2">
             <Link
               href={`/people/${colleague.id}`}
+              prefetch={false}
               className="flex min-w-0 flex-1 items-center gap-3 rounded-xl p-2 transition-colors duration-150 outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50"
             >
               <UserAvatar fullName={colleague.full_name} avatarUrl={colleague.avatar_url} />
@@ -45,6 +46,7 @@ export function ColleagueSuggestionsCard({
             </Link>
             <Link
               href={getActionHref(colleague)}
+              prefetch={false}
               aria-label={`${actionLabel}: ${colleague.full_name}`}
               className="flex h-8 shrink-0 items-center rounded-full px-3 text-sm font-semibold text-primary ring-1 ring-primary/30 transition-colors duration-150 outline-none hover:bg-primary/10 focus-visible:ring-3 focus-visible:ring-ring/50 pointer-coarse:h-11"
             >

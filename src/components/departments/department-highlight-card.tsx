@@ -6,11 +6,9 @@ import { getDepartmentHref, getDepartmentLabel } from "@/lib/departments";
 import { cn } from "@/lib/utils";
 
 const MAXIMUM_RUNNERS_UP = 2;
-const praisePerPersonFormatter = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 1 });
 
-function describePraise({ praiseCount, praisePerPerson }: DepartmentRankingEntry) {
-  const praiseLabel = praiseCount === 1 ? "1 elogio" : `${praiseCount} elogios`;
-  return `${praiseLabel}, ${praisePerPersonFormatter.format(praisePerPerson)} por pessoa`;
+function describePraiseCount(praiseCount: number) {
+  return praiseCount === 1 ? "1 elogio" : `${praiseCount} elogios`;
 }
 
 type DepartmentHighlightCardProps = {
@@ -41,7 +39,9 @@ export function DepartmentHighlightCard({ ranking, monthName }: DepartmentHighli
               ))}
             </ol>
           )}
-          <p className="mt-3 text-xs text-muted-foreground">Elogios do mês divididos pelo tamanho de cada time.</p>
+          <p className="mt-3 text-xs text-muted-foreground">
+            Times pequenos também têm vez: conta quantos elogios cada pessoa do time recebeu.
+          </p>
         </>
       ) : (
         <p className="mt-3 text-sm text-muted-foreground">
@@ -66,7 +66,7 @@ function LeaderLink({ leader }: { leader: DepartmentRankingEntry }) {
       </span>
       <span className="relative min-w-0 flex-1">
         <span className="block truncate font-semibold">{getDepartmentLabel(leader.department)}</span>
-        <span className="block truncate text-xs text-white/75">{describePraise(leader)}</span>
+        <span className="block truncate text-xs text-white/75">{describePraiseCount(leader.praiseCount)} este mês</span>
       </span>
     </Link>
   );
@@ -87,7 +87,7 @@ function RunnerUpItem({ entry, position }: { entry: DepartmentRankingEntry; posi
         </span>
         <span className="min-w-0 flex-1 truncate text-sm font-medium">{getDepartmentLabel(entry.department)}</span>
         <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
-          {praisePerPersonFormatter.format(entry.praisePerPerson)} por pessoa
+          {describePraiseCount(entry.praiseCount)}
         </span>
       </Link>
     </li>
