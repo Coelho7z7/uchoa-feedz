@@ -23,7 +23,7 @@ export default function Home({ searchParams }: PageProps<"/">) {
         <Suspense fallback={<FeedSearchRow searchQuery="" />}>
           <FeedSearch searchParams={searchParams} />
         </Suspense>
-        <Suspense fallback={<div className="h-31 border-b" />}>
+        <Suspense fallback={<div className="h-31 border-b max-sm:hidden" />}>
           <CurrentUserComposer searchParams={searchParams} />
         </Suspense>
         <Suspense fallback={null}>
