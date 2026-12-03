@@ -102,8 +102,14 @@ export function PersonCard({ personProfile, praiseCounts, isViewer }: PersonCard
         </dl>
 
         <p className="mt-3 text-sm text-muted-foreground">
-          <span className="font-bold text-foreground tabular-nums">{totalPraiseCount}</span>{" "}
-          {totalPraiseCount === 1 ? "elogio recebido" : "elogios recebidos"}
+          {totalPraiseCount === 0 ? (
+            "Ainda sem elogios"
+          ) : (
+            <>
+              <span className="font-bold text-foreground tabular-nums">{totalPraiseCount}</span>{" "}
+              {totalPraiseCount === 1 ? "elogio recebido" : "elogios recebidos"}
+            </>
+          )}
         </p>
         {receivedValues.length > 0 && (
           <ul className="mt-3 flex flex-wrap gap-2">
