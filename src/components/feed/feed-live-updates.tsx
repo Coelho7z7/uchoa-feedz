@@ -2,6 +2,8 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
+import { toast } from "sonner";
+import { isPostBeingEdited } from "@/components/feed/posts-being-edited";
 import { connectRealtimeAsViewer, createClient } from "@/lib/supabase/client";
 
 const WATCHED_TABLES = [
@@ -32,12 +34,18 @@ export function FeedLiveUpdates() {
         return;
       }
 
-      feedChannel = supabase.channel("feed-changes");
+      feedChannel = supabase.channel(`feed-changes:${crypto.randomUUID()}`);
       for (const { table, actorColumn } of WATCHED_TABLES) {
         feedChannel.on("postgres_changes", { event: "*", schema: "public", table }, (change) => {
-          // The viewer's own actions already refresh the page when they finish.
+          if (table === "posts" && change.eventType === "DELETE" && isPostBeingEdited(String(change.old.id))) {
+            toast.error("A publicação que você estava editando foi excluída.");
+          }
+
+          // The viewer's own actions already refresh the page when they finish. HR pins other people's
+          // posts, though, so an update to the viewer's own post may not come from the viewer.
           const changedRow: Record<string, unknown> = { ...change.old, ...change.new };
-          if (viewerId && changedRow[actorColumn] === viewerId) {
+          const isPostUpdate = table === "posts" && change.eventType === "UPDATE";
+          if (viewerId && changedRow[actorColumn] === viewerId && !isPostUpdate) {
             return;
           }
           scheduleRefresh();
