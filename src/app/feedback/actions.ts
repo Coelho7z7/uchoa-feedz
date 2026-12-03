@@ -4,11 +4,12 @@ import { refresh } from "next/cache";
 import type { FormState } from "@/app/auth/actions";
 import { isFeedbackKind, MAXIMUM_FEEDBACK_LENGTH, MAXIMUM_FEEDBACK_REPLY_LENGTH } from "@/lib/feedback";
 import { createClient } from "@/lib/supabase/server";
+import { trimToVisibleText } from "@/lib/visible-text";
 
 const CHECK_VIOLATION_ERROR_CODE = "23514";
 
 export async function sendFeedback(recipientId: string, kind: string, rawBody: string): Promise<FormState> {
-  const body = rawBody.trim();
+  const body = trimToVisibleText(rawBody);
 
   if (!recipientId) {
     return { errorMessage: "Escolha para quem é o feedback." };
@@ -43,7 +44,7 @@ export async function sendFeedback(recipientId: string, kind: string, rawBody: s
 }
 
 export async function replyToFeedback(feedbackId: string, rawBody: string): Promise<FormState> {
-  const body = rawBody.trim();
+  const body = trimToVisibleText(rawBody);
 
   if (!body) {
     return { errorMessage: "Escreva a resposta antes de enviar." };

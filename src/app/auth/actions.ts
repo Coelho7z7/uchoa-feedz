@@ -1,13 +1,20 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { cleanFullName, MAXIMUM_NAME_LENGTH } from "@/lib/auth";
+import {
+  cleanFullName,
+  INVALID_NAME_MESSAGE,
+  isValidFullName,
+  MAXIMUM_NAME_LENGTH,
+  TAKEN_NAME_MESSAGE,
+} from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 
 export type FormState = { errorMessage: string } | null;
 
 const MINIMUM_PASSWORD_LENGTH = 8;
 const UNIQUE_VIOLATION_ERROR_CODE = "23505";
+const CHECK_VIOLATION_ERROR_CODE = "23514";
 
 export async function signIn(_previousState: FormState, formData: FormData): Promise<FormState> {
   const email = String(formData.get("email") ?? "").trim();
@@ -44,6 +51,10 @@ export async function completeWelcome(_previousState: FormState, formData: FormD
     return { errorMessage: `O nome pode ter no máximo ${MAXIMUM_NAME_LENGTH} caracteres.` };
   }
 
+  if (!isValidFullName(fullName)) {
+    return { errorMessage: INVALID_NAME_MESSAGE };
+  }
+
   if (password.length < MINIMUM_PASSWORD_LENGTH) {
     return { errorMessage: `A senha precisa ter pelo menos ${MINIMUM_PASSWORD_LENGTH} caracteres.` };
   }
@@ -62,7 +73,11 @@ export async function completeWelcome(_previousState: FormState, formData: FormD
     .eq("id", userId);
 
   if (profileError?.code === UNIQUE_VIOLATION_ERROR_CODE) {
-    return { errorMessage: "Já existe alguém com esse nome. Inclua um sobrenome para diferenciar." };
+    return { errorMessage: TAKEN_NAME_MESSAGE };
+  }
+
+  if (profileError?.code === CHECK_VIOLATION_ERROR_CODE) {
+    return { errorMessage: INVALID_NAME_MESSAGE };
   }
 
   if (profileError) {
