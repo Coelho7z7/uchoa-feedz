@@ -7,8 +7,8 @@ describe("parseFeedSize", () => {
   });
 
   it("rounds up to whole pages", () => {
-    expect(parseFeedSize("45")).toBe(60);
-    expect(parseFeedSize("60")).toBe(60);
+    expect(parseFeedSize("20")).toBe(30);
+    expect(parseFeedSize("30")).toBe(30);
   });
 
   it("never loads more than the maximum", () => {

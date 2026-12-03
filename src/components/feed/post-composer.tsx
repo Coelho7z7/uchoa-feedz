@@ -72,7 +72,7 @@ const COMPOSER_MODES = [
 type ComposerMode = (typeof COMPOSER_MODES)[number]["mode"];
 
 const TOOLBAR_BUTTON_CLASS_NAME =
-  "flex min-h-11 flex-col items-center justify-center gap-0.5 rounded-xl px-2 text-xs font-medium text-primary transition-colors duration-150 outline-none hover:bg-primary/10 focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-pressed:bg-primary/10 sm:min-h-9 sm:flex-row sm:gap-1.5 sm:rounded-full sm:px-2.5 sm:text-sm sm:pointer-coarse:min-h-11";
+  "flex min-h-11 min-w-11 flex-col items-center justify-center gap-0.5 rounded-xl px-2 text-xs font-medium text-primary transition-colors duration-150 outline-none hover:bg-primary/10 focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-pressed:bg-primary/10 sm:min-h-9 sm:flex-row sm:gap-1.5 sm:rounded-full sm:px-2.5 sm:text-sm sm:pointer-coarse:min-h-11";
 
 const PRAISE_TARGET_KINDS = [
   { kind: "person", label: "Pessoa" },
@@ -110,10 +110,14 @@ export function PostComposer({
   greeting,
 }: PostComposerProps) {
   const router = useRouter();
-  const isComposeRequested = useSearchParams().has("compose");
+  const requestedComposeMode = useSearchParams().get("compose");
+  const isComposeRequested = requestedComposeMode !== null;
   // A plain post is what the composer writes when no other kind is picked, so it has no button of its own.
   const toolbarModes = COMPOSER_MODES.flatMap((composerMode) =>
     composerMode.mode === "post" || (composerMode.isAdminOnly && !isAdmin) ? [] : [composerMode],
+  );
+  const [mode, setMode] = useState<ComposerMode>(
+    initialPraisedColleague || requestedComposeMode === "praise" ? "praise" : "post",
   );
   const [isExpanded, setIsExpanded] = useState(
     isComposeRequested || greetedColleague !== null || initialPraisedColleague !== null,
@@ -124,9 +128,9 @@ export function PostComposer({
     setWasComposeRequested(isComposeRequested);
     if (isComposeRequested) {
       setIsExpanded(true);
+      setMode(requestedComposeMode === "praise" ? "praise" : "post");
     }
   }
-  const [mode, setMode] = useState<ComposerMode>(initialPraisedColleague ? "praise" : "post");
   const activeMode = COMPOSER_MODES.find((composerMode) => composerMode.mode === mode) ?? COMPOSER_MODES[0];
   const [postBody, setPostBody] = useState(greetingMessage);
   const [praiseTargetKind, setPraiseTargetKind] = useState<PraiseTarget["kind"]>("person");
@@ -349,9 +353,27 @@ export function PostComposer({
     </div>
   );
 
+  const cancelButton = (
+    <Button
+      type="button"
+      variant="ghost"
+      onClick={resetComposer}
+      disabled={isPublishing}
+      className="h-9 px-3 text-muted-foreground"
+    >
+      Cancelar
+    </Button>
+  );
+  const submitButton = (
+    <Button type="submit" disabled={!canPublish} className="h-9 px-4">
+      {isPublishing ? "Publicando..." : activeMode.submitLabel}
+    </Button>
+  );
+
+  // On phones the floating button opens the composer, so the Mural starts straight with the posts.
   if (!isExpanded) {
     return (
-      <div className="flex gap-3 border-b px-4 pt-4 pb-2">
+      <div className="flex gap-3 border-b px-4 pt-4 pb-2 max-sm:hidden">
         <UserAvatar fullName={fullName} avatarUrl={avatarUrl} size="lg" />
         <div className="min-w-0 flex-1">
           <button
@@ -376,8 +398,12 @@ export function PostComposer({
   return (
     <form
       onSubmit={handleSubmit}
-      className="space-y-4 border-b p-4 animate-in fade-in-0 duration-200 ease-[cubic-bezier(0.23,1,0.32,1)]"
+      className="space-y-4 border-b p-4 animate-in fade-in-0 duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] max-sm:fixed max-sm:inset-0 max-sm:z-50 max-sm:overflow-y-auto max-sm:overscroll-contain max-sm:border-0 max-sm:bg-background max-sm:pt-0 max-sm:motion-safe:slide-in-from-bottom-8"
     >
+      <div className="sticky top-0 z-10 -mx-4 flex items-center justify-between bg-background/90 px-2 py-2 backdrop-blur-md sm:hidden">
+        {cancelButton}
+        {submitButton}
+      </div>
       <div className="flex gap-3">
         <UserAvatar fullName={fullName} avatarUrl={avatarUrl} size="lg" className="hidden sm:flex" />
         <div className="min-w-0 flex-1 space-y-4">
@@ -397,7 +423,7 @@ export function PostComposer({
                           onClick={() => setPraiseTargetKind(kind)}
                           aria-pressed={praiseTargetKind === kind}
                           className={cn(
-                            "h-7 rounded-full px-3 text-xs font-medium transition-[background-color,color,box-shadow] duration-150 outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
+                            "h-7 rounded-full px-3 text-xs font-medium pointer-coarse:h-10 transition-[background-color,color,box-shadow] duration-150 outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
                             praiseTargetKind === kind
                               ? "bg-background text-foreground shadow-xs"
                               : "text-muted-foreground hover:text-foreground",
@@ -440,7 +466,7 @@ export function PostComposer({
                         onClick={() => setPraiseValue(value)}
                         aria-pressed={isSelected}
                         className={cn(
-                          "flex h-8 items-center gap-1.5 rounded-full px-3 text-sm ring-1 transition-[background-color,color,box-shadow] duration-150 outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
+                          "flex h-8 items-center gap-1.5 rounded-full px-3 text-sm ring-1 pointer-coarse:h-11 transition-[background-color,color,box-shadow] duration-150 outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
                           isSelected
                             ? "bg-primary font-medium text-primary-foreground ring-primary"
                             : "text-muted-foreground ring-border hover:bg-muted hover:text-foreground",
@@ -468,7 +494,7 @@ export function PostComposer({
             placeholder={isPraise && isDepartmentPraise ? "Conte o que o time fez" : activeMode.placeholder}
             maxLength={2000}
             autoFocus={!isPraise}
-            className="min-h-20 resize-none border-0 bg-transparent px-0 py-2 text-base shadow-none focus-visible:ring-0 md:text-base dark:bg-transparent"
+            className="min-h-20 resize-none border-0 bg-transparent px-0 py-2 text-base shadow-none max-sm:min-h-40 focus-visible:ring-0 md:text-base dark:bg-transparent"
           />
           {isPoll && <PollOptionsEditor options={pollOptions} onOptionsChange={setPollOptions} />}
           {selectedImage && !isPoll && (
@@ -494,24 +520,14 @@ export function PostComposer({
           <FormError message={errorMessage} />
           <div className="space-y-3 border-t pt-3">
             {toolbar}
-            <div className="flex items-center gap-2 sm:gap-3">
-              <p className="hidden text-xs text-muted-foreground lg:block">
+            <div className="flex items-center justify-end gap-3 max-sm:hidden">
+              <p className="mr-auto hidden text-xs text-muted-foreground lg:block">
                 {mode === "announcement"
                   ? "O comunicado fica fixado no topo do mural."
                   : "Ctrl + Enter para publicar"}
               </p>
-              <Button
-                type="button"
-                variant="ghost"
-                onClick={resetComposer}
-                disabled={isPublishing}
-                className="ml-auto h-9 px-3 text-muted-foreground"
-              >
-                Cancelar
-              </Button>
-              <Button type="submit" disabled={!canPublish} className="h-9 px-4">
-                {isPublishing ? "Publicando..." : activeMode.submitLabel}
-              </Button>
+              {cancelButton}
+              {submitButton}
             </div>
           </div>
         </div>

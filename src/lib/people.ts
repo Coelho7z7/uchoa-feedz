@@ -24,21 +24,6 @@ export type BirthdayRow = {
   birth_day: number;
 };
 
-export async function getPeople(): Promise<FeedAuthor[]> {
-  const supabase = await createClient();
-  const { data: people, error } = await supabase
-    .from("profiles")
-    .select(AUTHOR_COLUMNS)
-    .order("full_name")
-    .overrideTypes<FeedAuthor[], { merge: false }>();
-
-  if (error) {
-    throw new Error(`Failed to load people: ${error.message}`);
-  }
-
-  return people;
-}
-
 export async function getPersonProfile(personId: string): Promise<PersonProfile | null> {
   const supabase = await createClient();
   const [personResult, birthdayResult] = await Promise.all([

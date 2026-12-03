@@ -30,6 +30,17 @@ Rede de interação interna da Uchôa Construções: mural da empresa, reconheci
 
 Para rodar os testes, use `npm test`.
 
+### Testes do banco
+
+Os testes em `supabase/tests/database/` conferem as regras de segurança do banco: quem pode ver, publicar, editar e apagar cada coisa. Eles precisam do Docker e rodam no Supabase local:
+
+```bash
+npx supabase start
+npx supabase test db
+```
+
+Cada arquivo roda numa transação desfeita no final, então os dados do banco local não mudam.
+
 ## Configuração do Supabase
 
 1. **Banco de dados:** rode os arquivos de `supabase/migrations/`, em ordem, no *SQL Editor* do projeto.

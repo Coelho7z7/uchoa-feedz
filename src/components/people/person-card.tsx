@@ -59,7 +59,7 @@ export function PersonCard({ personProfile, praiseCounts, isViewer }: PersonCard
             <div className="mt-3 flex gap-2">
               <Link
                 href={`/feedback?to=${personProfile.id}`}
-                className={cn(buttonVariants({ variant: "outline" }), "h-9 rounded-full px-4 font-bold max-sm:w-9 max-sm:px-0")}
+                className={cn(buttonVariants({ variant: "outline" }), "h-9 rounded-full px-4 font-bold max-sm:w-9 max-sm:px-0 max-sm:pointer-coarse:w-11")}
               >
                 <MessageSquareHeart />
                 <span className="sr-only sm:not-sr-only">Enviar feedback</span>
@@ -102,8 +102,14 @@ export function PersonCard({ personProfile, praiseCounts, isViewer }: PersonCard
         </dl>
 
         <p className="mt-3 text-sm text-muted-foreground">
-          <span className="font-bold text-foreground tabular-nums">{totalPraiseCount}</span>{" "}
-          {totalPraiseCount === 1 ? "elogio recebido" : "elogios recebidos"}
+          {totalPraiseCount === 0 ? (
+            "Ainda sem elogios"
+          ) : (
+            <>
+              <span className="font-bold text-foreground tabular-nums">{totalPraiseCount}</span>{" "}
+              {totalPraiseCount === 1 ? "elogio recebido" : "elogios recebidos"}
+            </>
+          )}
         </p>
         {receivedValues.length > 0 && (
           <ul className="mt-3 flex flex-wrap gap-2">

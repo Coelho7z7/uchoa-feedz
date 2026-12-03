@@ -21,6 +21,7 @@ export function MentionText({ text, mentionedPeople }: MentionTextProps) {
       <Link
         key={start}
         href={`/people/${person.id}`}
+        prefetch={false}
         className="font-medium text-primary underline-offset-4 outline-none hover:underline focus-visible:underline"
       >
         {text.slice(start, end)}

@@ -23,7 +23,7 @@ export default function Home({ searchParams }: PageProps<"/">) {
         <Suspense fallback={<FeedSearchRow searchQuery="" />}>
           <FeedSearch searchParams={searchParams} />
         </Suspense>
-        <Suspense fallback={<div className="h-31 border-b" />}>
+        <Suspense fallback={<div className="h-31 border-b max-sm:hidden" />}>
           <CurrentUserComposer searchParams={searchParams} />
         </Suspense>
         <Suspense fallback={null}>
@@ -45,16 +45,16 @@ async function TodayItems() {
   return (
     <TodaySummary
       items={items}
-      className="overflow-x-auto border-b px-4 py-3 mask-r-from-85% [scrollbar-width:none] lg:hidden"
+      className="overflow-x-auto border-b px-4 py-3 mask-r-from-85% [scrollbar-width:none] xl:hidden"
     />
   );
 }
 
-// Phones have no side column, so the check-in shows above the timeline, where it can also be changed.
+// Without the side column (phones and small laptops), the check-in shows above the timeline, where it can also be changed.
 async function PhoneMoodCheckin() {
   const todayMood = await getTodayMood(await getCurrentUserId());
   return (
-    <div className="border-b p-4 lg:hidden">
+    <div className="border-b p-4 xl:hidden">
       <MoodCheckinCard todayMood={todayMood} />
     </div>
   );
