@@ -14,10 +14,18 @@ type AppShellProps = {
   backHref?: string;
   // Feed pages keep the narrow timeline column and the side widgets; wide pages use the extra room for content.
   layout?: "feed" | "wide";
+  viewedPersonId?: string;
   children: ReactNode;
 };
 
-export function AppShell({ activeHref, title, backHref, layout = "feed", children }: AppShellProps) {
+export function AppShell({
+  activeHref,
+  title,
+  backHref,
+  layout = "feed",
+  viewedPersonId,
+  children,
+}: AppShellProps) {
   const hasAside = layout === "feed";
   // The floating button creates what the page is about. Feedbacks has its own "Novo" button and notifications
   // have nothing to create, so neither shows it.
@@ -40,7 +48,11 @@ export function AppShell({ activeHref, title, backHref, layout = "feed", childre
       </div>
       {hasAside && (
         <aside className="sticky top-0 hidden h-dvh w-[22rem] shrink-0 space-y-4 overflow-y-auto px-6 py-3 xl:block">
-          <AppAside isOnMural={activeHref === "/"} isOnCelebrations={activeHref === "/celebrations"} />
+          <AppAside
+            isOnMural={activeHref === "/"}
+            isOnCelebrations={activeHref === "/celebrations"}
+            viewedPersonId={viewedPersonId}
+          />
         </aside>
       )}
       {hasComposeButton && (

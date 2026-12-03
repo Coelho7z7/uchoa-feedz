@@ -34,7 +34,7 @@ export function PostCard({ post, viewerIsAdmin, areCommentsInitiallyOpen = false
           "animate-in fade-in-0 duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] motion-safe:slide-in-from-top-3",
       )}
     >
-      <Link href={`/people/${post.author.id}`} tabIndex={-1} aria-hidden className="shrink-0">
+      <Link href={`/people/${post.author.id}`} prefetch={false} tabIndex={-1} aria-hidden className="shrink-0">
         <UserAvatar fullName={post.author.full_name} avatarUrl={post.author.avatar_url} size="lg" />
       </Link>
 
@@ -60,6 +60,7 @@ export function PostCard({ post, viewerIsAdmin, areCommentsInitiallyOpen = false
             <p className="flex min-w-0 items-center gap-1.5 text-[0.9375rem]">
               <Link
                 href={`/people/${post.author.id}`}
+                prefetch={false}
                 className="min-w-0 truncate font-bold underline-offset-4 outline-none hover:underline focus-visible:underline"
               >
                 {post.author.full_name}
