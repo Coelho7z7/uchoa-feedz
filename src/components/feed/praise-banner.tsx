@@ -42,7 +42,7 @@ function PersonTarget({ recipient }: { recipient: FeedAuthor }) {
       <div className="min-w-0 flex-1">
         <p className="text-sm text-white/70">Elogio para</p>
         <p className="text-lg font-semibold tracking-tight font-stretch-[110%] sm:text-xl">
-          <Link href={`/people/${recipient.id}`} className={TARGET_NAME_CLASS_NAME}>
+          <Link href={`/people/${recipient.id}`} prefetch={false} className={TARGET_NAME_CLASS_NAME}>
             {recipient.full_name}
           </Link>
           <DepartmentBadge

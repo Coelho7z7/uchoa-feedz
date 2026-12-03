@@ -5,7 +5,7 @@ import { AppShell } from "@/components/app-shell";
 import { DEPARTMENT_STYLES } from "@/components/department-badge";
 import { getMonthlyDepartmentRanking } from "@/lib/department-ranking";
 import { DEPARTMENTS, getDepartmentHref } from "@/lib/departments";
-import { getPeople } from "@/lib/people";
+import { getPeople } from "@/lib/feed";
 import { cn } from "@/lib/utils";
 
 export default function DepartmentsPage() {
