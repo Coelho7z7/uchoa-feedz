@@ -122,9 +122,7 @@ async function DepartmentFeed({ department, memberIds, viewerId, viewerIsAdmin, 
 
   return (
     <div>
-      <div className="border-b px-4 py-3">
-        <DepartmentFeedTabs department={department} activeView={activeView} />
-      </div>
+      <DepartmentFeedTabs department={department} activeView={activeView} />
       {posts.length === 0 ? (
         <div className="px-6 py-14 text-center">
           <p className="font-semibold">
