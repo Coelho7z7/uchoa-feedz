@@ -52,6 +52,7 @@ export function AnnouncementReadBar({ postId, readConfirmation, isAuthor, viewer
       {viewerIsAdmin && (
         <Link
           href={`/posts/${postId}#leituras`}
+          prefetch={false}
           className="relative pointer-coarse:after:absolute pointer-coarse:after:-inset-3.5 text-primary underline-offset-4 outline-none hover:underline focus-visible:underline"
         >
           {confirmedCount === 1 ? "1 confirmou" : `${confirmedCount} confirmaram`} · ver quem falta
