@@ -18,6 +18,10 @@ type AppShellProps = {
 
 export function AppShell({ activeHref, title, layout = "feed", children }: AppShellProps) {
   const hasAside = layout === "feed";
+  // The floating button creates what the page is about. Feedbacks has its own "Novo" button and notifications
+  // have nothing to create, so neither shows it.
+  const hasComposeButton = activeHref !== "/feedback" && activeHref !== "/notifications";
+  const isOnPraise = activeHref === "/praise";
 
   return (
     <div className="mx-auto flex w-full max-w-[80rem] flex-1 justify-center">
@@ -38,10 +42,14 @@ export function AppShell({ activeHref, title, layout = "feed", children }: AppSh
           <AppAside isOnMural={activeHref === "/"} isOnCelebrations={activeHref === "/celebrations"} />
         </aside>
       )}
-      <ComposeLink
-        className="fixed right-4 bottom-20 z-40 size-14 shadow-lg sm:hidden"
-        labelClassName="sr-only"
-      />
+      {hasComposeButton && (
+        <ComposeLink
+          href={isOnPraise ? "/?compose=praise" : "/?compose=post"}
+          label={isOnPraise ? "Elogiar" : "Publicar"}
+          className="fixed right-4 bottom-20 z-40 size-14 shadow-lg sm:hidden"
+          labelClassName="sr-only"
+        />
+      )}
       <AppNavigation
         activeHref={activeHref}
         variant="tabs"
