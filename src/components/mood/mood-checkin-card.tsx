@@ -45,7 +45,7 @@ export function MoodCheckinCard({ todayMood }: MoodCheckinCardProps) {
         <button
           type="button"
           onClick={() => setIsChanging(true)}
-          className="shrink-0 rounded-md text-sm text-primary underline-offset-4 outline-none hover:underline focus-visible:underline"
+          className="shrink-0 rounded-md text-sm text-primary underline-offset-4 pointer-coarse:min-h-11 pointer-coarse:px-2 outline-none hover:underline focus-visible:underline"
         >
           Mudar
         </button>
