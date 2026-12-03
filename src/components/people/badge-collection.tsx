@@ -66,15 +66,13 @@ export function BadgeCollection({ title, badges, emptyMessage }: BadgeCollection
   const remainingBadges = lockedBadges.slice(MAXIMUM_NEXT_BADGES);
 
   return (
-    <section aria-labelledby="badges-title" className="rounded-2xl bg-background p-4 shadow-xs ring-1 ring-border sm:p-5">
-      <div className="flex items-baseline justify-between gap-3">
-        <h2 id="badges-title" className="text-lg font-semibold tracking-tight">
-          {title}
-        </h2>
-        <p className="text-sm text-muted-foreground tabular-nums">
-          {earnedBadges.length} de {badges.length}
-        </p>
-      </div>
+    <section aria-labelledby="badges-title">
+      <h2 id="badges-title" className="sr-only">
+        {title}
+      </h2>
+      <p className="text-sm text-muted-foreground tabular-nums">
+        {earnedBadges.length} de {badges.length} conquistadas
+      </p>
 
       {earnedBadges.length === 0 ? (
         <p className="mt-3 text-sm text-muted-foreground">{emptyMessage}</p>

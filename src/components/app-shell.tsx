@@ -11,12 +11,13 @@ import { cn } from "@/lib/utils";
 type AppShellProps = {
   activeHref: NavigationHref;
   title?: string;
+  backHref?: string;
   // Feed pages keep the narrow timeline column and the side widgets; wide pages use the extra room for content.
   layout?: "feed" | "wide";
   children: ReactNode;
 };
 
-export function AppShell({ activeHref, title, layout = "feed", children }: AppShellProps) {
+export function AppShell({ activeHref, title, backHref, layout = "feed", children }: AppShellProps) {
   const hasAside = layout === "feed";
   // The floating button creates what the page is about. Feedbacks has its own "Novo" button and notifications
   // have nothing to create, so neither shows it.
@@ -31,10 +32,10 @@ export function AppShell({ activeHref, title, layout = "feed", children }: AppSh
       <div
         className={cn(
           "flex min-w-0 flex-1 flex-col pb-36 sm:border-x sm:pb-0",
-          hasAside ? "max-w-[37.5rem]" : "max-w-[60rem]",
+          hasAside ? "max-w-[37.5rem]" : "max-w-[59.5rem]",
         )}
       >
-        <AppTopBar title={title ?? getNavigationItem(activeHref).label} />
+        <AppTopBar title={title ?? getNavigationItem(activeHref).label} backHref={backHref} />
         {children}
       </div>
       {hasAside && (
