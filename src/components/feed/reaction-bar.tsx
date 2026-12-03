@@ -96,7 +96,7 @@ export function ReactionBar({ postId, reactions }: ReactionBarProps) {
   return (
     <div
       ref={reactionBarRef}
-      className="flex flex-wrap items-center gap-1 sm:gap-3"
+      className="flex min-w-0 flex-1 flex-wrap items-center gap-1 sm:gap-3"
       onPointerEnter={preloadReactionAnimations}
       onFocus={preloadReactionAnimations}
     >
