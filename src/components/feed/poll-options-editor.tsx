@@ -30,7 +30,7 @@ export function PollOptionsEditor({ options, onOptionsChange }: PollOptionsEdito
             maxLength={MAXIMUM_POLL_OPTION_LENGTH}
             placeholder={`Opção ${optionIndex + 1}`}
             aria-label={`Opção ${optionIndex + 1}`}
-            className="h-10"
+            className="h-10 pointer-coarse:h-11"
           />
           {options.length > MINIMUM_POLL_OPTIONS && (
             <Button

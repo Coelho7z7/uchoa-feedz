@@ -34,7 +34,7 @@ export function PostFooter({
 
   return (
     <div className="space-y-3">
-      <div className="-ml-2 flex flex-wrap items-center gap-1 sm:gap-3">
+      <div className="-ml-2 flex items-start gap-1 sm:gap-3">
         <button
           type="button"
           onClick={() => setIsCommentSectionOpen((isOpen) => !isOpen)}
