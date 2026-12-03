@@ -70,9 +70,9 @@ export function PostCard({ post, viewerIsAdmin, areCommentsInitiallyOpen = false
                 {post.editedAt && <span> · editado</span>}
               </span>
             </p>
-            <p className="truncate text-sm text-muted-foreground">
-              {post.author.job_title}
-              <span className="sm:hidden">
+            <p className="flex min-w-0 text-sm whitespace-pre text-muted-foreground">
+              <span className="truncate">{post.author.job_title}</span>
+              <span className="shrink-0 sm:hidden">
                 {post.author.job_title && " · "}
                 <RelativeTime isoDate={post.createdAt} />
                 {post.editedAt && " · editado"}

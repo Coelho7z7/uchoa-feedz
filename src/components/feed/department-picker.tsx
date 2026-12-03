@@ -32,7 +32,7 @@ export function DepartmentPicker({
       onValueChange={onSelectedDepartmentChange}
       itemToStringLabel={(department: Department) => getDepartmentLabel(department)}
     >
-      <ComboboxInput id={id} placeholder="Buscar setor pelo nome" className="h-10 w-full" />
+      <ComboboxInput id={id} placeholder="Buscar setor pelo nome" className="h-10 w-full pointer-coarse:h-11" />
       <ComboboxContent>
         <ComboboxEmpty>Nenhum setor encontrado.</ComboboxEmpty>
         <ComboboxList>

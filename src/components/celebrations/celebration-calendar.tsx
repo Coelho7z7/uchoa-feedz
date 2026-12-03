@@ -93,7 +93,7 @@ export function CelebrationCalendarGrid({ calendar }: CelebrationCalendarProps) 
               key={day}
               className={cn(
                 "flex min-h-11 flex-col items-center gap-1 rounded-lg p-1 sm:min-h-16",
-                hasCelebrations && "bg-primary/6",
+                hasCelebrations && "bg-primary/6 dark:bg-primary/18",
               )}
             >
               <span
