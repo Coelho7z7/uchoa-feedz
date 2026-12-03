@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
+import { scheduleLiveRefresh } from "@/components/live-refresh";
 import { connectRealtimeAsViewer, createClient } from "@/lib/supabase/client";
 
 export function NotificationLiveUpdates() {
@@ -24,7 +25,7 @@ export function NotificationLiveUpdates() {
         .on(
           "postgres_changes",
           { event: "INSERT", schema: "public", table: "notifications", filter: `recipient_id=eq.${viewerId}` },
-          () => router.refresh(),
+          () => scheduleLiveRefresh(() => router.refresh()),
         )
         .subscribe((status, error) => {
           if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") {

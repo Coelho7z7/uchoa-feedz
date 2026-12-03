@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { toast } from "sonner";
 import { isPostBeingEdited } from "@/components/feed/posts-being-edited";
+import { scheduleLiveRefresh } from "@/components/live-refresh";
 import { connectRealtimeAsViewer, createClient } from "@/lib/supabase/client";
 
 const WATCHED_TABLES = [
@@ -12,22 +13,14 @@ const WATCHED_TABLES = [
   { table: "comments", actorColumn: "author_id" },
   { table: "poll_votes", actorColumn: "user_id" },
 ];
-const REFRESH_DELAY_IN_MILLISECONDS = 400;
 
 export function FeedLiveUpdates() {
   const router = useRouter();
 
   useEffect(() => {
     const supabase = createClient();
-    let refreshTimeout: ReturnType<typeof setTimeout> | undefined;
     let feedChannel: ReturnType<typeof supabase.channel> | undefined;
     let isMounted = true;
-
-    // A burst of changes (several reactions in a row, for example) becomes a single refresh.
-    function scheduleRefresh() {
-      clearTimeout(refreshTimeout);
-      refreshTimeout = setTimeout(() => router.refresh(), REFRESH_DELAY_IN_MILLISECONDS);
-    }
 
     void connectRealtimeAsViewer(supabase).then((viewerId) => {
       if (!isMounted) {
@@ -48,7 +41,7 @@ export function FeedLiveUpdates() {
           if (viewerId && changedRow[actorColumn] === viewerId && !isPostUpdate) {
             return;
           }
-          scheduleRefresh();
+          scheduleLiveRefresh(() => router.refresh());
         });
       }
       feedChannel.subscribe((status, error) => {
@@ -60,7 +53,6 @@ export function FeedLiveUpdates() {
 
     return () => {
       isMounted = false;
-      clearTimeout(refreshTimeout);
       if (feedChannel) {
         void supabase.removeChannel(feedChannel);
       }
