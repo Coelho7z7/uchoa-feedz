@@ -160,11 +160,11 @@ function SidebarLink({ navigationItem, isActive, unreadCount }: NavigationLinkPr
       title={label}
       aria-label={getAccessibleLabel(label, unreadCount)}
       aria-current={isActive ? "page" : undefined}
-      className="group/navigation flex outline-none max-xl:justify-center"
+      className="group/navigation flex outline-none max-lg:justify-center"
     >
       <span
         className={cn(
-          "flex h-11 items-center gap-3.5 rounded-full px-3 text-base whitespace-nowrap transition-colors duration-150 group-hover/navigation:bg-foreground/8 group-focus-visible/navigation:ring-3 group-focus-visible/navigation:ring-ring/50 xl:pr-5",
+          "flex h-11 items-center gap-3.5 rounded-full px-3 text-base whitespace-nowrap transition-colors duration-150 group-hover/navigation:bg-foreground/8 group-focus-visible/navigation:ring-3 group-focus-visible/navigation:ring-ring/50 lg:pr-5",
           isActive ? "font-bold" : "font-normal",
         )}
       >
@@ -172,7 +172,7 @@ function SidebarLink({ navigationItem, isActive, unreadCount }: NavigationLinkPr
           <LinkIcon className="size-6" strokeWidth={isActive ? 2.4 : 1.8} />
           <UnreadBadge unreadCount={unreadCount} />
         </span>
-        <span className="max-xl:sr-only">{label}</span>
+        <span className="max-lg:sr-only">{label}</span>
       </span>
     </Link>
   );
