@@ -96,6 +96,7 @@ export function PeopleDirectory({ people, currentUserId }: PeopleDirectoryProps)
             <li key={person.id}>
               <Link
                 href={`/people/${person.id}`}
+                prefetch={false}
                 className="flex items-center gap-3 border-b px-4 py-3 transition-colors duration-150 outline-none hover:bg-foreground/3 focus-visible:bg-foreground/5"
               >
                 <UserAvatar fullName={person.full_name} avatarUrl={person.avatar_url} size="lg" />

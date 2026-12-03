@@ -42,6 +42,7 @@ export function NotificationList({ notifications }: NotificationListProps) {
           <li key={notification.id}>
             <Link
               href={notification.href}
+              prefetch={false}
               className={cn(
                 "flex items-start gap-3 border-b px-4 py-3 transition-colors duration-150 outline-none hover:bg-foreground/3 focus-visible:bg-foreground/5",
                 isHighlighted && "bg-primary/4",

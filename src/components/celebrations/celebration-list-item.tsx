@@ -37,6 +37,7 @@ export function CelebrationListItem({ celebration, canCongratulate = false, vari
     >
       <Link
         href={`/people/${celebration.profileId}`}
+        prefetch={false}
         className={cn(
           "flex min-w-0 flex-1 items-center gap-3 outline-none",
           isTimelineRow
@@ -75,6 +76,7 @@ export function CelebrationListItem({ celebration, canCongratulate = false, vari
       {showsCongratulateLink && (
         <Link
           href={`/?congratulate=${celebration.profileId}`}
+          prefetch={false}
           aria-label={`Parabenizar ${celebration.fullName}`}
           title="Parabenizar"
           className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/8 text-primary transition-[background-color,scale] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] outline-none hover:bg-primary/15 focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-95"
