@@ -31,6 +31,7 @@ import { ALLOWED_POST_IMAGE_TYPES, describePostImageProblem } from "@/lib/post-i
 import { MINIMUM_POLL_OPTIONS } from "@/lib/polls";
 import { PRAISE_VALUES, type PraiseValue } from "@/lib/praise";
 import { cn } from "@/lib/utils";
+import { hasVisibleText } from "@/lib/visible-text";
 
 const COMPOSER_MODES = [
   {
@@ -145,9 +146,9 @@ export function PostComposer({
     ? praisedDepartment && { kind: "department", department: praisedDepartment }
     : praisedColleague && { kind: "person", personId: praisedColleague.id };
   const hasPraiseDetails = Boolean(praiseTarget && praiseValue);
-  const hasContent = postBody.trim().length > 0 || (mode === "post" && selectedImage !== null);
+  const hasContent = hasVisibleText(postBody) || (mode === "post" && selectedImage !== null);
   const isPoll = mode === "poll";
-  const hasPollOptions = pollOptions.filter((pollOption) => pollOption.trim()).length >= MINIMUM_POLL_OPTIONS;
+  const hasPollOptions = pollOptions.filter(hasVisibleText).length >= MINIMUM_POLL_OPTIONS;
   const canPublish = hasContent && (!isPraise || hasPraiseDetails) && (!isPoll || hasPollOptions) && !isPublishing;
   const firstName = fullName.split(" ")[0];
 
