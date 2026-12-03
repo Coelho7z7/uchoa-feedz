@@ -2,6 +2,9 @@
 -- Every demo person uses an @demo.uchoa.local e-mail, so remove-demo-data.sql can delete them all at once.
 -- Demo people can't sign in; they only exist to fill the Mural, the rankings and the HR panel.
 -- To run it again, run remove-demo-data.sql first.
+-- It runs as one transaction because the poll checks its options only at commit.
+
+begin;
 
 create temporary table demo_people (
   id uuid primary key,
@@ -229,3 +232,5 @@ where extract(isodow from checkin_day) < 6
   and abs(hashtext(demo_people.id::text || checkin_day::text || 'skip')) % 5 <> 0;
 
 drop table demo_people;
+
+commit;
