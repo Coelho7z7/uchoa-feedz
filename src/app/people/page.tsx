@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import { AppShell } from "@/components/app-shell";
 import { PeopleDirectory } from "@/components/people/people-directory";
 import { getCurrentUserId } from "@/lib/auth";
-import { getPeople } from "@/lib/people";
+import { getPeople } from "@/lib/feed";
 
 export default function PeoplePage() {
   return (
