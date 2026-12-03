@@ -25,7 +25,7 @@ export function LinkTabs({ label, tabs, variant = "underline" }: LinkTabsProps) 
             scroll={false}
             aria-current={tab.isActive ? "page" : undefined}
             className={cn(
-              "flex h-13 min-w-fit flex-1 justify-center px-4 text-[0.9375rem] whitespace-nowrap transition-colors duration-150 outline-none hover:bg-foreground/5 focus-visible:bg-foreground/5",
+              "flex h-13 min-w-fit flex-1 justify-center px-2.5 text-sm whitespace-nowrap sm:px-4 sm:text-[0.9375rem] transition-colors duration-150 outline-none hover:bg-foreground/5 focus-visible:bg-foreground/5",
               tab.isActive ? "font-bold text-foreground" : "font-medium text-muted-foreground",
             )}
           >
