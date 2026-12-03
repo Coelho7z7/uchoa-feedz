@@ -31,6 +31,7 @@ import { ALLOWED_POST_IMAGE_TYPES, describePostImageProblem } from "@/lib/post-i
 import { MINIMUM_POLL_OPTIONS } from "@/lib/polls";
 import { PRAISE_VALUES, type PraiseValue } from "@/lib/praise";
 import { cn } from "@/lib/utils";
+import { hasVisibleText } from "@/lib/visible-text";
 
 const COMPOSER_MODES = [
   {
@@ -138,6 +139,22 @@ export function PostComposer({
   const [isPublishing, startPublishing] = useTransition();
   const imageInputRef = useRef<HTMLInputElement>(null);
   const shouldFocusPromptRef = useRef(false);
+  const requestedColleagueId = greetedColleague?.id ?? initialPraisedColleague?.id ?? null;
+  const [handledColleagueId, setHandledColleagueId] = useState(requestedColleagueId);
+  // Greeting or praising someone from another card fills the composer in without discarding what is already written.
+  if (requestedColleagueId !== handledColleagueId) {
+    setHandledColleagueId(requestedColleagueId);
+    if (initialPraisedColleague) {
+      setMode("praise");
+      setPraiseTargetKind("person");
+      setPraisedColleague(initialPraisedColleague);
+      setIsExpanded(true);
+    } else if (greetedColleague) {
+      setMode("post");
+      setPostBody((currentBody) => `${greetingMessage}${currentBody.trim()}`);
+      setIsExpanded(true);
+    }
+  }
 
   const isPraise = mode === "praise";
   const isDepartmentPraise = praiseTargetKind === "department";
@@ -145,9 +162,9 @@ export function PostComposer({
     ? praisedDepartment && { kind: "department", department: praisedDepartment }
     : praisedColleague && { kind: "person", personId: praisedColleague.id };
   const hasPraiseDetails = Boolean(praiseTarget && praiseValue);
-  const hasContent = postBody.trim().length > 0 || (mode === "post" && selectedImage !== null);
+  const hasContent = hasVisibleText(postBody) || (mode === "post" && selectedImage !== null);
   const isPoll = mode === "poll";
-  const hasPollOptions = pollOptions.filter((pollOption) => pollOption.trim()).length >= MINIMUM_POLL_OPTIONS;
+  const hasPollOptions = pollOptions.filter(hasVisibleText).length >= MINIMUM_POLL_OPTIONS;
   const canPublish = hasContent && (!isPraise || hasPraiseDetails) && (!isPoll || hasPollOptions) && !isPublishing;
   const firstName = fullName.split(" ")[0];
 
@@ -169,8 +186,9 @@ export function PostComposer({
   }, [isComposeRequested]);
 
   // The greeting is already started, so the caret goes after it, ready to keep writing.
+  const greetedColleagueId = greetedColleague?.id;
   useEffect(() => {
-    if (!greetedColleague) {
+    if (!greetedColleagueId) {
       return;
     }
     const bodyField = document.getElementById("new-post-body");
@@ -178,7 +196,7 @@ export function PostComposer({
       bodyField.focus();
       bodyField.setSelectionRange(bodyField.value.length, bodyField.value.length);
     }
-  }, [greetedColleague]);
+  }, [greetedColleagueId]);
 
   function expandComposer(nextMode: ComposerMode = "post") {
     setMode(nextMode);

@@ -30,8 +30,6 @@ export async function CurrentUserComposer({ searchParams }: CurrentUserComposerP
 
   return (
     <PostComposer
-      // A new person to greet or praise opens a fresh composer already filled in for them.
-      key={greetedColleague?.id ?? praisedColleague?.id}
       currentUserId={profile.id}
       fullName={profile.full_name}
       avatarUrl={profile.avatar_url}

@@ -10,6 +10,7 @@ import { POST_IMAGES_BUCKET } from "@/lib/post-images";
 import { isPraiseValue } from "@/lib/praise";
 import { isReactionKind } from "@/lib/reactions";
 import { createClient } from "@/lib/supabase/server";
+import { toVisibleText, trimToVisibleText } from "@/lib/visible-text";
 
 const MAXIMUM_POST_LENGTH = 2000;
 const MAXIMUM_COMMENT_LENGTH = 1000;
@@ -93,7 +94,7 @@ export async function createPost(
   postDetails: NewPostDetails,
   imagePath: string | null = null,
 ): Promise<FormState> {
-  const body = rawBody.trim();
+  const body = trimToVisibleText(rawBody);
   const isPraise = postDetails.kind === "praise";
   const isPhotoOnlyPost = postDetails.kind === "post" && imagePath !== null;
 
@@ -151,8 +152,8 @@ export async function createPost(
 }
 
 export async function createPoll(rawQuestion: string, rawOptionLabels: string[]): Promise<FormState> {
-  const question = rawQuestion.trim();
-  const optionLabels = rawOptionLabels.map((optionLabel) => optionLabel.trim()).filter(Boolean);
+  const question = trimToVisibleText(rawQuestion);
+  const optionLabels = rawOptionLabels.map(trimToVisibleText).filter(Boolean);
 
   if (!question) {
     return { errorMessage: "Escreva a pergunta da enquete." };
@@ -170,7 +171,7 @@ export async function createPoll(rawQuestion: string, rawOptionLabels: string[])
     return { errorMessage: `Cada opção pode ter no máximo ${MAXIMUM_POLL_OPTION_LENGTH} caracteres.` };
   }
 
-  const distinctLabels = new Set(optionLabels.map((optionLabel) => optionLabel.toLocaleLowerCase("pt-BR")));
+  const distinctLabels = new Set(optionLabels.map((optionLabel) => toVisibleText(optionLabel).toLocaleLowerCase("pt-BR")));
   if (distinctLabels.size !== optionLabels.length) {
     return { errorMessage: "As opções precisam ser diferentes entre si." };
   }
@@ -329,7 +330,7 @@ export async function deleteComment(commentId: string): Promise<FormState> {
 }
 
 export async function addComment(postId: string, rawBody: string): Promise<PostActionState> {
-  const body = rawBody.trim();
+  const body = trimToVisibleText(rawBody);
 
   if (!body) {
     return { errorMessage: "Escreva um comentário antes de enviar." };
@@ -395,7 +396,7 @@ export async function remindAnnouncementReaders(postId: string): Promise<Reminde
 }
 
 export async function editPost(postId: string, rawBody: string): Promise<PostActionState> {
-  const body = rawBody.trim();
+  const body = trimToVisibleText(rawBody);
 
   if (body.length > MAXIMUM_POST_LENGTH) {
     return { errorMessage: `A publicação pode ter no máximo ${MAXIMUM_POST_LENGTH} caracteres.` };
@@ -444,7 +445,7 @@ export async function editPost(postId: string, rawBody: string): Promise<PostAct
 }
 
 export async function editComment(commentId: string, rawBody: string): Promise<FormState> {
-  const body = rawBody.trim();
+  const body = trimToVisibleText(rawBody);
 
   if (!body) {
     return { errorMessage: "Escreva o comentário antes de salvar." };
