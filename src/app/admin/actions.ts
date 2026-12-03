@@ -2,7 +2,14 @@
 
 import { refresh } from "next/cache";
 import type { FormState } from "@/app/auth/actions";
-import { cleanFullName, getCurrentProfile, MAXIMUM_NAME_LENGTH } from "@/lib/auth";
+import {
+  cleanFullName,
+  getCurrentProfile,
+  INVALID_NAME_MESSAGE,
+  isValidFullName,
+  MAXIMUM_NAME_LENGTH,
+  TAKEN_NAME_MESSAGE,
+} from "@/lib/auth";
 import { isDepartment } from "@/lib/departments";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
@@ -11,6 +18,8 @@ const MAXIMUM_JOB_TITLE_LENGTH = 120;
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const INSUFFICIENT_PRIVILEGE_ERROR_CODE = "42501";
+const UNIQUE_VIOLATION_ERROR_CODE = "23505";
+const CHECK_VIOLATION_ERROR_CODE = "23514";
 
 const INVITE_ERROR_MESSAGES: Record<string, string> = {
   email_exists: "Já existe uma conta com esse e-mail.",
@@ -49,6 +58,10 @@ export async function updateTeamMember(
     return { errorMessage: `Nome e cargo podem ter no máximo ${MAXIMUM_NAME_LENGTH} caracteres.` };
   }
 
+  if (!isValidFullName(fullName)) {
+    return { errorMessage: INVALID_NAME_MESSAGE };
+  }
+
   if (department && !isDepartment(department)) {
     return { errorMessage: "Escolha um setor da lista." };
   }
@@ -70,6 +83,15 @@ export async function updateTeamMember(
 
   if (error?.code === INSUFFICIENT_PRIVILEGE_ERROR_CODE) {
     return { errorMessage: "Só o RH pode editar os dados da equipe." };
+  }
+
+  // The database only checks names people choose for themselves, so these come from HR editing their own row.
+  if (error?.code === UNIQUE_VIOLATION_ERROR_CODE) {
+    return { errorMessage: TAKEN_NAME_MESSAGE };
+  }
+
+  if (error?.code === CHECK_VIOLATION_ERROR_CODE && error.message.includes("name may only use")) {
+    return { errorMessage: INVALID_NAME_MESSAGE };
   }
 
   if (error?.message.includes("own admin role")) {
@@ -100,6 +122,10 @@ export async function invitePerson(_previousState: InviteFormState, formData: Fo
 
   if (fullName && fullName.length > MAXIMUM_NAME_LENGTH) {
     return { status: "error", message: `O nome pode ter no máximo ${MAXIMUM_NAME_LENGTH} caracteres.` };
+  }
+
+  if (fullName && !isValidFullName(fullName)) {
+    return { status: "error", message: INVALID_NAME_MESSAGE };
   }
 
   const adminClient = createAdminClient();
