@@ -18,15 +18,18 @@ export async function CurrentUserComposer({ searchParams }: CurrentUserComposerP
   const praisableDepartments = DEPARTMENTS.flatMap(({ value }) =>
     value !== profile.department && colleagues.some((colleague) => colleague.department === value) ? [value] : [],
   );
-  const congratulatedColleague = colleagues.find((colleague) => colleague.id === congratulatedId) ?? null;
-  const welcomedColleague = colleagues.find((colleague) => colleague.id === welcomedId) ?? null;
+  const praisedColleague = colleagues.find((colleague) => colleague.id === praisedId) ?? null;
+  // A praise is its own kind of post, so a praise link wins over a greeting link instead of mixing both.
+  const congratulatedColleague = praisedColleague
+    ? null
+    : (colleagues.find((colleague) => colleague.id === congratulatedId) ?? null);
+  const welcomedColleague = praisedColleague ? null : (colleagues.find((colleague) => colleague.id === welcomedId) ?? null);
   const greetedColleague = congratulatedColleague ?? welcomedColleague;
   const greetingMessage = congratulatedColleague
     ? `Parabéns, @${congratulatedColleague.full_name}! 🎉 `
     : welcomedColleague
       ? `Boas-vindas à equipe, @${welcomedColleague.full_name}! 👋 `
       : "";
-  const praisedColleague = colleagues.find((colleague) => colleague.id === praisedId) ?? null;
 
   return (
     <PostComposer
