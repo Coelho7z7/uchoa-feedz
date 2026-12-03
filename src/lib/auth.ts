@@ -59,3 +59,18 @@ export const getCurrentProfile = cache(async (): Promise<Profile> => {
 
   return profile;
 });
+
+export async function hasCompletedWelcome() {
+  const [supabase, userId] = await Promise.all([createClient(), getCurrentUserId()]);
+  const { data: profile, error } = await supabase
+    .from("profiles")
+    .select("welcomed_at")
+    .eq("id", userId)
+    .single<{ welcomed_at: string | null }>();
+
+  if (error) {
+    throw new Error(`Failed to check whether user ${userId} completed the welcome: ${error.message}`);
+  }
+
+  return profile.welcomed_at !== null;
+}
