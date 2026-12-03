@@ -17,8 +17,10 @@ export function NotificationLiveUpdates() {
         return;
       }
 
+      // Each page joins its own channel: the one the previous page left lingers until the server confirms,
+      // and joining it again by the same name would attach to it and be dropped along with it.
       notificationChannel = supabase
-        .channel("notifications")
+        .channel(`notifications:${crypto.randomUUID()}`)
         .on(
           "postgres_changes",
           { event: "INSERT", schema: "public", table: "notifications", filter: `recipient_id=eq.${viewerId}` },
