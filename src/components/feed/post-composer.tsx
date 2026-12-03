@@ -370,9 +370,10 @@ export function PostComposer({
     </Button>
   );
 
+  // On phones the floating button opens the composer, so the Mural starts straight with the posts.
   if (!isExpanded) {
     return (
-      <div className="flex gap-3 border-b px-4 pt-4 pb-2">
+      <div className="flex gap-3 border-b px-4 pt-4 pb-2 max-sm:hidden">
         <UserAvatar fullName={fullName} avatarUrl={avatarUrl} size="lg" />
         <div className="min-w-0 flex-1">
           <button
