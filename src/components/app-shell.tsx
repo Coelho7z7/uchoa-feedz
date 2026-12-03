@@ -21,7 +21,7 @@ export function AppShell({ activeHref, title, layout = "feed", children }: AppSh
 
   return (
     <div className="mx-auto flex w-full max-w-[80rem] flex-1 justify-center">
-      <div className="sticky top-0 hidden h-dvh w-[5.5rem] shrink-0 sm:block xl:w-60">
+      <div className="sticky top-0 hidden h-dvh w-[5.5rem] shrink-0 sm:block lg:w-60">
         <AppSidebar activeHref={activeHref} />
       </div>
       <div
@@ -34,7 +34,7 @@ export function AppShell({ activeHref, title, layout = "feed", children }: AppSh
         {children}
       </div>
       {hasAside && (
-        <aside className="sticky top-0 hidden h-dvh w-[22rem] shrink-0 space-y-4 overflow-y-auto px-6 py-3 lg:block">
+        <aside className="sticky top-0 hidden h-dvh w-[22rem] shrink-0 space-y-4 overflow-y-auto px-6 py-3 xl:block">
           <AppAside isOnMural={activeHref === "/"} isOnCelebrations={activeHref === "/celebrations"} />
         </aside>
       )}
