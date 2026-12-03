@@ -143,6 +143,11 @@ type MonthCelebrationListProps = CelebrationCalendarProps & {
 
 export function MonthCelebrationList({ calendar, viewerId }: MonthCelebrationListProps) {
   const monthName = monthNameFormatter.format(getMonthStart(calendar));
+  const celebrationGroups = [
+    { title: "Hoje", celebrations: calendar.celebrations.filter(({ date }) => date === calendar.today) },
+    { title: "Próximos", celebrations: calendar.celebrations.filter(({ date }) => date > calendar.today) },
+    { title: "Já passaram", celebrations: calendar.celebrations.filter(({ date }) => date < calendar.today) },
+  ].filter((celebrationGroup) => celebrationGroup.celebrations.length > 0);
 
   return (
     <section aria-labelledby="month-celebrations-title">
@@ -154,16 +159,21 @@ export function MonthCelebrationList({ calendar, viewerId }: MonthCelebrationLis
           Nenhum aniversário ou tempo de casa em {monthName}.
         </p>
       ) : (
-        <ul>
-          {calendar.celebrations.map((celebration) => (
-            <CelebrationListItem
-              key={`${celebration.kind}-${celebration.profileId}`}
-              celebration={celebration}
-              canCongratulate={celebration.profileId !== viewerId}
-              variant="timeline"
-            />
-          ))}
-        </ul>
+        celebrationGroups.map(({ title, celebrations }) => (
+          <section key={title} aria-label={title}>
+            <h3 className="border-b bg-canvas/60 px-4 py-2 text-sm font-semibold text-muted-foreground">{title}</h3>
+            <ul>
+              {celebrations.map((celebration) => (
+                <CelebrationListItem
+                  key={`${celebration.kind}-${celebration.profileId}`}
+                  celebration={celebration}
+                  canCongratulate={celebration.profileId !== viewerId}
+                  variant="timeline"
+                />
+              ))}
+            </ul>
+          </section>
+        ))
       )}
     </section>
   );
