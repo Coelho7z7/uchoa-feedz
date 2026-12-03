@@ -45,19 +45,21 @@ export default async function PersonPage({ params, searchParams }: PageProps<"/p
   const profileHref = `/people/${personProfile.id}`;
 
   return (
-    <AppShell activeHref={isViewer ? getProfileNavigationItem(viewerId).href : "/people"} title={personProfile.full_name}>
+    <AppShell
+      activeHref={isViewer ? getProfileNavigationItem(viewerId).href : "/people"}
+      title={personProfile.full_name}
+      backHref={isViewer ? undefined : "/people"}
+    >
       <main className="flex-1">
         <PersonCard personProfile={personProfile} praiseCounts={praiseCounts} isViewer={isViewer} />
-        <div className="border-b px-4 py-3">
-          <LinkTabs
-            label="Seções do perfil"
-            tabs={PROFILE_TABS.map(({ tab, label }) => ({
-              href: tab === "posts" ? profileHref : `${profileHref}?tab=${tab}`,
-              label,
-              isActive: tab === activeTab,
-            }))}
-          />
-        </div>
+        <LinkTabs
+          label="Seções do perfil"
+          tabs={PROFILE_TABS.map(({ tab, label }) => ({
+            href: tab === "posts" ? profileHref : `${profileHref}?tab=${tab}`,
+            label,
+            isActive: tab === activeTab,
+          }))}
+        />
         <Suspense key={activeTab} fallback={<FeedSkeleton />}>
           {activeTab === "badges" ? (
             <PersonBadges personProfile={personProfile} praiseCounts={praiseCounts} isViewer={isViewer} />

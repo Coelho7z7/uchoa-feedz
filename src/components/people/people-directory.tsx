@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import { DEPARTMENT_STYLES, DepartmentBadge } from "@/components/department-badge";
 import { IconInput } from "@/components/icon-input";
+import { buttonVariants } from "@/components/ui/button";
 import { UserAvatar } from "@/components/user-avatar";
 import { DEPARTMENTS, getDepartmentHref, getDepartmentLabel, type Department } from "@/lib/departments";
 import type { FeedAuthor } from "@/lib/feed";
@@ -93,10 +94,14 @@ export function PeopleDirectory({ people, currentUserId }: PeopleDirectoryProps)
       ) : (
         <ul>
           {visiblePeople.map((person) => (
-            <li key={person.id}>
+            <li
+              key={person.id}
+              className="flex items-center border-b transition-colors duration-150 hover:bg-foreground/3"
+            >
               <Link
                 href={`/people/${person.id}`}
-                className="flex items-center gap-3 border-b px-4 py-3 transition-colors duration-150 outline-none hover:bg-foreground/3 focus-visible:bg-foreground/5"
+                prefetch={false}
+                className="flex min-w-0 flex-1 items-center gap-3 px-4 py-3 outline-none focus-visible:bg-foreground/5"
               >
                 <UserAvatar fullName={person.full_name} avatarUrl={person.avatar_url} size="lg" />
                 <div className="min-w-0 flex-1">
@@ -112,6 +117,16 @@ export function PeopleDirectory({ people, currentUserId }: PeopleDirectoryProps)
                   </span>
                 )}
               </Link>
+              {person.id !== currentUserId && (
+                <Link
+                  href={`/?praise=${person.id}`}
+                  prefetch={false}
+                  aria-label={`Elogiar ${person.full_name}`}
+                  className={cn(buttonVariants({ variant: "outline" }), "mr-4 shrink-0 rounded-full px-3.5 font-bold")}
+                >
+                  Elogiar
+                </Link>
+              )}
             </li>
           ))}
         </ul>

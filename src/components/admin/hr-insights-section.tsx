@@ -52,6 +52,7 @@ export function HrInsightsSection({ insights, weekCount, teamSize }: HrInsightsS
         </div>
         <LinkTabs
           label="Período das análises"
+          variant="pills"
           tabs={INSIGHT_PERIODS.map((period) => ({
             href: period.weekCount === DEFAULT_INSIGHT_WEEK_COUNT ? "/admin" : `/admin?weeks=${period.weekCount}`,
             label: period.label,
