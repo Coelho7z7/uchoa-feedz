@@ -14,7 +14,7 @@ export default function FeedbackPage({ searchParams }: PageProps<"/feedback">) {
   return (
     <AppShell activeHref="/feedback">
       <main className="flex-1">
-        <Suspense fallback={<div className="h-16 border-b pointer-coarse:h-19" />}>
+        <Suspense fallback={<div className="h-13 border-b" />}>
           <FeedbackBoxTabs searchParams={searchParams} />
         </Suspense>
         <Suspense fallback={<div className="h-14 border-b pointer-coarse:h-16" />}>
@@ -37,15 +37,13 @@ async function FeedbackBoxTabs({ searchParams }: { searchParams: FeedbackSearchP
   const activeBox = await getActiveBox(searchParams);
 
   return (
-    <div className="border-b px-4 py-3">
-      <LinkTabs
-        label="Caixa de feedbacks"
-        tabs={[
-          { href: "/feedback", label: "Recebidos", isActive: activeBox === "received" },
-          { href: "/feedback?box=sent", label: "Enviados", isActive: activeBox === "sent" },
-        ]}
-      />
-    </div>
+    <LinkTabs
+      label="Caixa de feedbacks"
+      tabs={[
+        { href: "/feedback", label: "Recebidos", isActive: activeBox === "received" },
+        { href: "/feedback?box=sent", label: "Enviados", isActive: activeBox === "sent" },
+      ]}
+    />
   );
 }
 

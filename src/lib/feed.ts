@@ -1,3 +1,4 @@
+import { cache } from "react";
 import type { Department } from "@/lib/departments";
 import type { MentionablePerson } from "@/lib/mentions";
 import { POST_IMAGES_BUCKET } from "@/lib/post-images";
@@ -5,7 +6,7 @@ import type { PraiseValue } from "@/lib/praise";
 import { createClient } from "@/lib/supabase/server";
 import { REACTIONS, type ReactionKind, type ReactionSummary } from "@/lib/reactions";
 
-export const FEED_PAGE_SIZE = 30;
+export const FEED_PAGE_SIZE = 15;
 const MAXIMUM_FEED_SIZE = 300;
 // Posts and comments this fresh arrived while the page was open, so they animate in.
 const RECENT_ITEM_WINDOW_IN_MILLISECONDS = 15_000;
@@ -181,26 +182,22 @@ export async function getFeedPosts(currentUserId: string, filters: FeedFilters =
     postsQuery = postsQuery.filter("body", "imatch", escapeRegexPattern(filters.search));
   }
 
-  const { data: postRows, error } = await postsQuery
-    .order("is_pinned", { ascending: false })
-    .order("created_at", { ascending: false })
-    .order("created_at", { referencedTable: "comments", ascending: true })
-    .limit(filters.limit ?? FEED_PAGE_SIZE)
-    .overrideTypes<PostRow[], { merge: false }>();
+  const [{ data: postRows, error }, people] = await Promise.all([
+    postsQuery
+      .order("is_pinned", { ascending: false })
+      .order("created_at", { ascending: false })
+      .order("created_at", { referencedTable: "comments", ascending: true })
+      .limit(filters.limit ?? FEED_PAGE_SIZE)
+      .overrideTypes<PostRow[], { merge: false }>(),
+    getPeople(),
+  ]);
 
   if (error) {
     throw new Error(`Failed to load feed posts: ${error.message}`);
   }
 
-  const [imageUrlsByPath, mentionedPeopleById] = await Promise.all([
-    createImageUrls(postRows.flatMap((postRow) => postRow.image_path ?? [])),
-    getMentionedPeople(
-      postRows.flatMap((postRow) => [
-        ...postRow.mentioned_user_ids,
-        ...postRow.comments.flatMap((commentRow) => commentRow.mentioned_user_ids),
-      ]),
-    ),
-  ]);
+  const imageUrlsByPath = await createImageUrls(postRows.flatMap((postRow) => postRow.image_path ?? []));
+  const mentionedPeopleById = new Map(people.map(({ id, full_name }) => [id, { id, full_name }]));
   const toMentionedPeople = (mentionedUserIds: string[]) =>
     mentionedUserIds.flatMap((mentionedUserId) => mentionedPeopleById.get(mentionedUserId) ?? []);
   const recentSince = Date.now() - RECENT_ITEM_WINDOW_IN_MILLISECONDS;
@@ -289,39 +286,24 @@ async function createImageUrls(imagePaths: string[]): Promise<Map<string, string
   );
 }
 
-async function getMentionedPeople(mentionedUserIds: string[]): Promise<Map<string, MentionablePerson>> {
-  if (mentionedUserIds.length === 0) {
-    return new Map();
-  }
-
+// The composer, the side column and the feed's mentions all need everyone, so a page loads them only once.
+export const getPeople = cache(async (): Promise<FeedAuthor[]> => {
   const supabase = await createClient();
-  const { data: mentionedPeople, error } = await supabase
-    .from("profiles")
-    .select("id, full_name")
-    .in("id", [...new Set(mentionedUserIds)])
-    .overrideTypes<MentionablePerson[], { merge: false }>();
-
-  if (error) {
-    throw new Error(`Failed to load the people mentioned in the feed: ${error.message}`);
-  }
-
-  return new Map(mentionedPeople.map((mentionedPerson) => [mentionedPerson.id, mentionedPerson]));
-}
-
-export async function getColleagues(currentUserId: string): Promise<FeedAuthor[]> {
-  const supabase = await createClient();
-  const { data: colleagues, error } = await supabase
+  const { data: people, error } = await supabase
     .from("profiles")
     .select(AUTHOR_COLUMNS)
-    .neq("id", currentUserId)
     .order("full_name")
     .overrideTypes<FeedAuthor[], { merge: false }>();
 
   if (error) {
-    throw new Error(`Failed to load colleagues: ${error.message}`);
+    throw new Error(`Failed to load people: ${error.message}`);
   }
 
-  return colleagues;
+  return people;
+});
+
+export async function getColleagues(currentUserId: string): Promise<FeedAuthor[]> {
+  return (await getPeople()).filter((person) => person.id !== currentUserId);
 }
 
 function summarizeReactions(reactionRows: PostRow["post_reactions"], currentUserId: string): ReactionSummary {

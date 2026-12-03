@@ -51,7 +51,12 @@ export function FeedbackReplyForm({ feedbackId }: FeedbackReplyFormProps) {
 
   if (!isOpen) {
     return (
-      <Button variant="ghost" size="sm" onClick={() => setIsOpen(true)} className="-ml-2 text-muted-foreground">
+      <Button
+        variant="ghost"
+        size="sm"
+        onClick={() => setIsOpen(true)}
+        className="-ml-2 text-muted-foreground pointer-coarse:h-11"
+      >
         <Reply />
         Responder
       </Button>

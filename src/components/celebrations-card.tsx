@@ -4,7 +4,7 @@ import { CelebrationListItem } from "@/components/celebrations/celebration-list-
 import { TodayConfetti } from "@/components/celebrations/today-confetti";
 import type { Celebration } from "@/lib/celebrations";
 
-const MAXIMUM_VISIBLE_CELEBRATIONS = 8;
+export const MAXIMUM_VISIBLE_CELEBRATIONS = 8;
 
 type CelebrationsCardProps = {
   celebrations: Celebration[];

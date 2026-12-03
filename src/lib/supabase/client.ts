@@ -10,7 +10,12 @@ export function createClient() {
 // Realtime only sends the rows the viewer is allowed to read, so the socket must carry the session
 // before a channel joins; otherwise it joins as anonymous and new rows never arrive.
 export async function connectRealtimeAsViewer(supabase: ReturnType<typeof createClient>) {
-  const { data } = await supabase.auth.getSession();
-  await supabase.realtime.setAuth(data.session?.access_token ?? null);
-  return data.session?.user.id ?? null;
+  const { data: sessionResult, error } = await supabase.auth.getSession();
+  if (error) {
+    console.error("Failed to read the session for live updates", error);
+  }
+
+  const session = sessionResult.session;
+  await supabase.realtime.setAuth(session?.access_token ?? null);
+  return session?.user.id ?? null;
 }

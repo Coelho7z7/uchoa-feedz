@@ -46,17 +46,17 @@ export function UserMenu({ profileId, fullName, email, avatarUrl, variant }: Use
         aria-label={`Conta de ${fullName}`}
         className={cn(
           "flex items-center rounded-full text-left transition-colors duration-150 outline-none hover:bg-foreground/8 focus-visible:ring-3 focus-visible:ring-ring/50 data-popup-open:bg-foreground/8",
-          isAccount ? "w-full gap-3 p-3 max-xl:justify-center max-xl:p-2" : "p-0.5 pointer-coarse:p-1.5",
+          isAccount ? "w-full gap-3 p-3 max-lg:justify-center max-lg:p-2" : "p-0.5 pointer-coarse:p-1.5",
         )}
       >
         <UserAvatar fullName={fullName} avatarUrl={avatarUrl} size={isAccount ? "lg" : "default"} />
         {isAccount && (
           <>
-            <span className="min-w-0 flex-1 max-xl:hidden">
+            <span className="min-w-0 flex-1 max-lg:hidden">
               <span className="block truncate text-[0.9375rem] font-bold">{fullName}</span>
               <span className="block truncate text-sm text-muted-foreground">{email}</span>
             </span>
-            <Ellipsis className="size-5 shrink-0 max-xl:hidden" />
+            <Ellipsis className="size-5 shrink-0 max-lg:hidden" />
           </>
         )}
       </DropdownMenuTrigger>

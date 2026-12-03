@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Suspense } from "react";
 import { AppShell } from "@/components/app-shell";
 import { NotificationList } from "@/components/notification-list";
@@ -26,6 +27,12 @@ async function Notifications() {
         <p className="mt-1 text-sm text-muted-foreground">
           Quando alguém elogiar, comentar ou reagir ao que é seu, aparece aqui.
         </p>
+        <Link
+          href="/"
+          className="mt-3 inline-block text-sm text-primary underline-offset-4 outline-none hover:underline focus-visible:underline"
+        >
+          Ver o que a equipe anda publicando
+        </Link>
       </div>
     );
   }
