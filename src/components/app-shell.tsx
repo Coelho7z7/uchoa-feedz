@@ -28,7 +28,7 @@ export function AppShell({ activeHref, title, backHref, layout = "feed", childre
       <div
         className={cn(
           "flex min-w-0 flex-1 flex-col pb-36 sm:border-x sm:pb-0",
-          hasAside ? "max-w-[37.5rem]" : "max-w-[60rem]",
+          hasAside ? "max-w-[37.5rem]" : "max-w-[59.5rem]",
         )}
       >
         <AppTopBar title={title ?? getNavigationItem(activeHref).label} backHref={backHref} />
