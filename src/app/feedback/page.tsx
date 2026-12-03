@@ -14,7 +14,7 @@ export default function FeedbackPage({ searchParams }: PageProps<"/feedback">) {
   return (
     <AppShell activeHref="/feedback">
       <main className="flex-1">
-        <Suspense fallback={<div className="h-16 border-b pointer-coarse:h-19" />}>
+        <Suspense fallback={<div className="h-13 border-b" />}>
           <FeedbackBoxTabs searchParams={searchParams} />
         </Suspense>
         <Suspense fallback={<div className="h-14 border-b pointer-coarse:h-16" />}>
