@@ -32,7 +32,7 @@ async function PraiseTimeline({ searchParams }: Pick<PageProps<"/praise">, "sear
       <div className="px-6 py-14 text-center">
         <p className="font-semibold">Ninguém foi elogiado ainda</p>
         <Link
-          href="/?compose=post"
+          href="/?compose=praise"
           className="mt-1 inline-block text-sm text-primary underline-offset-4 outline-none hover:underline focus-visible:underline"
         >
           Faça o primeiro elogio pelo Mural
