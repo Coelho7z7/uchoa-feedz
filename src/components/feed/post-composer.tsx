@@ -72,7 +72,7 @@ const COMPOSER_MODES = [
 type ComposerMode = (typeof COMPOSER_MODES)[number]["mode"];
 
 const TOOLBAR_BUTTON_CLASS_NAME =
-  "flex min-h-11 flex-col items-center justify-center gap-0.5 rounded-xl px-2 text-xs font-medium text-primary transition-colors duration-150 outline-none hover:bg-primary/10 focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-pressed:bg-primary/10 sm:min-h-9 sm:flex-row sm:gap-1.5 sm:rounded-full sm:px-2.5 sm:text-sm sm:pointer-coarse:min-h-11";
+  "flex min-h-11 min-w-11 flex-col items-center justify-center gap-0.5 rounded-xl px-2 text-xs font-medium text-primary transition-colors duration-150 outline-none hover:bg-primary/10 focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-pressed:bg-primary/10 sm:min-h-9 sm:flex-row sm:gap-1.5 sm:rounded-full sm:px-2.5 sm:text-sm sm:pointer-coarse:min-h-11";
 
 const PRAISE_TARGET_KINDS = [
   { kind: "person", label: "Pessoa" },
@@ -397,7 +397,7 @@ export function PostComposer({
                           onClick={() => setPraiseTargetKind(kind)}
                           aria-pressed={praiseTargetKind === kind}
                           className={cn(
-                            "h-7 rounded-full px-3 text-xs font-medium transition-[background-color,color,box-shadow] duration-150 outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
+                            "h-7 rounded-full px-3 text-xs font-medium pointer-coarse:h-10 transition-[background-color,color,box-shadow] duration-150 outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
                             praiseTargetKind === kind
                               ? "bg-background text-foreground shadow-xs"
                               : "text-muted-foreground hover:text-foreground",
@@ -440,7 +440,7 @@ export function PostComposer({
                         onClick={() => setPraiseValue(value)}
                         aria-pressed={isSelected}
                         className={cn(
-                          "flex h-8 items-center gap-1.5 rounded-full px-3 text-sm ring-1 transition-[background-color,color,box-shadow] duration-150 outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
+                          "flex h-8 items-center gap-1.5 rounded-full px-3 text-sm ring-1 pointer-coarse:h-11 transition-[background-color,color,box-shadow] duration-150 outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
                           isSelected
                             ? "bg-primary font-medium text-primary-foreground ring-primary"
                             : "text-muted-foreground ring-border hover:bg-muted hover:text-foreground",

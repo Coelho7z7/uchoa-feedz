@@ -42,7 +42,7 @@ export function PhoneMoreMenu({ activeHref, profileId, isAdmin }: PhoneMoreMenuP
             key={href}
             closeOnClick
             render={<Link href={href} aria-current={href === activeHref ? "page" : undefined} />}
-            className={cn("h-10 gap-3 text-[0.9375rem]", href === activeHref && "font-semibold")}
+            className={cn("h-11 gap-3 text-[0.9375rem]", href === activeHref && "font-semibold")}
           >
             <ItemIcon />
             {label}
