@@ -1,10 +1,11 @@
 "use client";
 
-import { useState, useTransition, type FormEvent, type KeyboardEvent } from "react";
+import { useEffect, useState, useTransition, type FormEvent, type KeyboardEvent } from "react";
 import { toast } from "sonner";
 import { editPost } from "@/app/feed/actions";
 import { MentionTextarea } from "@/components/feed/mention-textarea";
 import { usePostEditing } from "@/components/feed/post-editing";
+import { markPostAsBeingEdited } from "@/components/feed/posts-being-edited";
 import { FormError } from "@/components/form-error";
 import { MentionText } from "@/components/mention-text";
 import { Button } from "@/components/ui/button";
@@ -44,6 +45,7 @@ export function PostBody({ postId, body, mentionedPeople, isAnnouncement }: Post
 function PostBodyEditor({ postId, initialBody }: { postId: string; initialBody: string }) {
   const { setIsEditing } = usePostEditing();
   const [editedBody, setEditedBody] = useState(initialBody);
+  useEffect(() => markPostAsBeingEdited(postId), [postId]);
   const [errorMessage, setErrorMessage] = useState<string>();
   const [isSaving, startSaving] = useTransition();
 

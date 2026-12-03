@@ -1,13 +1,21 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { cleanFullName, MAXIMUM_NAME_LENGTH } from "@/lib/auth";
+import {
+  cleanFullName,
+  hasCompletedWelcome,
+  INVALID_NAME_MESSAGE,
+  isValidFullName,
+  MAXIMUM_NAME_LENGTH,
+  TAKEN_NAME_MESSAGE,
+} from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 
 export type FormState = { errorMessage: string } | null;
 
 const MINIMUM_PASSWORD_LENGTH = 8;
 const UNIQUE_VIOLATION_ERROR_CODE = "23505";
+const CHECK_VIOLATION_ERROR_CODE = "23514";
 
 export async function signIn(_previousState: FormState, formData: FormData): Promise<FormState> {
   const email = String(formData.get("email") ?? "").trim();
@@ -44,6 +52,10 @@ export async function completeWelcome(_previousState: FormState, formData: FormD
     return { errorMessage: `O nome pode ter no máximo ${MAXIMUM_NAME_LENGTH} caracteres.` };
   }
 
+  if (!isValidFullName(fullName)) {
+    return { errorMessage: INVALID_NAME_MESSAGE };
+  }
+
   if (password.length < MINIMUM_PASSWORD_LENGTH) {
     return { errorMessage: `A senha precisa ter pelo menos ${MINIMUM_PASSWORD_LENGTH} caracteres.` };
   }
@@ -56,13 +68,21 @@ export async function completeWelcome(_previousState: FormState, formData: FormD
     redirect("/login");
   }
 
+  if (await hasCompletedWelcome()) {
+    redirect("/");
+  }
+
   const { error: profileError } = await supabase
     .from("profiles")
     .update({ full_name: fullName })
     .eq("id", userId);
 
   if (profileError?.code === UNIQUE_VIOLATION_ERROR_CODE) {
-    return { errorMessage: "Já existe alguém com esse nome. Inclua um sobrenome para diferenciar." };
+    return { errorMessage: TAKEN_NAME_MESSAGE };
+  }
+
+  if (profileError?.code === CHECK_VIOLATION_ERROR_CODE) {
+    return { errorMessage: INVALID_NAME_MESSAGE };
   }
 
   if (profileError) {
@@ -72,9 +92,22 @@ export async function completeWelcome(_previousState: FormState, formData: FormD
 
   const { error: passwordError } = await supabase.auth.updateUser({ password });
 
+  if (passwordError?.code === "same_password") {
+    return { errorMessage: "Escolha uma senha diferente da atual." };
+  }
+
+  if (passwordError?.code === "weak_password") {
+    return { errorMessage: "Essa senha é fácil de adivinhar. Escolha outra." };
+  }
+
   if (passwordError) {
     console.error("Failed to set password", passwordError);
     return { errorMessage: "Não foi possível salvar sua senha. Tente novamente." };
+  }
+
+  const { error: welcomeError } = await supabase.rpc("complete_welcome");
+  if (welcomeError) {
+    console.error(`Failed to mark the welcome of user ${userId} as completed`, welcomeError);
   }
 
   redirect("/");

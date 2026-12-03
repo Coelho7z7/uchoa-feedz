@@ -13,6 +13,7 @@ import { Textarea } from "@/components/ui/textarea";
 import type { FeedAuthor } from "@/lib/feed";
 import { FEEDBACK_KINDS, MAXIMUM_FEEDBACK_LENGTH, type FeedbackKind } from "@/lib/feedback";
 import { cn } from "@/lib/utils";
+import { hasVisibleText } from "@/lib/visible-text";
 
 type FeedbackFormProps = {
   colleagues: FeedAuthor[];
@@ -28,7 +29,7 @@ export function FeedbackForm({ colleagues, initialRecipient }: FeedbackFormProps
   const [body, setBody] = useState("");
   const [errorMessage, setErrorMessage] = useState<string>();
   const [isSending, startSending] = useTransition();
-  const canSend = recipient !== null && body.trim().length > 0 && !isSending;
+  const canSend = recipient !== null && hasVisibleText(body) && !isSending;
 
   function openForm() {
     shouldMoveFocusRef.current = true;

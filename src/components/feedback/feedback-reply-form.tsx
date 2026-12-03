@@ -7,6 +7,7 @@ import { FormError } from "@/components/form-error";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { MAXIMUM_FEEDBACK_REPLY_LENGTH } from "@/lib/feedback";
+import { hasVisibleText } from "@/lib/visible-text";
 
 type FeedbackReplyFormProps = {
   feedbackId: string;
@@ -17,7 +18,7 @@ export function FeedbackReplyForm({ feedbackId }: FeedbackReplyFormProps) {
   const [replyBody, setReplyBody] = useState("");
   const [errorMessage, setErrorMessage] = useState<string>();
   const [isSending, startSending] = useTransition();
-  const canSend = replyBody.trim().length > 0 && !isSending;
+  const canSend = hasVisibleText(replyBody) && !isSending;
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();

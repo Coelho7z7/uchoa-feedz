@@ -2,13 +2,25 @@ import { redirect } from "next/navigation";
 import { cache } from "react";
 import type { Department } from "@/lib/departments";
 import { createClient } from "@/lib/supabase/server";
+import { toVisibleText } from "@/lib/visible-text";
 
 // The database checks the same limit on profiles.full_name.
 export const MAXIMUM_NAME_LENGTH = 120;
 
-// Zero-width characters would let a name look empty, so they are dropped before saving (the database refuses them too).
+// Latin letters only, so a name can't borrow look-alike letters from other alphabets to pass as a colleague's.
+// The database applies the same rule when people choose their own name.
+const FULL_NAME_PATTERN = /^[A-Za-zÀ-ÖØ-öø-ÿĀ-ſ'’ .-]+$/;
+const FULL_NAME_LETTER = /[A-Za-zÀ-ÖØ-öø-ÿĀ-ſ]/;
+
+export const INVALID_NAME_MESSAGE = "Use só letras, espaços, hífen e apóstrofo no nome.";
+export const TAKEN_NAME_MESSAGE = "Já existe alguém com esse nome. Inclua um sobrenome para diferenciar.";
+
 export function cleanFullName(fullName: string) {
-  return fullName.replace(/[\u200B-\u200D\u2060\uFEFF]/g, "").trim();
+  return toVisibleText(fullName);
+}
+
+export function isValidFullName(fullName: string) {
+  return FULL_NAME_PATTERN.test(fullName) && FULL_NAME_LETTER.test(fullName);
 }
 
 export type Profile = {
@@ -47,3 +59,18 @@ export const getCurrentProfile = cache(async (): Promise<Profile> => {
 
   return profile;
 });
+
+export async function hasCompletedWelcome() {
+  const [supabase, userId] = await Promise.all([createClient(), getCurrentUserId()]);
+  const { data: profile, error } = await supabase
+    .from("profiles")
+    .select("welcomed_at")
+    .eq("id", userId)
+    .single<{ welcomed_at: string | null }>();
+
+  if (error) {
+    throw new Error(`Failed to check whether user ${userId} completed the welcome: ${error.message}`);
+  }
+
+  return profile.welcomed_at !== null;
+}
