@@ -26,16 +26,12 @@ export function DepartmentHeader({ department, team }: DepartmentHeaderProps) {
       </div>
       <div className="flex flex-col gap-4 px-4 pb-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <span
-            className={cn(
-              "relative -mt-10 flex size-20 items-center justify-center rounded-2xl ring-4 ring-background",
-              badgeClassName,
-            )}
-          >
-            <DepartmentIcon aria-hidden className="size-9" strokeWidth={1.75} />
+          <span className="relative -mt-10 flex size-20 rounded-2xl bg-background ring-4 ring-background">
+            <span className={cn("flex size-full items-center justify-center rounded-2xl", badgeClassName)}>
+              <DepartmentIcon aria-hidden className="size-9" strokeWidth={1.75} />
+            </span>
           </span>
-          <p className="mt-4 text-sm text-muted-foreground">Setor</p>
-          <h2 className="text-2xl font-semibold tracking-tight font-stretch-[115%] sm:text-3xl">
+          <h2 className="mt-3 text-2xl font-semibold tracking-tight font-stretch-[115%] sm:text-3xl">
             {getDepartmentLabel(department)}
           </h2>
         </div>
