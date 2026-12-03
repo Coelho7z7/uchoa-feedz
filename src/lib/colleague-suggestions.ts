@@ -1,5 +1,5 @@
 import { getCompanyToday } from "@/lib/company-calendar";
-import { AUTHOR_COLUMNS, getColleagues, type FeedAuthor } from "@/lib/feed";
+import { getColleagues, type FeedAuthor } from "@/lib/feed";
 import { createClient } from "@/lib/supabase/server";
 
 const MAXIMUM_SUGGESTIONS = 3;
@@ -25,11 +25,25 @@ function pickForToday<Item extends { id: string }>(items: Item[]) {
     .slice(0, MAXIMUM_SUGGESTIONS);
 }
 
-export async function getPraiseSuggestions(viewerId: string): Promise<FeedAuthor[]> {
+export type ColleagueSuggestions = {
+  newcomers: FeedAuthor[];
+  praiseSuggestions: FeedAuthor[];
+};
+
+// Each person shows in only one card: newcomers come first, and nobody in hiddenPersonIds is suggested.
+export async function getColleagueSuggestions(viewerId: string, hiddenPersonIds: string[]): Promise<ColleagueSuggestions> {
   const supabase = await createClient();
   const recentPraiseSince = new Date(Date.now() - RECENT_PRAISE_PERIOD_IN_DAYS * DAY_IN_MILLISECONDS).toISOString();
-  const [colleagues, praiseResult] = await Promise.all([
+  const newcomersSince = new Date(Date.now() - NEWCOMER_PERIOD_IN_DAYS * DAY_IN_MILLISECONDS).toISOString().slice(0, 10);
+  const [colleagues, newcomersResult, praiseResult] = await Promise.all([
     getColleagues(viewerId),
+    supabase
+      .from("profiles")
+      .select("id")
+      .gte("hire_date", newcomersSince)
+      .lte("hire_date", getCompanyToday())
+      .order("hire_date", { ascending: false })
+      .overrideTypes<{ id: string }[], { merge: false }>(),
     supabase
       .from("posts")
       .select("praised_user_id")
@@ -39,30 +53,27 @@ export async function getPraiseSuggestions(viewerId: string): Promise<FeedAuthor
       .overrideTypes<{ praised_user_id: string | null }[], { merge: false }>(),
   ]);
 
+  if (newcomersResult.error) {
+    throw new Error(`Failed to load the newcomers: ${newcomersResult.error.message}`);
+  }
+
   if (praiseResult.error) {
     throw new Error(`Failed to load the recent praise of ${viewerId}: ${praiseResult.error.message}`);
   }
 
-  const recentlyPraisedIds = new Set(praiseResult.data.map((praise) => praise.praised_user_id));
-  return pickForToday(colleagues.filter((colleague) => !recentlyPraisedIds.has(colleague.id)));
-}
-
-export async function getNewcomers(viewerId: string): Promise<FeedAuthor[]> {
-  const supabase = await createClient();
-  const newcomersSince = new Date(Date.now() - NEWCOMER_PERIOD_IN_DAYS * DAY_IN_MILLISECONDS).toISOString().slice(0, 10);
-  const { data: newcomers, error } = await supabase
-    .from("profiles")
-    .select(AUTHOR_COLUMNS)
-    .neq("id", viewerId)
-    .gte("hire_date", newcomersSince)
-    .lte("hire_date", getCompanyToday())
-    .order("hire_date", { ascending: false })
-    .limit(MAXIMUM_SUGGESTIONS)
-    .overrideTypes<FeedAuthor[], { merge: false }>();
-
-  if (error) {
-    throw new Error(`Failed to load the newcomers: ${error.message}`);
+  const shownPersonIds = new Set(hiddenPersonIds);
+  const colleaguesById = new Map(colleagues.map((colleague) => [colleague.id, colleague]));
+  const newcomers = newcomersResult.data
+    .flatMap(({ id }) => (shownPersonIds.has(id) ? [] : (colleaguesById.get(id) ?? [])))
+    .slice(0, MAXIMUM_SUGGESTIONS);
+  for (const newcomer of newcomers) {
+    shownPersonIds.add(newcomer.id);
   }
 
-  return newcomers;
+  const recentlyPraisedIds = new Set(praiseResult.data.map((praise) => praise.praised_user_id));
+  const praiseSuggestions = pickForToday(
+    colleagues.filter((colleague) => !shownPersonIds.has(colleague.id) && !recentlyPraisedIds.has(colleague.id)),
+  );
+
+  return { newcomers, praiseSuggestions };
 }
