@@ -43,6 +43,13 @@ export function FeedbackForm({ colleagues, initialRecipient }: FeedbackFormProps
     setKind("recognition");
     setBody("");
     setErrorMessage(undefined);
+
+    // The profile link that opened the form for someone shouldn't open it again on a reload.
+    const currentUrl = new URL(window.location.href);
+    if (currentUrl.searchParams.has("to")) {
+      currentUrl.searchParams.delete("to");
+      window.history.replaceState(null, "", currentUrl);
+    }
   }
 
   function moveFocusTo(element: HTMLElement | null) {
