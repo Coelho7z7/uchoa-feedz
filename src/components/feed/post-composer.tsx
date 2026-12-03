@@ -138,6 +138,22 @@ export function PostComposer({
   const [isPublishing, startPublishing] = useTransition();
   const imageInputRef = useRef<HTMLInputElement>(null);
   const shouldFocusPromptRef = useRef(false);
+  const requestedColleagueId = greetedColleague?.id ?? initialPraisedColleague?.id ?? null;
+  const [handledColleagueId, setHandledColleagueId] = useState(requestedColleagueId);
+  // Greeting or praising someone from another card fills the composer in without discarding what is already written.
+  if (requestedColleagueId !== handledColleagueId) {
+    setHandledColleagueId(requestedColleagueId);
+    if (initialPraisedColleague) {
+      setMode("praise");
+      setPraiseTargetKind("person");
+      setPraisedColleague(initialPraisedColleague);
+      setIsExpanded(true);
+    } else if (greetedColleague) {
+      setMode("post");
+      setPostBody((currentBody) => `${greetingMessage}${currentBody.trim()}`);
+      setIsExpanded(true);
+    }
+  }
 
   const isPraise = mode === "praise";
   const isDepartmentPraise = praiseTargetKind === "department";
@@ -169,8 +185,9 @@ export function PostComposer({
   }, [isComposeRequested]);
 
   // The greeting is already started, so the caret goes after it, ready to keep writing.
+  const greetedColleagueId = greetedColleague?.id;
   useEffect(() => {
-    if (!greetedColleague) {
+    if (!greetedColleagueId) {
       return;
     }
     const bodyField = document.getElementById("new-post-body");
@@ -178,7 +195,7 @@ export function PostComposer({
       bodyField.focus();
       bodyField.setSelectionRange(bodyField.value.length, bodyField.value.length);
     }
-  }, [greetedColleague]);
+  }, [greetedColleagueId]);
 
   function expandComposer(nextMode: ComposerMode = "post") {
     setMode(nextMode);
