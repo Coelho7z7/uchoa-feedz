@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import {
   cleanFullName,
+  hasCompletedWelcome,
   INVALID_NAME_MESSAGE,
   isValidFullName,
   MAXIMUM_NAME_LENGTH,
@@ -67,6 +68,10 @@ export async function completeWelcome(_previousState: FormState, formData: FormD
     redirect("/login");
   }
 
+  if (await hasCompletedWelcome()) {
+    redirect("/");
+  }
+
   const { error: profileError } = await supabase
     .from("profiles")
     .update({ full_name: fullName })
@@ -87,9 +92,22 @@ export async function completeWelcome(_previousState: FormState, formData: FormD
 
   const { error: passwordError } = await supabase.auth.updateUser({ password });
 
+  if (passwordError?.code === "same_password") {
+    return { errorMessage: "Escolha uma senha diferente da atual." };
+  }
+
+  if (passwordError?.code === "weak_password") {
+    return { errorMessage: "Essa senha é fácil de adivinhar. Escolha outra." };
+  }
+
   if (passwordError) {
     console.error("Failed to set password", passwordError);
     return { errorMessage: "Não foi possível salvar sua senha. Tente novamente." };
+  }
+
+  const { error: welcomeError } = await supabase.rpc("complete_welcome");
+  if (welcomeError) {
+    console.error(`Failed to mark the welcome of user ${userId} as completed`, welcomeError);
   }
 
   redirect("/");
