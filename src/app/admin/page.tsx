@@ -40,6 +40,7 @@ async function Team({ searchParams }: { searchParams: AdminSearchParams }) {
     <div className="space-y-8">
       <LinkTabs
         label="Seções do painel"
+        variant="pills"
         tabs={[
           { href: "/admin", label: "Visão geral", isActive: !isTeamSection },
           { href: "/admin?section=team", label: `Equipe (${teamMembers.length})`, isActive: isTeamSection },

@@ -37,15 +37,13 @@ async function FeedbackBoxTabs({ searchParams }: { searchParams: FeedbackSearchP
   const activeBox = await getActiveBox(searchParams);
 
   return (
-    <div className="border-b px-4 py-3">
-      <LinkTabs
-        label="Caixa de feedbacks"
-        tabs={[
-          { href: "/feedback", label: "Recebidos", isActive: activeBox === "received" },
-          { href: "/feedback?box=sent", label: "Enviados", isActive: activeBox === "sent" },
-        ]}
-      />
-    </div>
+    <LinkTabs
+      label="Caixa de feedbacks"
+      tabs={[
+        { href: "/feedback", label: "Recebidos", isActive: activeBox === "received" },
+        { href: "/feedback?box=sent", label: "Enviados", isActive: activeBox === "sent" },
+      ]}
+    />
   );
 }
 
