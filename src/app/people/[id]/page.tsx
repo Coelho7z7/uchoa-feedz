@@ -45,7 +45,11 @@ export default async function PersonPage({ params, searchParams }: PageProps<"/p
   const profileHref = `/people/${personProfile.id}`;
 
   return (
-    <AppShell activeHref={isViewer ? getProfileNavigationItem(viewerId).href : "/people"} title={personProfile.full_name}>
+    <AppShell
+      activeHref={isViewer ? getProfileNavigationItem(viewerId).href : "/people"}
+      title={personProfile.full_name}
+      backHref={isViewer ? undefined : "/people"}
+    >
       <main className="flex-1">
         <PersonCard personProfile={personProfile} praiseCounts={praiseCounts} isViewer={isViewer} />
         <LinkTabs

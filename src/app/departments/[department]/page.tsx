@@ -12,7 +12,7 @@ import { getCurrentProfile } from "@/lib/auth";
 import { getDepartmentBadges } from "@/lib/badges";
 import { getUpcomingCelebrations } from "@/lib/celebrations";
 import { getDepartmentTeam, type DepartmentTeam } from "@/lib/department-team";
-import { isDepartment, type Department } from "@/lib/departments";
+import { getDepartmentLabel, isDepartment, type Department } from "@/lib/departments";
 import { getFeedPosts } from "@/lib/feed";
 
 type DepartmentSearchParams = PageProps<"/departments/[department]">["searchParams"];
@@ -24,7 +24,7 @@ export default async function DepartmentPage({ params, searchParams }: PageProps
   }
 
   return (
-    <AppShell activeHref="/departments" title="Setor">
+    <AppShell activeHref="/departments" title={getDepartmentLabel(department)} backHref="/departments">
       <main className="flex-1">
         <Suspense fallback={<DepartmentSkeleton />}>
           <DepartmentContent department={department} searchParams={searchParams} />
