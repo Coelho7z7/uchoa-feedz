@@ -23,6 +23,7 @@ export function DepartmentMembers({ members, viewerId }: DepartmentMembersProps)
             <li key={member.id}>
               <Link
                 href={`/people/${member.id}`}
+                prefetch={false}
                 className="flex items-center gap-3 border-b px-4 py-3 transition-colors duration-150 outline-none hover:bg-foreground/3 focus-visible:bg-foreground/5"
               >
                 <UserAvatar fullName={member.full_name} avatarUrl={member.avatar_url} size="lg" />
