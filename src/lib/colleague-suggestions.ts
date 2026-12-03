@@ -1,5 +1,5 @@
 import { getCompanyToday } from "@/lib/company-calendar";
-import { AUTHOR_COLUMNS, type FeedAuthor } from "@/lib/feed";
+import { AUTHOR_COLUMNS, getColleagues, type FeedAuthor } from "@/lib/feed";
 import { createClient } from "@/lib/supabase/server";
 
 const MAXIMUM_SUGGESTIONS = 3;
@@ -28,8 +28,8 @@ function pickForToday<Item extends { id: string }>(items: Item[]) {
 export async function getPraiseSuggestions(viewerId: string): Promise<FeedAuthor[]> {
   const supabase = await createClient();
   const recentPraiseSince = new Date(Date.now() - RECENT_PRAISE_PERIOD_IN_DAYS * DAY_IN_MILLISECONDS).toISOString();
-  const [colleaguesResult, praiseResult] = await Promise.all([
-    supabase.from("profiles").select(AUTHOR_COLUMNS).neq("id", viewerId).overrideTypes<FeedAuthor[], { merge: false }>(),
+  const [colleagues, praiseResult] = await Promise.all([
+    getColleagues(viewerId),
     supabase
       .from("posts")
       .select("praised_user_id")
@@ -39,16 +39,12 @@ export async function getPraiseSuggestions(viewerId: string): Promise<FeedAuthor
       .overrideTypes<{ praised_user_id: string | null }[], { merge: false }>(),
   ]);
 
-  if (colleaguesResult.error) {
-    throw new Error(`Failed to load colleagues to suggest: ${colleaguesResult.error.message}`);
-  }
-
   if (praiseResult.error) {
     throw new Error(`Failed to load the recent praise of ${viewerId}: ${praiseResult.error.message}`);
   }
 
   const recentlyPraisedIds = new Set(praiseResult.data.map((praise) => praise.praised_user_id));
-  return pickForToday(colleaguesResult.data.filter((colleague) => !recentlyPraisedIds.has(colleague.id)));
+  return pickForToday(colleagues.filter((colleague) => !recentlyPraisedIds.has(colleague.id)));
 }
 
 export async function getNewcomers(viewerId: string): Promise<FeedAuthor[]> {
