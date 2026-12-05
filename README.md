@@ -1,12 +1,109 @@
+<div align="center">
+
+<img src="public/uchoa-logo.jpg" alt="Logo da Uchôa Construções" width="96" />
+
 # Uchôa Feedz
 
-Rede de interação interna da Uchôa Construções: mural da empresa, reconhecimentos, comemorações e comunicados.
+**A rede interna da Uchôa Construções.**
+Mural da empresa, elogios, comunicados, comemorações e feedbacks, num só lugar.
+
+[![CI](https://github.com/Coelho7z7/uchoa-feedz/actions/workflows/ci.yml/badge.svg)](https://github.com/Coelho7z7/uchoa-feedz/actions/workflows/ci.yml)
+[![Deploy](https://github.com/Coelho7z7/uchoa-feedz/actions/workflows/deploy.yml/badge.svg)](https://github.com/Coelho7z7/uchoa-feedz/actions/workflows/deploy.yml)
+![Next.js](https://img.shields.io/badge/Next.js_16-000000?logo=nextdotjs&logoColor=white)
+![React](https://img.shields.io/badge/React_19-149ECA?logo=react&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS_4-06B6D4?logo=tailwindcss&logoColor=white)
+![Supabase](https://img.shields.io/badge/Supabase-3FCF8E?logo=supabase&logoColor=white)
+![Cloudflare Workers](https://img.shields.io/badge/Cloudflare_Workers-F38020?logo=cloudflare&logoColor=white)
+[![Licença MIT](https://img.shields.io/badge/licença-MIT-blue)](LICENSE)
+
+[Ver no ar](https://uchoa-feedz.matheushclope.workers.dev) · [Funcionalidades](#funcionalidades) · [Como rodar](#como-rodar)
+
+<br />
+
+<img src="docs/screenshots/login-desktop.webp" alt="Tela de login do Uchôa Feedz" width="100%" />
+
+</div>
+
+## Sobre
+
+O Uchôa Feedz é uma rede social interna feita para os colaboradores da Uchôa Construções. Cada pessoa reconhece o trabalho dos colegas, acompanha os comunicados da empresa e fica sabendo dos aniversários e do tempo de casa da equipe. O RH convida quem entra, acompanha o engajamento e envia comunicados com confirmação de leitura.
+
+O cadastro é fechado: só entra quem recebe um convite do RH por e-mail.
+
+## Funcionalidades
+
+**Mural**
+- Publicações com texto e fotos, enquetes e comunicados fixados no topo
+- Reações animadas, comentários e menções com `@Nome`
+- Busca no mural e edição das próprias publicações
+- Atualização em tempo real: posts novos aparecem sem recarregar a página
+
+**Elogios**
+- Elogios a uma pessoa ou a um setor inteiro, ligados aos valores da empresa (trabalho em equipe, compromisso, qualidade, segurança, inovação e atitude)
+- Ranking de quem mais recebeu elogios e conquistas no perfil
+
+**Pessoas e setores**
+- Diretório de colegas com perfil, foto, cargo e setor
+- Página de cada setor com a equipe e os elogios recebidos
+
+**Comemorações**
+- Aniversários e tempo de casa, com calendário e confete no dia
+
+**Feedbacks e humor**
+- Feedbacks privados entre colegas, com respostas
+- Check-in diário de humor, com a tendência da empresa ao longo das semanas
+
+**Notificações**
+- Avisos de menções, elogios, comentários, reações e feedbacks, em tempo real
+
+**Painel do RH**
+- Convites por e-mail, gestão da equipe e lembretes de comunicados não lidos
+- Números de engajamento e o humor médio por setor
+
+**Experiência**
+- Feito primeiro para o celular, com barra de navegação inferior
+- Tema claro e escuro
+
+<div align="center">
+  <img src="docs/screenshots/login-mobile-dark.webp" alt="Tela de login no celular, no tema escuro" width="280" />
+</div>
+
+## Privacidade e segurança
+
+As regras de acesso ficam no banco, com Row Level Security do Postgres em todas as tabelas. Assim, quem tenta usar a API diretamente esbarra nas mesmas regras que a interface aplica.
+
+- **Aniversários:** só o dia e o mês aparecem; o ano de nascimento (e a idade) fica privado.
+- **Feedbacks privados:** só quem escreveu e quem recebeu conseguem ler, nem o RH.
+- **Humor:** o RH vê apenas médias, e um grupo com menos de 3 pessoas não mostra resultado. A janela de tempo é fixa no servidor, para que ninguém isole a resposta de uma pessoa comparando períodos.
+- **Nomes:** ninguém pode escolher um nome igual ao de um colega, nem usar letras parecidas de outros alfabetos ou caracteres invisíveis para se passar por outra pessoa.
+- **Menções:** só é notificado quem foi de fato citado no texto.
+
+Essas regras têm testes automatizados em SQL (pgTAP), em `supabase/tests/database/`.
 
 ## Stack
 
-- [Next.js](https://nextjs.org) (App Router, TypeScript)
-- [Tailwind CSS](https://tailwindcss.com) e [shadcn/ui](https://ui.shadcn.com)
-- [Supabase](https://supabase.com) (Postgres, autenticação e armazenamento)
+| Camada | Tecnologia |
+| --- | --- |
+| Front-end | [Next.js 16](https://nextjs.org) (App Router), React 19, TypeScript |
+| Interface | [Tailwind CSS 4](https://tailwindcss.com), [shadcn/ui](https://ui.shadcn.com), Lucide, Lottie |
+| Back-end | [Supabase](https://supabase.com): Postgres, autenticação, armazenamento e Realtime |
+| Testes | [Vitest](https://vitest.dev) e pgTAP |
+| Hospedagem | [Cloudflare Workers](https://workers.cloudflare.com), via [OpenNext](https://opennext.js.org/cloudflare) |
+| CI/CD | GitHub Actions: lint, testes, checagem de tipos, build e deploy automático |
+
+## Estrutura
+
+```text
+src/
+├── app/          # Rotas do App Router (mural, elogios, pessoas, RH...) e server actions
+├── components/   # Componentes da interface, separados por área (feed, mood, admin...)
+└── lib/          # Regras de negócio, consultas ao Supabase e testes unitários
+supabase/
+├── migrations/   # Esquema do banco, regras de acesso e funções, em ordem
+├── seed/         # Dados fictícios para testar localmente
+└── tests/        # Testes das regras de segurança do banco
+```
 
 ## Como rodar
 
@@ -28,9 +125,13 @@ Rede de interação interna da Uchôa Construções: mural da empresa, reconheci
 
 4. Acesse [http://localhost:3000](http://localhost:3000).
 
-Para rodar os testes, use `npm test`.
+Para encher o mural com pessoas e publicações fictícias, rode `supabase/seed/demo-data.sql` no *SQL Editor*. Para tirar tudo depois, rode `supabase/seed/remove-demo-data.sql`.
 
-### Testes do banco
+### Testes
+
+```bash
+npm test
+```
 
 Os testes em `supabase/tests/database/` conferem as regras de segurança do banco: quem pode ver, publicar, editar e apagar cada coisa. Eles precisam do Docker e rodam no Supabase local:
 
@@ -41,7 +142,8 @@ npx supabase test db
 
 Cada arquivo roda numa transação desfeita no final, então os dados do banco local não mudam.
 
-## Configuração do Supabase
+<details>
+<summary><strong>Configuração do Supabase</strong></summary>
 
 1. **Banco de dados:** rode os arquivos de `supabase/migrations/`, em ordem, no *SQL Editor* do projeto.
 2. **Cadastro fechado:** em *Authentication → Sign In / Providers*, desative **Allow new users to sign up**. Só entra quem o RH convidar.
@@ -60,7 +162,10 @@ Cada arquivo roda numa transação desfeita no final, então os dados do banco l
 
    Quem esquece a senha pede o link em **Esqueci minha senha**, na tela de login, e cria a nova senha pelo link do e-mail.
 
-## Deploy
+</details>
+
+<details>
+<summary><strong>Deploy</strong></summary>
 
 O Uchôa Feedz roda no Cloudflare Workers, em [uchoa-feedz.matheushclope.workers.dev](https://uchoa-feedz.matheushclope.workers.dev).
 
@@ -78,37 +183,15 @@ Em produção:
 - A `SUPABASE_SECRET_KEY` fica como secret do Worker: `npx wrangler secret put SUPABASE_SECRET_KEY`.
 - No Supabase, o **Site URL** precisa ser a URL de produção, senão os links dos convites apontam para o lugar errado.
 
-## Como convidar uma pessoa
+</details>
 
-Na aba **RH** do Uchôa Feedz (só para admins), preencha o e-mail em **Convidar pessoa**. Isso exige a `SUPABASE_SECRET_KEY` configurada no servidor.
+## Licença
 
-Sem a chave, convide pelo Supabase: em *Authentication → Users*, clique em **Add user → Send invitation** e informe o e-mail.
+O código está sob a [licença MIT](LICENSE). O nome, a logo e as imagens da Uchôa Construções não fazem parte da licença.
 
-Nos dois casos, a pessoa recebe o convite, define o nome e a senha na tela de boas-vindas e já cai no Uchôa Feedz.
+## Autor
 
-> O servidor de e-mail padrão do Supabase só envia para membros da equipe do projeto e tem limite de poucos e-mails por hora. Para convidar o pessoal do escritório, configure um SMTP próprio em *Project Settings → Authentication → SMTP Settings*. Enquanto isso, dá para usar **Add user → Create new user**, que cria a conta já com uma senha.
+Feito por **Matheus Henrique Coelho Lopes**, do TI da Uchôa Construções.
 
-## Dados que o RH mantém
-
-Na aba **RH**, clique em **Editar** ao lado de cada pessoa. O RH preenche:
-
-- **job_title:** o cargo, exibido nas publicações e nos elogios.
-- **birth_date:** a data de nascimento. Só o dia e o mês aparecem nas comemorações, nunca o ano.
-- **hire_date:** a data de admissão, usada para os aniversários de empresa ("3 anos de Uchôa").
-- **role:** `admin` para quem pode publicar comunicados, fixar publicações no topo e excluir qualquer publicação. O padrão é `member`.
-
-No painel, `role` aparece como **Permissão**. Um admin não consegue tirar a própria permissão, para o RH nunca ficar sem acesso. O primeiro admin precisa ser criado pelo *SQL Editor*:
-
-```sql
-update public.profiles set role = 'admin' where email = 'pessoa@empresa.com.br';
-```
-
-## Dados de exemplo
-
-Para testar o app com movimento, rode `supabase/seed/demo-data.sql` no *SQL Editor*. Ele cria 14 pessoas fictícias, com publicações, elogios, enquete, menções, feedbacks com respostas e respostas de humor. Essas pessoas não conseguem entrar no app.
-
-Para apagar tudo, rode `supabase/seed/remove-demo-data.sql`. Ele remove só as pessoas com e-mail `@demo.uchoa.local` e tudo o que elas criaram.
-
-## Créditos
-
-As animações e os emojis das reações (`public/reactions/`) são do [Noto Animated Emoji](https://googlefonts.github.io/noto-emoji-animation/), do Google, sob a licença [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+[![GitHub](https://img.shields.io/badge/GitHub-Coelho7z7-181717?logo=github)](https://github.com/Coelho7z7)
+[![LinkedIn](https://img.shields.io/badge/LinkedIn-Matheus_Henrique-0A66C2?logo=linkedin)](https://www.linkedin.com/in/matheus-henrique-390458440/)
