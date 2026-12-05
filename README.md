@@ -15,6 +15,7 @@ Mural da empresa, elogios, comunicados, comemorações e feedbacks, num só luga
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS_4-06B6D4?logo=tailwindcss&logoColor=white)
 ![Supabase](https://img.shields.io/badge/Supabase-3FCF8E?logo=supabase&logoColor=white)
 ![Cloudflare Workers](https://img.shields.io/badge/Cloudflare_Workers-F38020?logo=cloudflare&logoColor=white)
+[![Licença MIT](https://img.shields.io/badge/licença-MIT-blue)](LICENSE)
 
 [Ver no ar](https://uchoa-feedz.matheushclope.workers.dev) · [Funcionalidades](#funcionalidades) · [Como rodar](#como-rodar)
 
@@ -183,6 +184,10 @@ Em produção:
 - No Supabase, o **Site URL** precisa ser a URL de produção, senão os links dos convites apontam para o lugar errado.
 
 </details>
+
+## Licença
+
+O código está sob a [licença MIT](LICENSE). O nome, a logo e as imagens da Uchôa Construções não fazem parte da licença.
 
 ## Autor
 
