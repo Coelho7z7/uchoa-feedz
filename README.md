@@ -142,6 +142,8 @@ npx supabase test db
 
 Cada arquivo roda numa transação desfeita no final, então os dados do banco local não mudam.
 
+Depois de criar uma migration, rode `npm run db:types` e faça commit de `src/lib/supabase/database.types.ts`. É esse arquivo que faz o TypeScript reclamar quando o código usa uma tabela ou coluna que não existe. O CI falha se ele estiver desatualizado.
+
 <details>
 <summary><strong>Configuração do Supabase</strong></summary>
 
