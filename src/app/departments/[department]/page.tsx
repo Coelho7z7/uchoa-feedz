@@ -2,9 +2,9 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { AppShell } from "@/components/app-shell";
 import { CelebrationListItem } from "@/components/celebrations/celebration-list-item";
-import { DepartmentFeedTabs, type DepartmentFeedView } from "@/components/departments/department-feed-tabs";
 import { DepartmentHeader } from "@/components/departments/department-header";
 import { DepartmentMembers } from "@/components/departments/department-members";
+import { DepartmentTabs, parseDepartmentView, type DepartmentView } from "@/components/departments/department-tabs";
 import { FeedSkeleton } from "@/components/feed/feed-skeleton";
 import { PostCard } from "@/components/feed/post-card";
 import { BadgeCollection } from "@/components/people/badge-collection";
@@ -12,19 +12,22 @@ import { getCurrentProfile } from "@/lib/auth";
 import { getDepartmentBadges } from "@/lib/badges";
 import { getUpcomingCelebrations } from "@/lib/celebrations";
 import { getDepartmentTeam, type DepartmentTeam } from "@/lib/department-team";
-import { isDepartment, type Department } from "@/lib/departments";
+import { getDepartmentLabel, isDepartment, type Department } from "@/lib/departments";
 import { getFeedPosts } from "@/lib/feed";
 
 type DepartmentSearchParams = PageProps<"/departments/[department]">["searchParams"];
 
-export default function DepartmentPage({ params, searchParams }: PageProps<"/departments/[department]">) {
+export default async function DepartmentPage({ params, searchParams }: PageProps<"/departments/[department]">) {
+  const { department } = await params;
+  if (!isDepartment(department)) {
+    notFound();
+  }
+
   return (
-    <AppShell activeHref="/people">
-      <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 sm:py-10">
+    <AppShell activeHref="/departments" title={getDepartmentLabel(department)} backHref="/departments">
+      <main className="flex-1">
         <Suspense fallback={<DepartmentSkeleton />}>
-          {params.then(({ department }) => (
-            <DepartmentContent department={department} searchParams={searchParams} />
-          ))}
+          <DepartmentContent department={department} searchParams={searchParams} />
         </Suspense>
       </main>
     </AppShell>
@@ -32,62 +35,73 @@ export default function DepartmentPage({ params, searchParams }: PageProps<"/dep
 }
 
 type DepartmentContentProps = {
-  department: string;
+  department: Department;
   searchParams: DepartmentSearchParams;
 };
 
 async function DepartmentContent({ department, searchParams }: DepartmentContentProps) {
-  if (!isDepartment(department)) {
-    notFound();
-  }
-
-  const [viewer, team, celebrations] = await Promise.all([
+  const [viewer, team, { view }] = await Promise.all([
     getCurrentProfile(),
     getDepartmentTeam(department),
-    getUpcomingCelebrations(),
+    searchParams,
   ]);
+  const activeView = parseDepartmentView(view);
+  const memberIds = team.members.map((member) => member.id);
+
+  return (
+    <>
+      <DepartmentHeader department={department} team={team} />
+      <DepartmentTabs department={department} activeView={activeView} />
+      <Suspense key={activeView} fallback={<FeedSkeleton />}>
+        {activeView === "people" ? (
+          <DepartmentPeople team={team} viewerId={viewer.id} />
+        ) : activeView === "badges" ? (
+          <div className="p-4">
+            <DepartmentBadges department={department} team={team} />
+          </div>
+        ) : (
+          <DepartmentFeed
+            department={department}
+            memberIds={memberIds}
+            viewerId={viewer.id}
+            viewerIsAdmin={viewer.role === "admin"}
+            activeView={activeView}
+          />
+        )}
+      </Suspense>
+    </>
+  );
+}
+
+async function DepartmentPeople({ team, viewerId }: { team: DepartmentTeam; viewerId: string }) {
+  const celebrations = await getUpcomingCelebrations();
   const memberIds = team.members.map((member) => member.id);
   const teamCelebrations = celebrations.filter((celebration) => memberIds.includes(celebration.profileId));
 
   return (
-    <div className="space-y-4 lg:space-y-6">
-      <DepartmentHeader department={department} team={team} />
-      <div className="grid items-start gap-4 lg:grid-cols-[320px_minmax(0,1fr)] lg:gap-6">
-        <div className="space-y-4">
-          <DepartmentMembers members={team.members} viewerId={viewer.id} />
-          {teamCelebrations.length > 0 && (
-            <section
-              aria-labelledby="department-celebrations-title"
-              className="rounded-2xl bg-background p-4 shadow-xs ring-1 ring-foreground/5 sm:p-5"
-            >
-              <h2 id="department-celebrations-title" className="font-semibold">
-                Comemorações do time
-              </h2>
-              <p className="text-sm text-muted-foreground">Nos próximos 30 dias</p>
-              <ul className="mt-3 space-y-1">
-                {teamCelebrations.map((celebration) => (
-                  <CelebrationListItem key={`${celebration.kind}-${celebration.profileId}`} celebration={celebration} />
-                ))}
-              </ul>
-            </section>
-          )}
-        </div>
-        <div className="min-w-0 space-y-6">
-          <Suspense fallback={<div className="h-48 animate-pulse rounded-2xl bg-background/70" />}>
-            <DepartmentBadges department={department} team={team} />
-          </Suspense>
-          <Suspense fallback={<FeedSkeleton />}>
-            <DepartmentFeed
-              department={department}
-              memberIds={memberIds}
-              viewerId={viewer.id}
-              viewerIsAdmin={viewer.role === "admin"}
-              searchParams={searchParams}
-            />
-          </Suspense>
-        </div>
-      </div>
-    </div>
+    <>
+      <DepartmentMembers members={team.members} viewerId={viewerId} />
+      {teamCelebrations.length > 0 && (
+        <section aria-labelledby="department-celebrations-title">
+          <div className="border-b px-4 py-3">
+            <h2 id="department-celebrations-title" className="text-lg font-bold tracking-tight">
+              Comemorações do time
+            </h2>
+            <p className="text-sm text-muted-foreground">Nos próximos 30 dias</p>
+          </div>
+          <ul>
+            {teamCelebrations.map((celebration) => (
+              <CelebrationListItem
+                key={`${celebration.kind}-${celebration.profileId}`}
+                celebration={celebration}
+                canCongratulate={celebration.profileId !== viewerId}
+                variant="timeline"
+              />
+            ))}
+          </ul>
+        </section>
+      )}
+    </>
   );
 }
 
@@ -107,12 +121,10 @@ type DepartmentFeedProps = {
   memberIds: string[];
   viewerId: string;
   viewerIsAdmin: boolean;
-  searchParams: DepartmentSearchParams;
+  activeView: Extract<DepartmentView, "praise" | "posts">;
 };
 
-async function DepartmentFeed({ department, memberIds, viewerId, viewerIsAdmin, searchParams }: DepartmentFeedProps) {
-  const { view } = await searchParams;
-  const activeView: DepartmentFeedView = view === "posts" ? "posts" : "praise";
+async function DepartmentFeed({ department, memberIds, viewerId, viewerIsAdmin, activeView }: DepartmentFeedProps) {
   const isEmptyTeamFeed = activeView === "posts" && memberIds.length === 0;
   const posts = isEmptyTeamFeed
     ? []
@@ -122,10 +134,9 @@ async function DepartmentFeed({ department, memberIds, viewerId, viewerIsAdmin, 
       );
 
   return (
-    <div className="space-y-4">
-      <DepartmentFeedTabs department={department} activeView={activeView} />
+    <div>
       {posts.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-foreground/10 px-6 py-14 text-center">
+        <div className="px-6 py-14 text-center">
           <p className="font-semibold">
             {activeView === "praise" ? "O time ainda não recebeu elogios" : "O time ainda não publicou no mural"}
           </p>
@@ -144,12 +155,18 @@ async function DepartmentFeed({ department, memberIds, viewerId, viewerIsAdmin, 
 
 function DepartmentSkeleton() {
   return (
-    <div className="space-y-4 lg:space-y-6">
-      <div className="h-56 animate-pulse rounded-2xl bg-background/70" />
-      <div className="grid items-start gap-4 lg:grid-cols-[320px_minmax(0,1fr)] lg:gap-6">
-        <div className="h-64 animate-pulse rounded-2xl bg-background/70" />
-        <FeedSkeleton />
+    <div className="animate-pulse">
+      <div className="h-28 bg-muted sm:h-32" />
+      <div className="space-y-3 border-b p-4">
+        <div className="-mt-14 size-20 rounded-2xl bg-muted ring-4 ring-background" />
+        <div className="h-7 w-48 rounded-lg bg-muted" />
       </div>
+      {Array.from({ length: 3 }, (_, skeletonIndex) => (
+        <div key={skeletonIndex} className="flex items-center gap-3 border-b px-4 py-3">
+          <div className="size-10 rounded-full bg-muted" />
+          <div className="h-4 w-40 rounded bg-muted" />
+        </div>
+      ))}
     </div>
   );
 }

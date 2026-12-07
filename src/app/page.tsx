@@ -1,8 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { AppShell } from "@/components/app-shell";
-import { CelebrationsCard } from "@/components/celebrations-card";
-import { DepartmentHighlightCard } from "@/components/departments/department-highlight-card";
 import { CurrentUserComposer } from "@/components/feed/current-user-composer";
 import { FeedLiveUpdates } from "@/components/feed/feed-live-updates";
 import { FeedSearchForm } from "@/components/feed/feed-search-form";
@@ -11,96 +9,65 @@ import { LoadMorePostsLink } from "@/components/feed/load-more-posts-link";
 import { PostCard } from "@/components/feed/post-card";
 import { MoodCheckinCard } from "@/components/mood/mood-checkin-card";
 import { TodaySummary } from "@/components/today-summary";
-import { getCurrentProfile } from "@/lib/auth";
-import { getUpcomingCelebrations } from "@/lib/celebrations";
-import { formatCompanyMonth, formatCompanyToday, getCompanyGreeting } from "@/lib/company-calendar";
-import { getMonthlyDepartmentRanking } from "@/lib/department-ranking";
-import { canLoadMorePosts, FEED_PAGE_SIZE, getFeedPosts, parseFeedSize } from "@/lib/feed";
-import { MAXIMUM_FEED_SEARCH_LENGTH } from "@/lib/feed-search";
+import { getCurrentProfile, getCurrentUserId } from "@/lib/auth";
+import { FEED_PAGE_SIZE, getFeedPage, parseFeedSize } from "@/lib/feed";
+import { parseFeedSearch } from "@/lib/feed-search";
 import { getTodayMood } from "@/lib/mood-checkins";
 import { getTodaySummary } from "@/lib/today-summary";
 
 export default function Home({ searchParams }: PageProps<"/">) {
   return (
     <AppShell activeHref="/">
-      <div className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 sm:py-10">
-        <Suspense fallback={<div className="h-15 sm:h-16" />}>
-          <Greeting />
+      <main className="flex-1">
+        <FeedLiveUpdates />
+        <Suspense fallback={<FeedSearchRow searchQuery="" />}>
+          <FeedSearch searchParams={searchParams} />
+        </Suspense>
+        <Suspense fallback={<div className="h-31 border-b max-sm:hidden" />}>
+          <CurrentUserComposer searchParams={searchParams} />
         </Suspense>
         <Suspense fallback={null}>
           <TodayItems />
         </Suspense>
-        <div className="mt-6 grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-6">
-          <main className="min-w-0 space-y-4">
-            <FeedLiveUpdates />
-            <Suspense fallback={<div className="h-17 animate-pulse rounded-2xl bg-background/70 sm:h-19" />}>
-              <CurrentUserComposer />
-            </Suspense>
-            <Suspense fallback={<FeedSkeleton />}>
-              <Feed searchParams={searchParams} />
-            </Suspense>
-          </main>
-          <aside className="order-first space-y-4 lg:sticky lg:top-26 lg:order-none">
-            <Suspense fallback={<div className="h-20 animate-pulse rounded-2xl bg-background/70" />}>
-              <MoodCheckin />
-            </Suspense>
-            <Suspense fallback={<div className="h-40 animate-pulse rounded-2xl bg-background/70" />}>
-              <DepartmentHighlight />
-            </Suspense>
-            <Suspense fallback={<div className="h-48 animate-pulse rounded-2xl bg-background/70" />}>
-              <UpcomingCelebrations />
-            </Suspense>
-          </aside>
-        </div>
-      </div>
+        <Suspense fallback={null}>
+          <PhoneMoodCheckin />
+        </Suspense>
+        <Suspense fallback={<FeedSkeleton />}>
+          <Feed searchParams={searchParams} />
+        </Suspense>
+      </main>
     </AppShell>
   );
 }
 
-async function Greeting() {
-  const profile = await getCurrentProfile();
+async function TodayItems() {
+  const items = await getTodaySummary(await getCurrentUserId());
   return (
-    <div>
-      <h1 className="text-2xl font-semibold tracking-tight font-stretch-[115%] sm:text-3xl">
-        {getCompanyGreeting()}, {profile.full_name.split(" ")[0]}
-      </h1>
-      <p className="mt-1 text-muted-foreground first-letter:uppercase">{formatCompanyToday()}</p>
+    <TodaySummary
+      items={items}
+      className="overflow-x-auto border-b px-4 py-3 mask-r-from-85% [scrollbar-width:none] xl:hidden"
+    />
+  );
+}
+
+// Without the side column (phones and small laptops), the check-in shows above the timeline, where it can also be changed.
+async function PhoneMoodCheckin() {
+  const todayMood = await getTodayMood(await getCurrentUserId());
+  return (
+    <div className="border-b p-4 xl:hidden">
+      <MoodCheckinCard todayMood={todayMood} />
     </div>
   );
 }
 
-async function TodayItems() {
-  const profile = await getCurrentProfile();
-  const items = await getTodaySummary(profile.id);
-  return <TodaySummary items={items} className="mt-4" />;
+async function FeedSearch({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
+  const { q: requestedSearch } = await searchParams;
+  return <FeedSearchRow searchQuery={parseFeedSearch(requestedSearch)} />;
 }
 
-async function MoodCheckin() {
-  const profile = await getCurrentProfile();
-  const todayMood = await getTodayMood(profile.id);
-  return <MoodCheckinCard todayMood={todayMood} />;
-}
-
-async function DepartmentHighlight() {
-  const ranking = await getMonthlyDepartmentRanking();
-  return <DepartmentHighlightCard ranking={ranking} monthName={formatCompanyMonth()} />;
-}
-
-async function UpcomingCelebrations() {
-  const celebrations = await getUpcomingCelebrations();
-  return <CelebrationsCard celebrations={celebrations} />;
-}
-
-async function Feed({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
-  const { posts: requestedSize, q: requestedSearch } = await searchParams;
-  const feedSize = parseFeedSize(requestedSize);
-  const searchQuery = typeof requestedSearch === "string" ? requestedSearch.trim().slice(0, MAXIMUM_FEED_SEARCH_LENGTH) : "";
-  const profile = await getCurrentProfile();
-  const posts = await getFeedPosts(profile.id, { limit: feedSize, search: searchQuery || undefined });
-  const loadMoreParams = new URLSearchParams({ ...(searchQuery && { q: searchQuery }), posts: String(feedSize + FEED_PAGE_SIZE) });
-
+function FeedSearchRow({ searchQuery }: { searchQuery: string }) {
   return (
-    <div className="space-y-4">
+    <div className="space-y-3 border-b px-4 py-3">
       <FeedSearchForm key={searchQuery} searchQuery={searchQuery} />
       {searchQuery && (
         <div className="flex items-baseline justify-between gap-3 text-sm">
@@ -116,8 +83,24 @@ async function Feed({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
           </Link>
         </div>
       )}
+    </div>
+  );
+}
+
+async function Feed({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
+  const { posts: requestedSize, q: requestedSearch } = await searchParams;
+  const feedSize = parseFeedSize(requestedSize);
+  const searchQuery = parseFeedSearch(requestedSearch);
+  const [profile, { posts, canLoadMore }] = await Promise.all([
+    getCurrentProfile(),
+    getFeedPage(await getCurrentUserId(), feedSize, { search: searchQuery || undefined }),
+  ]);
+  const loadMoreParams = new URLSearchParams({ ...(searchQuery && { q: searchQuery }), posts: String(feedSize + FEED_PAGE_SIZE) });
+
+  return (
+    <div>
       {posts.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-foreground/10 px-6 py-14 text-center">
+        <div className="px-6 py-14 text-center">
           <p className="font-semibold">{searchQuery ? "Nenhuma publicação encontrada" : "O mural ainda está vazio"}</p>
           <p className="mt-1 text-sm text-muted-foreground">
             {searchQuery
@@ -128,8 +111,8 @@ async function Feed({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
       ) : (
         posts.map((post) => <PostCard key={post.id} post={post} viewerIsAdmin={profile.role === "admin"} />)
       )}
-      {canLoadMorePosts(feedSize, posts.length) && (
-        <div className="flex justify-center pt-2">
+      {canLoadMore && (
+        <div className="flex justify-center py-4">
           <LoadMorePostsLink href={`/?${loadMoreParams}`} />
         </div>
       )}

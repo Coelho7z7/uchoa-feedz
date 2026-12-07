@@ -14,6 +14,12 @@ export function TodayConfetti({ date }: TodayConfettiProps) {
   const anchorRef = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
+    // Phones hide the side column that holds the card; the burst waits for a screen that shows it.
+    const celebrationsCard = anchorRef.current?.parentElement;
+    if (!celebrationsCard || celebrationsCard.getClientRects().length === 0) {
+      return;
+    }
+
     const storageKey = `${SHOWN_STORAGE_KEY_PREFIX}${date}`;
     try {
       if (window.localStorage.getItem(storageKey)) {
@@ -24,10 +30,7 @@ export function TodayConfetti({ date }: TodayConfettiProps) {
       console.warn("Could not remember that the celebration confetti was shown", error);
     }
 
-    const celebrationsCard = anchorRef.current?.parentElement;
-    if (celebrationsCard) {
-      void burstConfetti(getConfettiOrigin(celebrationsCard));
-    }
+    void burstConfetti(getConfettiOrigin(celebrationsCard));
   }, [date]);
 
   return <span ref={anchorRef} hidden />;

@@ -10,6 +10,7 @@ export function AppToaster() {
   return (
     <Toaster
       position="bottom-right"
+      mobileOffset={{ bottom: "calc(8.5rem + 12px)" }}
       theme={themePreference}
       icons={{
         success: <CircleCheck className="size-4 text-primary" />,

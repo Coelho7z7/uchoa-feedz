@@ -35,7 +35,7 @@ export function WeeklyActivityChart({ weeks }: WeeklyActivityChartProps) {
   const weeksBetweenLabels = weeks.length <= 6 ? 1 : weeks.length <= 13 ? 2 : 4;
 
   return (
-    <figure className="space-y-4 rounded-2xl bg-background p-4 shadow-xs ring-1 ring-foreground/5 sm:p-5">
+    <figure className="space-y-4 rounded-2xl bg-background p-4 shadow-xs ring-1 ring-border sm:p-5">
       <figcaption>
         <p className="font-semibold">Pessoas ativas por semana</p>
         <p className="text-sm text-muted-foreground">

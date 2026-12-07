@@ -40,7 +40,7 @@ export function MoodTrendChart({ weeks }: MoodTrendChartProps) {
   const hasAnyAverage = weeks.some((week) => week.averageMood !== null);
 
   return (
-    <figure className="space-y-4 rounded-2xl bg-background p-4 shadow-xs ring-1 ring-foreground/5 sm:p-5">
+    <figure className="space-y-4 rounded-2xl bg-background p-4 shadow-xs ring-1 ring-border sm:p-5">
       <figcaption>
         <p className="font-semibold">Humor da empresa por semana</p>
         <p className="text-sm text-muted-foreground">

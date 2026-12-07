@@ -49,7 +49,7 @@ export function MoodSummaryCard({ periodInDays, rows }: MoodSummaryCardProps) {
           </p>
         </div>
       ) : (
-        <div className="overflow-hidden rounded-2xl bg-background shadow-xs ring-1 ring-foreground/5">
+        <div className="overflow-hidden rounded-2xl bg-background shadow-xs ring-1 ring-border">
           {companyTotal && (
             <div className="flex items-center gap-4 p-4 sm:p-5">
               <span aria-hidden className="text-4xl leading-none">

@@ -24,6 +24,7 @@ import { Button } from "@/components/ui/button";
 import { UserAvatar } from "@/components/user-avatar";
 import type { FeedComment } from "@/lib/feed";
 import { cn } from "@/lib/utils";
+import { hasVisibleText } from "@/lib/visible-text";
 
 type CommentSectionProps = {
   postId: string;
@@ -36,7 +37,7 @@ export function CommentSection({ postId, comments, canModerate }: CommentSection
   const [errorMessage, setErrorMessage] = useState<string>();
   const [isSending, startSending] = useTransition();
   const [editingCommentId, setEditingCommentId] = useState<string | null>(null);
-  const canSend = commentBody.trim().length > 0 && !isSending;
+  const canSend = hasVisibleText(commentBody) && !isSending;
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -46,6 +47,10 @@ export function CommentSection({ postId, comments, canModerate }: CommentSection
 
     startSending(async () => {
       const result = await addComment(postId, commentBody);
+      if (result?.isPostDeleted) {
+        toast.error(result.errorMessage);
+        return;
+      }
       if (result) {
         setErrorMessage(result.errorMessage);
         return;

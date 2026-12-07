@@ -1,0 +1,39 @@
+{
+  "$schema": "https://supabase.com/schemas/config/v1.json",
+  // Only what differs from the CLI defaults: https://supabase.com/docs/guides/local-development/cli/config
+  "project_id": "uchoa-feedz",
+
+  "db": {
+    "seed": {
+      "sql_paths": ["./seed/demo-data.sql", "./seed/local-hr-account.sql"]
+    }
+  },
+
+  "auth": {
+    "site_url": "http://localhost:3000",
+    "additional_redirect_urls": ["http://localhost:3000"],
+    // HR invites everyone, like in production.
+    "enable_signup": false,
+    "email": {
+      // Same links as the production templates described in the README.
+      "template": {
+        "invite": {
+          "subject": "Seu convite para o Uchôa Feedz",
+          "content_path": "./supabase/templates/invite.html"
+        },
+        "recovery": {
+          "subject": "Crie uma nova senha no Uchôa Feedz",
+          "content_path": "./supabase/templates/recovery.html"
+        }
+      }
+    }
+  },
+
+  // The app has no edge functions and doesn't need the logs dashboard, so both stay off to start faster.
+  "edge_runtime": {
+    "enabled": false
+  },
+  "analytics": {
+    "enabled": false
+  }
+}

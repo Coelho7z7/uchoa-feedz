@@ -28,7 +28,7 @@ export function ColleaguePicker({ id, colleagues, selectedColleague, onSelectedC
       itemToStringLabel={(colleague: FeedAuthor) => colleague.full_name}
       isItemEqualToValue={(colleague: FeedAuthor, selected: FeedAuthor) => colleague.id === selected.id}
     >
-      <ComboboxInput id={id} placeholder="Buscar colega pelo nome" className="h-10 w-full" />
+      <ComboboxInput id={id} placeholder="Buscar colega pelo nome" className="h-10 w-full pointer-coarse:h-11" />
       <ComboboxContent>
         <ComboboxEmpty>Nenhum colega encontrado.</ComboboxEmpty>
         <ComboboxList>

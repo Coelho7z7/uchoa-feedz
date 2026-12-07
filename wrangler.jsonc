@@ -14,6 +14,10 @@
       "service": "uchoa-feedz"
     }
   ],
+  // A page makes several Supabase queries in a row, so the Worker runs close to the database instead of the visitor.
+  "placement": {
+    "mode": "smart"
+  },
   "observability": {
     "enabled": true
   }

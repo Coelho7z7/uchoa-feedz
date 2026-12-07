@@ -6,11 +6,9 @@ import { getDepartmentHref, getDepartmentLabel } from "@/lib/departments";
 import { cn } from "@/lib/utils";
 
 const MAXIMUM_RUNNERS_UP = 2;
-const praisePerPersonFormatter = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 1 });
 
-function describePraise({ praiseCount, praisePerPerson }: DepartmentRankingEntry) {
-  const praiseLabel = praiseCount === 1 ? "1 elogio" : `${praiseCount} elogios`;
-  return `${praiseLabel}, ${praisePerPersonFormatter.format(praisePerPerson)} por pessoa`;
+function describePraiseCount(praiseCount: number) {
+  return praiseCount === 1 ? "1 elogio" : `${praiseCount} elogios`;
 }
 
 type DepartmentHighlightCardProps = {
@@ -24,7 +22,7 @@ export function DepartmentHighlightCard({ ranking, monthName }: DepartmentHighli
   return (
     <section
       aria-labelledby="department-highlight-title"
-      className="rounded-2xl bg-background p-4 shadow-xs ring-1 ring-foreground/5 sm:p-5"
+      className="rounded-2xl bg-background p-4 shadow-xs ring-1 ring-border sm:p-5"
     >
       <h2 id="department-highlight-title" className="flex items-center gap-2 font-semibold">
         <Trophy className="size-4 text-primary" />
@@ -41,7 +39,9 @@ export function DepartmentHighlightCard({ ranking, monthName }: DepartmentHighli
               ))}
             </ol>
           )}
-          <p className="mt-3 text-xs text-muted-foreground">Elogios do mês divididos pelo tamanho de cada time.</p>
+          <p className="mt-3 text-xs text-muted-foreground">
+            Times pequenos também têm vez: conta quantos elogios cada pessoa do time recebeu.
+          </p>
         </>
       ) : (
         <p className="mt-3 text-sm text-muted-foreground">
@@ -53,22 +53,20 @@ export function DepartmentHighlightCard({ ranking, monthName }: DepartmentHighli
 }
 
 function LeaderLink({ leader }: { leader: DepartmentRankingEntry }) {
-  const { icon: DepartmentIcon, badgeClassName } = DEPARTMENT_STYLES[leader.department];
+  const DepartmentIcon = DEPARTMENT_STYLES[leader.department].icon;
 
   return (
     <Link
       href={getDepartmentHref(leader.department)}
-      className={cn(
-        "mt-3 flex items-center gap-3 rounded-xl p-3 ring-1 ring-current/15 transition-shadow duration-150 outline-none hover:ring-current/40 focus-visible:ring-3 focus-visible:ring-ring/50",
-        badgeClassName,
-      )}
+      className="relative mt-3 flex items-center gap-3 overflow-hidden rounded-xl bg-linear-to-br from-brand to-brand-deep p-3 text-white transition-[filter] duration-150 outline-none hover:brightness-110 focus-visible:ring-3 focus-visible:ring-ring/50"
     >
-      <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-white/70 dark:bg-white/10">
+      <DepartmentIcon aria-hidden className="absolute -right-4 -bottom-6 size-20 -rotate-12 text-white/15" strokeWidth={1.5} />
+      <span className="relative flex size-11 shrink-0 items-center justify-center rounded-xl bg-white/15">
         <DepartmentIcon aria-hidden className="size-5" />
       </span>
-      <span className="min-w-0 flex-1">
+      <span className="relative min-w-0 flex-1">
         <span className="block truncate font-semibold">{getDepartmentLabel(leader.department)}</span>
-        <span className="block truncate text-xs opacity-80">{describePraise(leader)}</span>
+        <span className="block truncate text-xs text-white/75">{describePraiseCount(leader.praiseCount)} este mês</span>
       </span>
     </Link>
   );
@@ -89,7 +87,7 @@ function RunnerUpItem({ entry, position }: { entry: DepartmentRankingEntry; posi
         </span>
         <span className="min-w-0 flex-1 truncate text-sm font-medium">{getDepartmentLabel(entry.department)}</span>
         <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
-          {praisePerPersonFormatter.format(entry.praisePerPerson)} por pessoa
+          {describePraiseCount(entry.praiseCount)}
         </span>
       </Link>
     </li>
