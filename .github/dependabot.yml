@@ -1,0 +1,23 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    # Changes go to dev first, like every other change, and reach main in the next release.
+    target-branch: dev
+    schedule:
+      interval: weekly
+      day: monday
+    # One PR for all minor and patch updates, so the week's updates are reviewed together.
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+    open-pull-requests-limit: 5
+
+  - package-ecosystem: github-actions
+    directory: /
+    target-branch: dev
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]
