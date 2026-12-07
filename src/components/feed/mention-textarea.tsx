@@ -36,7 +36,11 @@ async function fetchMentionCandidates() {
   const supabase = createClient();
   const { data: claimsResult } = await supabase.auth.getClaims();
   const viewerId = claimsResult?.claims.sub;
-  let candidatesQuery = supabase.from("profiles").select("id, full_name, job_title, avatar_url").order("full_name");
+  let candidatesQuery = supabase
+    .from("profiles")
+    .select("id, full_name, job_title, avatar_url")
+    .is("deactivated_at", null)
+    .order("full_name");
   if (viewerId) {
     candidatesQuery = candidatesQuery.neq("id", viewerId);
   }

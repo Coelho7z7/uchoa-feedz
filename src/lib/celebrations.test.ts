@@ -21,7 +21,9 @@ function buildPerson(id: string, hireDate: string | null): CalendarPerson {
 // The database filters birthdays by month, so each test passes only the rows of the requested month.
 function mockSupabase(people: CalendarPerson[], birthdays: BirthdayRow[]) {
   const supabase = {
-    from: () => ({ select: () => ({ overrideTypes: async () => ({ data: people, error: null }) }) }),
+    from: () => ({
+      select: () => ({ is: () => ({ overrideTypes: async () => ({ data: people, error: null }) }) }),
+    }),
     rpc: () => ({ eq: async () => ({ data: birthdays, error: null }) }),
   };
   vi.mocked(createClient).mockResolvedValue(supabase as unknown as Awaited<ReturnType<typeof createClient>>);
