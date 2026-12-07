@@ -1,7 +1,7 @@
 begin;
 \ir helpers.psql
 
-select plan(12);
+select plan(15);
 
 select pg_temp.create_person('ana') as ana \gset
 select pg_temp.create_person('bruno') as bruno \gset
@@ -19,6 +19,32 @@ select is(
   (select full_name from public.profiles where id = :'bruno'),
   'bruno',
   'A member cannot change someone else''s name'
+);
+
+select lives_ok(
+  $$ update public.profiles
+     set avatar_url = 'http://127.0.0.1:54321/storage/v1/object/public/avatars/' || id || '/photo.webp'
+     where id = auth.uid() $$,
+  'A member can use a photo from their own folder on the local Supabase'
+);
+
+select throws_ok(
+  format(
+    $$ update public.profiles
+       set avatar_url = 'https://project.supabase.co/storage/v1/object/public/avatars/' || %L || '/photo.webp'
+       where id = auth.uid() $$,
+    :'bruno'
+  ),
+  '23514', null,
+  'A member cannot use a photo from someone else''s folder'
+);
+
+select throws_ok(
+  $$ update public.profiles
+     set avatar_url = 'https://example.com/storage/v1/object/public/avatars/' || id || '/photo.webp'
+     where id = auth.uid() $$,
+  '23514', null,
+  'A member cannot use a photo hosted anywhere else'
 );
 
 select throws_ok(
