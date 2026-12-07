@@ -47,7 +47,7 @@ export async function getMoodSummary(): Promise<{ periodInDays: number; rows: Mo
     throw new Error(`Failed to load the mood summary: ${error.message}`);
   }
 
-  const summaryRows: MoodSummaryResultRow[] = data ?? [];
+  const summaryRows = (data ?? []) as MoodSummaryResultRow[];
   return {
     periodInDays: MOOD_SUMMARY_PERIOD_IN_DAYS,
     rows: summaryRows.map((summaryRow) => ({
