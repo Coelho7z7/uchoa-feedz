@@ -1,6 +1,6 @@
 "use client";
 
-import { Ellipsis, LogOut, Monitor, Moon, Sun, UserRound, type LucideIcon } from "lucide-react";
+import { Ellipsis, LogOut, Monitor, Moon, ShieldCheck, Sun, UserRound, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { useTransition } from "react";
 import { signOut } from "@/app/auth/actions";
@@ -71,6 +71,10 @@ export function UserMenu({ profileId, fullName, email, avatarUrl, variant }: Use
         <DropdownMenuLinkItem closeOnClick render={<Link href={`/people/${profileId}`} />}>
           <UserRound />
           Meu perfil
+        </DropdownMenuLinkItem>
+        <DropdownMenuLinkItem closeOnClick render={<Link href="/privacy" />}>
+          <ShieldCheck />
+          Privacidade
         </DropdownMenuLinkItem>
         <DropdownMenuSeparator />
         <DropdownMenuRadioGroup

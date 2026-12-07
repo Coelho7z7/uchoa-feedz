@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 import { BrandLogo } from "@/components/brand-logo";
 import { FormError } from "@/components/form-error";
 import { cn } from "@/lib/utils";
@@ -58,7 +59,12 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
             Ainda não tem acesso? Peça um convite ao RH.
           </p>
         </div>
-        <p className="mt-10 text-center text-xs text-muted-foreground">© {new Date().getFullYear()} Uchôa Construções</p>
+        <p className="mt-10 text-center text-xs text-muted-foreground">
+          © {new Date().getFullYear()} Uchôa Construções ·{" "}
+          <Link href="/privacy" className="underline-offset-4 hover:text-foreground hover:underline">
+            Privacidade
+          </Link>
+        </p>
       </main>
     </div>
   );
