@@ -26,3 +26,14 @@ jobs:
       - run: npx next typegen
       - run: npx tsc --noEmit
       - run: npm run build
+
+  database:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 3.4.0
+      # Builds the database from scratch with every migration, so one that only works on top of old data fails here.
+      - run: supabase db start
+      - run: supabase test db
