@@ -78,6 +78,7 @@ As regras de acesso ficam no banco, com Row Level Security do Postgres em todas 
 - **Humor:** o RH vê apenas médias, e um grupo com menos de 3 pessoas não mostra resultado. A janela de tempo é fixa no servidor, para que ninguém isole a resposta de uma pessoa comparando períodos.
 - **Nomes:** ninguém pode escolher um nome igual ao de um colega, nem usar letras parecidas de outros alfabetos ou caracteres invisíveis para se passar por outra pessoa.
 - **Menções:** só é notificado quem foi de fato citado no texto.
+- **Limite de frequência:** por minuto, cada pessoa pode criar até 5 publicações, 20 comentários, 60 reações, 30 votos, 5 feedbacks e 20 respostas. Acima disso, o banco recusa, mesmo que alguém use a API direto por um script.
 
 Essas regras têm testes automatizados em SQL (pgTAP), em `supabase/tests/database/`.
 
