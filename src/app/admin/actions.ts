@@ -99,7 +99,7 @@ export async function updateTeamMember(
   }
 
   if (error) {
-    console.error(`Failed to update team member ${teamMemberId}`, error);
+    console.error("Failed to update team member", teamMemberId, error);
     return { errorMessage: "Não foi possível salvar. Tente novamente." };
   }
 
@@ -140,7 +140,7 @@ export async function invitePerson(_previousState: InviteFormState, formData: Fo
   if (error) {
     const knownErrorMessage = error.code ? INVITE_ERROR_MESSAGES[error.code] : undefined;
     if (!knownErrorMessage) {
-      console.error(`Failed to invite ${email}`, error);
+      console.error("Failed to invite", email, error);
     }
     return { status: "error", message: knownErrorMessage ?? "Não foi possível enviar o convite. Tente novamente." };
   }

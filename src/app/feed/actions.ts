@@ -195,7 +195,7 @@ export async function castPollVote(postId: string, optionId: string | null): Pro
   if (!optionId) {
     const { error } = await supabase.from("poll_votes").delete().eq("post_id", postId);
     if (error) {
-      console.error(`Failed to remove the vote on poll ${postId}`, error);
+      console.error("Failed to remove the vote on poll", postId, error);
       return { errorMessage: "Não foi possível retirar seu voto. Tente novamente." };
     }
     refresh();
@@ -209,7 +209,7 @@ export async function castPollVote(postId: string, optionId: string | null): Pro
     .select("post_id");
 
   if (changeError) {
-    console.error(`Failed to change the vote on poll ${postId}`, changeError);
+    console.error("Failed to change the vote on poll", postId, changeError);
     return { errorMessage: "Não foi possível registrar seu voto. Tente novamente." };
   }
 
@@ -221,7 +221,7 @@ export async function castPollVote(postId: string, optionId: string | null): Pro
 
     // A duplicate means another click already saved a vote, which the next refresh will show.
     if (castError && castError.code !== "23505") {
-      console.error(`Failed to vote on poll ${postId}`, castError);
+      console.error("Failed to vote on poll", postId, castError);
       return { errorMessage: "Não foi possível registrar seu voto. Tente novamente." };
     }
   }
@@ -240,7 +240,7 @@ export async function deletePost(postId: string): Promise<FormState> {
     .overrideTypes<{ image_path: string | null }[], { merge: false }>();
 
   if (error) {
-    console.error(`Failed to delete post ${postId}`, error);
+    console.error("Failed to delete post", postId, error);
     return { errorMessage: "Não foi possível excluir a publicação. Tente novamente." };
   }
 
@@ -254,7 +254,7 @@ export async function deletePost(postId: string): Promise<FormState> {
   if (deletedImagePaths.length > 0) {
     const { error: storageError } = await supabase.storage.from(POST_IMAGES_BUCKET).remove(deletedImagePaths);
     if (storageError) {
-      console.error(`Post ${postId} was deleted but its image could not be removed`, storageError);
+      console.error("A post was deleted but its image could not be removed", postId, storageError);
     }
   }
 
@@ -271,7 +271,7 @@ export async function setPostPinned(postId: string, isPinned: boolean): Promise<
     .select("id");
 
   if (error) {
-    console.error(`Failed to ${isPinned ? "pin" : "unpin"} post ${postId}`, error);
+    console.error(isPinned ? "Failed to pin post" : "Failed to unpin post", postId, error);
     return { errorMessage: "Não foi possível atualizar a publicação. Tente novamente." };
   }
 
@@ -303,7 +303,7 @@ export async function toggleReaction(postId: string, kind: string, shouldReact: 
   }
 
   if (error && !isDuplicateReaction) {
-    console.error(`Failed to update reaction ${kind} on post ${postId}`, error);
+    console.error("Failed to update reaction", { postId, kind }, error);
     return { errorMessage: "Não foi possível registrar sua reação. Tente novamente." };
   }
 
@@ -316,7 +316,7 @@ export async function deleteComment(commentId: string): Promise<FormState> {
   const { data: deletedComments, error } = await supabase.from("comments").delete().eq("id", commentId).select("id");
 
   if (error) {
-    console.error(`Failed to delete comment ${commentId}`, error);
+    console.error("Failed to delete comment", commentId, error);
     return { errorMessage: "Não foi possível excluir o comentário. Tente novamente." };
   }
 
@@ -355,7 +355,7 @@ export async function addComment(postId: string, rawBody: string): Promise<PostA
   }
 
   if (error) {
-    console.error(`Failed to add comment to post ${postId}`, error);
+    console.error("Failed to add comment to post", postId, error);
     return { errorMessage: "Não foi possível comentar agora. Tente novamente." };
   }
 
@@ -369,7 +369,7 @@ export async function confirmAnnouncementRead(postId: string): Promise<FormState
 
   // A duplicate means the confirmation is already saved (e.g. a double click), which is the desired state.
   if (error && error.code !== "23505") {
-    console.error(`Failed to confirm reading announcement ${postId}`, error);
+    console.error("Failed to confirm reading announcement", postId, error);
     return { errorMessage: "Não foi possível confirmar a leitura. Tente novamente." };
   }
 
@@ -388,7 +388,7 @@ export async function remindAnnouncementReaders(postId: string): Promise<Reminde
   }
 
   if (error) {
-    console.error(`Failed to remind the readers of announcement ${postId}`, error);
+    console.error("Failed to remind the readers of announcement", postId, error);
     return { errorMessage: "Não foi possível enviar os lembretes. Tente novamente." };
   }
 
@@ -420,7 +420,7 @@ export async function editPost(postId: string, rawBody: string): Promise<PostAct
   }
 
   if (error) {
-    console.error(`Failed to edit post ${postId}`, error);
+    console.error("Failed to edit post", postId, error);
     return { errorMessage: "Não foi possível salvar a edição. Tente novamente." };
   }
 
@@ -432,7 +432,7 @@ export async function editPost(postId: string, rawBody: string): Promise<PostAct
       .eq("id", postId)
       .maybeSingle();
     if (lookupError) {
-      console.error(`Failed to check whether post ${postId} still exists`, lookupError);
+      console.error("Failed to check whether a post still exists", postId, lookupError);
     }
     if (!lookupError && !remainingPost) {
       return reportDeletedPost();
@@ -468,7 +468,7 @@ export async function editComment(commentId: string, rawBody: string): Promise<F
     .select("id");
 
   if (error) {
-    console.error(`Failed to edit comment ${commentId}`, error);
+    console.error("Failed to edit comment", commentId, error);
     return { errorMessage: "Não foi possível salvar a edição. Tente novamente." };
   }
 
