@@ -169,6 +169,14 @@ Cada arquivo roda numa transação desfeita no final, então os dados do banco l
 
 Depois de criar uma migration, rode `npm run db:types` e faça commit de `src/lib/supabase/database.types.ts`. É esse arquivo que faz o TypeScript reclamar quando o código usa uma tabela ou coluna que não existe. O CI falha se ele estiver desatualizado.
 
+Os testes de ponta a ponta, em `e2e/`, abrem o app num navegador de verdade e fazem o que uma pessoa faria: entrar, publicar, comentar, reagir, excluir e mandar feedback. Eles também usam o Supabase local, entram com a conta de RH local e sobem um build de produção na porta 3100:
+
+```bash
+npx supabase start
+npx playwright install chromium   # só na primeira vez
+npm run test:e2e
+```
+
 <details>
 <summary><strong>Configuração do Supabase</strong></summary>
 
