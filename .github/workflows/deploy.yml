@@ -8,6 +8,10 @@ on:
     branches: [main]
   workflow_dispatch:
 
+# Publishing uses the Cloudflare token, so the GitHub token only needs to read the code.
+permissions:
+  contents: read
+
 concurrency:
   group: deploy-production
   cancel-in-progress: false
