@@ -297,6 +297,9 @@ isOneToOne: false
 "complete_welcome":
 { Args: Record<PropertyKey, never>; Returns: undefined
                            },
+"count_recent_uploads":
+{ Args: { "target_bucket_id": string }; Returns: number
+                           },
 "create_poll":
 { Args: { "option_labels": (string)[],"question": string }; Returns: string
                            },
