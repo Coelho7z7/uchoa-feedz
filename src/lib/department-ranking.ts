@@ -29,6 +29,7 @@ export const getMonthlyDepartmentRanking = cache(async (): Promise<DepartmentRan
       .from("profiles")
       .select("department")
       .not("department", "is", null)
+      .is("deactivated_at", null)
       .overrideTypes<{ department: Department }[], { merge: false }>(),
   ]);
 

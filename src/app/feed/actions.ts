@@ -47,6 +47,7 @@ async function lookUpMentions(body: string): Promise<MentionLookup> {
   const { data: people, error } = await supabase
     .from("profiles")
     .select("id, full_name")
+    .is("deactivated_at", null)
     .overrideTypes<MentionablePerson[], { merge: false }>();
 
   if (error) {
