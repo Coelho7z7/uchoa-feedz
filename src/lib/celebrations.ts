@@ -39,7 +39,7 @@ export const getUpcomingCelebrations = cache(async (): Promise<Celebration[]> =>
     throw new Error(`Failed to load upcoming celebrations: ${error.message}`);
   }
 
-  const celebrationRows: CelebrationRow[] = data ?? [];
+  const celebrationRows = (data ?? []) as CelebrationRow[];
   return celebrationRows.map((celebrationRow) => ({
     profileId: celebrationRow.profile_id,
     fullName: celebrationRow.full_name,
