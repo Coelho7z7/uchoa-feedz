@@ -37,3 +37,5 @@ jobs:
       # Builds the database from scratch with every migration, so one that only works on top of old data fails here.
       - run: supabase db start
       - run: supabase test db
+      - name: Check that the database types match the migrations
+        run: supabase gen types typescript --local --schema public | diff - src/lib/supabase/database.types.ts

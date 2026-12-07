@@ -1,5 +1,6 @@
 import "server-only";
 import { createClient } from "@supabase/supabase-js";
+import type { Database } from "@/lib/supabase/database";
 
 export function isAdminClientConfigured() {
   return Boolean(process.env.SUPABASE_SECRET_KEY);
@@ -13,7 +14,7 @@ export function createAdminClient() {
     return null;
   }
 
-  return createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, secretKey, {
+  return createClient<Database>(process.env.NEXT_PUBLIC_SUPABASE_URL!, secretKey, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
 }
