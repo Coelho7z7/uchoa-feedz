@@ -23,6 +23,6 @@ export async function getTeamMembers(): Promise<TeamMember[]> {
     throw new Error(`Failed to load team members: ${error.message}`);
   }
 
-  const teamMembers: TeamMember[] = data ?? [];
+  const teamMembers = (data ?? []) as TeamMember[];
   return teamMembers;
 }

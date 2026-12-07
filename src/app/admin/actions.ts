@@ -2,16 +2,24 @@
 
 import { refresh } from "next/cache";
 import type { FormState } from "@/app/auth/actions";
-import { getCurrentProfile } from "@/lib/auth";
+import {
+  cleanFullName,
+  getCurrentProfile,
+  INVALID_NAME_MESSAGE,
+  isValidFullName,
+  MAXIMUM_NAME_LENGTH,
+  TAKEN_NAME_MESSAGE,
+} from "@/lib/auth";
 import { isDepartment } from "@/lib/departments";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
-const MAXIMUM_NAME_LENGTH = 120;
 const MAXIMUM_JOB_TITLE_LENGTH = 120;
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const INSUFFICIENT_PRIVILEGE_ERROR_CODE = "42501";
+const UNIQUE_VIOLATION_ERROR_CODE = "23505";
+const CHECK_VIOLATION_ERROR_CODE = "23514";
 
 const INVITE_ERROR_MESSAGES: Record<string, string> = {
   email_exists: "Já existe uma conta com esse e-mail.",
@@ -37,7 +45,7 @@ export async function updateTeamMember(
   _previousState: FormState,
   formData: FormData,
 ): Promise<FormState> {
-  const fullName = readOptionalText(formData, "fullName");
+  const fullName = cleanFullName(String(formData.get("fullName") ?? ""));
   const jobTitle = readOptionalText(formData, "jobTitle");
   const department = readOptionalText(formData, "department");
   const role = formData.get("role");
@@ -48,6 +56,10 @@ export async function updateTeamMember(
 
   if (fullName.length > MAXIMUM_NAME_LENGTH || (jobTitle?.length ?? 0) > MAXIMUM_JOB_TITLE_LENGTH) {
     return { errorMessage: `Nome e cargo podem ter no máximo ${MAXIMUM_NAME_LENGTH} caracteres.` };
+  }
+
+  if (!isValidFullName(fullName)) {
+    return { errorMessage: INVALID_NAME_MESSAGE };
   }
 
   if (department && !isDepartment(department)) {
@@ -73,12 +85,21 @@ export async function updateTeamMember(
     return { errorMessage: "Só o RH pode editar os dados da equipe." };
   }
 
+  // The database only checks names people choose for themselves, so these come from HR editing their own row.
+  if (error?.code === UNIQUE_VIOLATION_ERROR_CODE) {
+    return { errorMessage: TAKEN_NAME_MESSAGE };
+  }
+
+  if (error?.code === CHECK_VIOLATION_ERROR_CODE && error.message.includes("name may only use")) {
+    return { errorMessage: INVALID_NAME_MESSAGE };
+  }
+
   if (error?.message.includes("own admin role")) {
     return { errorMessage: "Você não pode tirar a sua própria permissão de RH." };
   }
 
   if (error) {
-    console.error(`Failed to update team member ${teamMemberId}`, error);
+    console.error("Failed to update team member", teamMemberId, error);
     return { errorMessage: "Não foi possível salvar. Tente novamente." };
   }
 
@@ -93,7 +114,7 @@ export async function invitePerson(_previousState: InviteFormState, formData: Fo
   }
 
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
-  const fullName = readOptionalText(formData, "fullName");
+  const fullName = cleanFullName(String(formData.get("fullName") ?? ""));
 
   if (!EMAIL_PATTERN.test(email)) {
     return { status: "error", message: "Informe um e-mail válido." };
@@ -101,6 +122,10 @@ export async function invitePerson(_previousState: InviteFormState, formData: Fo
 
   if (fullName && fullName.length > MAXIMUM_NAME_LENGTH) {
     return { status: "error", message: `O nome pode ter no máximo ${MAXIMUM_NAME_LENGTH} caracteres.` };
+  }
+
+  if (fullName && !isValidFullName(fullName)) {
+    return { status: "error", message: INVALID_NAME_MESSAGE };
   }
 
   const adminClient = createAdminClient();
@@ -115,7 +140,7 @@ export async function invitePerson(_previousState: InviteFormState, formData: Fo
   if (error) {
     const knownErrorMessage = error.code ? INVITE_ERROR_MESSAGES[error.code] : undefined;
     if (!knownErrorMessage) {
-      console.error(`Failed to invite ${email}`, error);
+      console.error("Failed to invite", email, error);
     }
     return { status: "error", message: knownErrorMessage ?? "Não foi possível enviar o convite. Tente novamente." };
   }

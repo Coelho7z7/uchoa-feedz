@@ -8,8 +8,10 @@ import { findMentions, MAXIMUM_MENTIONS, type MentionablePerson } from "@/lib/me
 import { MAXIMUM_POLL_OPTION_LENGTH, MAXIMUM_POLL_OPTIONS, MINIMUM_POLL_OPTIONS } from "@/lib/polls";
 import { POST_IMAGES_BUCKET } from "@/lib/post-images";
 import { isPraiseValue } from "@/lib/praise";
+import { isRateLimitError, RATE_LIMIT_MESSAGE } from "@/lib/rate-limit";
 import { isReactionKind } from "@/lib/reactions";
 import { createClient } from "@/lib/supabase/server";
+import { toVisibleText, trimToVisibleText } from "@/lib/visible-text";
 
 const MAXIMUM_POST_LENGTH = 2000;
 const MAXIMUM_COMMENT_LENGTH = 1000;
@@ -22,7 +24,17 @@ export type NewPostDetails =
   | { kind: "announcement" };
 
 const CHECK_VIOLATION_ERROR_CODE = "23514";
+const FOREIGN_KEY_VIOLATION_ERROR_CODE = "23503";
 const ROW_LEVEL_SECURITY_ERROR_CODE = "42501";
+
+// The refresh takes a post deleted while the page was open off the screen, along with any message shown inside it,
+// so "isPostDeleted" tells the screen to announce it elsewhere.
+export type PostActionState = { errorMessage: string; isPostDeleted?: true } | null;
+
+function reportDeletedPost(): PostActionState {
+  refresh();
+  return { errorMessage: "Essa publicação foi excluída.", isPostDeleted: true };
+}
 
 type MentionLookup = { mentionedUserIds: string[] } | { errorMessage: string };
 
@@ -83,7 +95,7 @@ export async function createPost(
   postDetails: NewPostDetails,
   imagePath: string | null = null,
 ): Promise<FormState> {
-  const body = rawBody.trim();
+  const body = trimToVisibleText(rawBody);
   const isPraise = postDetails.kind === "praise";
   const isPhotoOnlyPost = postDetails.kind === "post" && imagePath !== null;
 
@@ -131,6 +143,10 @@ export async function createPost(
     return { errorMessage: "Só o RH pode publicar comunicados." };
   }
 
+  if (isRateLimitError(error)) {
+    return { errorMessage: RATE_LIMIT_MESSAGE };
+  }
+
   if (error) {
     console.error("Failed to create post", error);
     return { errorMessage: "Não foi possível publicar agora. Tente novamente." };
@@ -141,8 +157,8 @@ export async function createPost(
 }
 
 export async function createPoll(rawQuestion: string, rawOptionLabels: string[]): Promise<FormState> {
-  const question = rawQuestion.trim();
-  const optionLabels = rawOptionLabels.map((optionLabel) => optionLabel.trim()).filter(Boolean);
+  const question = trimToVisibleText(rawQuestion);
+  const optionLabels = rawOptionLabels.map(trimToVisibleText).filter(Boolean);
 
   if (!question) {
     return { errorMessage: "Escreva a pergunta da enquete." };
@@ -160,13 +176,17 @@ export async function createPoll(rawQuestion: string, rawOptionLabels: string[])
     return { errorMessage: `Cada opção pode ter no máximo ${MAXIMUM_POLL_OPTION_LENGTH} caracteres.` };
   }
 
-  const distinctLabels = new Set(optionLabels.map((optionLabel) => optionLabel.toLocaleLowerCase("pt-BR")));
+  const distinctLabels = new Set(optionLabels.map((optionLabel) => toVisibleText(optionLabel).toLocaleLowerCase("pt-BR")));
   if (distinctLabels.size !== optionLabels.length) {
     return { errorMessage: "As opções precisam ser diferentes entre si." };
   }
 
   const supabase = await createClient();
   const { error } = await supabase.rpc("create_poll", { question, option_labels: optionLabels });
+
+  if (isRateLimitError(error)) {
+    return { errorMessage: RATE_LIMIT_MESSAGE };
+  }
 
   if (error) {
     console.error("Failed to create poll", error);
@@ -177,14 +197,14 @@ export async function createPoll(rawQuestion: string, rawOptionLabels: string[])
   return null;
 }
 
-export async function castPollVote(postId: string, optionId: string | null): Promise<FormState> {
+export async function castPollVote(postId: string, optionId: string | null): Promise<PostActionState> {
   const supabase = await createClient();
 
   // RLS only lets people change or remove their own vote, so these queries never touch anyone else's.
   if (!optionId) {
     const { error } = await supabase.from("poll_votes").delete().eq("post_id", postId);
     if (error) {
-      console.error(`Failed to remove the vote on poll ${postId}`, error);
+      console.error("Failed to remove the vote on poll", postId, error);
       return { errorMessage: "Não foi possível retirar seu voto. Tente novamente." };
     }
     refresh();
@@ -198,15 +218,23 @@ export async function castPollVote(postId: string, optionId: string | null): Pro
     .select("post_id");
 
   if (changeError) {
-    console.error(`Failed to change the vote on poll ${postId}`, changeError);
+    console.error("Failed to change the vote on poll", postId, changeError);
     return { errorMessage: "Não foi possível registrar seu voto. Tente novamente." };
   }
 
   if (changedVotes.length === 0) {
     const { error: castError } = await supabase.from("poll_votes").insert({ post_id: postId, option_id: optionId });
+    if (castError?.code === FOREIGN_KEY_VIOLATION_ERROR_CODE) {
+      return reportDeletedPost();
+    }
+
+    if (isRateLimitError(castError)) {
+      return { errorMessage: RATE_LIMIT_MESSAGE };
+    }
+
     // A duplicate means another click already saved a vote, which the next refresh will show.
     if (castError && castError.code !== "23505") {
-      console.error(`Failed to vote on poll ${postId}`, castError);
+      console.error("Failed to vote on poll", postId, castError);
       return { errorMessage: "Não foi possível registrar seu voto. Tente novamente." };
     }
   }
@@ -225,15 +253,21 @@ export async function deletePost(postId: string): Promise<FormState> {
     .overrideTypes<{ image_path: string | null }[], { merge: false }>();
 
   if (error) {
-    console.error(`Failed to delete post ${postId}`, error);
+    console.error("Failed to delete post", postId, error);
     return { errorMessage: "Não foi possível excluir a publicação. Tente novamente." };
+  }
+
+  // RLS silently skips rows the viewer may not delete, and the post may already be gone.
+  if (deletedPosts.length === 0) {
+    refresh();
+    return { errorMessage: "Essa publicação já foi excluída ou não pode ser excluída por você." };
   }
 
   const deletedImagePaths = deletedPosts.flatMap((deletedPost) => deletedPost.image_path ?? []);
   if (deletedImagePaths.length > 0) {
     const { error: storageError } = await supabase.storage.from(POST_IMAGES_BUCKET).remove(deletedImagePaths);
     if (storageError) {
-      console.error(`Post ${postId} was deleted but its image could not be removed`, storageError);
+      console.error("A post was deleted but its image could not be removed", postId, storageError);
     }
   }
 
@@ -250,7 +284,7 @@ export async function setPostPinned(postId: string, isPinned: boolean): Promise<
     .select("id");
 
   if (error) {
-    console.error(`Failed to ${isPinned ? "pin" : "unpin"} post ${postId}`, error);
+    console.error(isPinned ? "Failed to pin post" : "Failed to unpin post", postId, error);
     return { errorMessage: "Não foi possível atualizar a publicação. Tente novamente." };
   }
 
@@ -263,7 +297,7 @@ export async function setPostPinned(postId: string, isPinned: boolean): Promise<
   return null;
 }
 
-export async function toggleReaction(postId: string, kind: string, shouldReact: boolean): Promise<FormState> {
+export async function toggleReaction(postId: string, kind: string, shouldReact: boolean): Promise<PostActionState> {
   if (!isReactionKind(kind)) {
     return { errorMessage: "Reação inválida." };
   }
@@ -277,8 +311,16 @@ export async function toggleReaction(postId: string, kind: string, shouldReact: 
   // A duplicate means the reaction is already saved (e.g. a double click), which is the desired state.
   const isDuplicateReaction = error?.code === "23505";
 
+  if (error?.code === FOREIGN_KEY_VIOLATION_ERROR_CODE) {
+    return reportDeletedPost();
+  }
+
+  if (isRateLimitError(error)) {
+    return { errorMessage: RATE_LIMIT_MESSAGE };
+  }
+
   if (error && !isDuplicateReaction) {
-    console.error(`Failed to update reaction ${kind} on post ${postId}`, error);
+    console.error("Failed to update reaction", { postId, kind }, error);
     return { errorMessage: "Não foi possível registrar sua reação. Tente novamente." };
   }
 
@@ -291,7 +333,7 @@ export async function deleteComment(commentId: string): Promise<FormState> {
   const { data: deletedComments, error } = await supabase.from("comments").delete().eq("id", commentId).select("id");
 
   if (error) {
-    console.error(`Failed to delete comment ${commentId}`, error);
+    console.error("Failed to delete comment", commentId, error);
     return { errorMessage: "Não foi possível excluir o comentário. Tente novamente." };
   }
 
@@ -304,8 +346,8 @@ export async function deleteComment(commentId: string): Promise<FormState> {
   return null;
 }
 
-export async function addComment(postId: string, rawBody: string): Promise<FormState> {
-  const body = rawBody.trim();
+export async function addComment(postId: string, rawBody: string): Promise<PostActionState> {
+  const body = trimToVisibleText(rawBody);
 
   if (!body) {
     return { errorMessage: "Escreva um comentário antes de enviar." };
@@ -325,8 +367,16 @@ export async function addComment(postId: string, rawBody: string): Promise<FormS
     .from("comments")
     .insert({ post_id: postId, body, mentioned_user_ids: mentionLookup.mentionedUserIds });
 
+  if (error?.code === FOREIGN_KEY_VIOLATION_ERROR_CODE) {
+    return reportDeletedPost();
+  }
+
+  if (isRateLimitError(error)) {
+    return { errorMessage: RATE_LIMIT_MESSAGE };
+  }
+
   if (error) {
-    console.error(`Failed to add comment to post ${postId}`, error);
+    console.error("Failed to add comment to post", postId, error);
     return { errorMessage: "Não foi possível comentar agora. Tente novamente." };
   }
 
@@ -340,7 +390,7 @@ export async function confirmAnnouncementRead(postId: string): Promise<FormState
 
   // A duplicate means the confirmation is already saved (e.g. a double click), which is the desired state.
   if (error && error.code !== "23505") {
-    console.error(`Failed to confirm reading announcement ${postId}`, error);
+    console.error("Failed to confirm reading announcement", postId, error);
     return { errorMessage: "Não foi possível confirmar a leitura. Tente novamente." };
   }
 
@@ -359,15 +409,15 @@ export async function remindAnnouncementReaders(postId: string): Promise<Reminde
   }
 
   if (error) {
-    console.error(`Failed to remind the readers of announcement ${postId}`, error);
+    console.error("Failed to remind the readers of announcement", postId, error);
     return { errorMessage: "Não foi possível enviar os lembretes. Tente novamente." };
   }
 
   return { remindedCount };
 }
 
-export async function editPost(postId: string, rawBody: string): Promise<FormState> {
-  const body = rawBody.trim();
+export async function editPost(postId: string, rawBody: string): Promise<PostActionState> {
+  const body = trimToVisibleText(rawBody);
 
   if (body.length > MAXIMUM_POST_LENGTH) {
     return { errorMessage: `A publicação pode ter no máximo ${MAXIMUM_POST_LENGTH} caracteres.` };
@@ -391,12 +441,23 @@ export async function editPost(postId: string, rawBody: string): Promise<FormSta
   }
 
   if (error) {
-    console.error(`Failed to edit post ${postId}`, error);
+    console.error("Failed to edit post", postId, error);
     return { errorMessage: "Não foi possível salvar a edição. Tente novamente." };
   }
 
-  // RLS silently skips rows the viewer may not update, so no edited row means "not allowed".
+  // RLS silently skips rows the viewer may not update, so no edited row means "not allowed" unless the post is gone.
   if (editedPosts.length === 0) {
+    const { data: remainingPost, error: lookupError } = await supabase
+      .from("posts")
+      .select("id")
+      .eq("id", postId)
+      .maybeSingle();
+    if (lookupError) {
+      console.error("Failed to check whether a post still exists", postId, lookupError);
+    }
+    if (!lookupError && !remainingPost) {
+      return reportDeletedPost();
+    }
     return { errorMessage: "Você só pode editar as suas publicações, e enquetes não podem ser editadas." };
   }
 
@@ -405,7 +466,7 @@ export async function editPost(postId: string, rawBody: string): Promise<FormSta
 }
 
 export async function editComment(commentId: string, rawBody: string): Promise<FormState> {
-  const body = rawBody.trim();
+  const body = trimToVisibleText(rawBody);
 
   if (!body) {
     return { errorMessage: "Escreva o comentário antes de salvar." };
@@ -428,7 +489,7 @@ export async function editComment(commentId: string, rawBody: string): Promise<F
     .select("id");
 
   if (error) {
-    console.error(`Failed to edit comment ${commentId}`, error);
+    console.error("Failed to edit comment", commentId, error);
     return { errorMessage: "Não foi possível salvar a edição. Tente novamente." };
   }
 

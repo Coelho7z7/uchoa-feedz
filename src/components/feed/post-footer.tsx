@@ -33,21 +33,23 @@ export function PostFooter({
   const [isCommentSectionOpen, setIsCommentSectionOpen] = useState(isCommentSectionInitiallyOpen);
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <ReactionBar postId={postId} reactions={reactions} />
+    <div className="space-y-3">
+      <div className="-ml-2 flex items-start gap-1 sm:gap-3">
         <button
           type="button"
           onClick={() => setIsCommentSectionOpen((isOpen) => !isOpen)}
           aria-expanded={isCommentSectionOpen}
+          aria-label={describeCommentCount(comments.length)}
+          title={describeCommentCount(comments.length)}
           className={cn(
-            "flex h-8 items-center gap-1.5 rounded-full px-3 text-sm transition-colors outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50",
-            isCommentSectionOpen ? "font-medium text-foreground" : "text-muted-foreground",
+            "flex h-8 items-center gap-1.5 rounded-full px-2 pointer-coarse:h-11 pointer-coarse:min-w-11 pointer-coarse:justify-center text-sm tabular-nums transition-colors duration-150 outline-none hover:bg-primary/10 hover:text-primary focus-visible:ring-3 focus-visible:ring-ring/50",
+            isCommentSectionOpen ? "font-semibold text-primary" : "text-muted-foreground",
           )}
         >
-          <MessageCircle className="size-4" />
-          {describeCommentCount(comments.length)}
+          <MessageCircle className="size-[1.125rem]" />
+          {comments.length > 0 && comments.length}
         </button>
+        <ReactionBar postId={postId} reactions={reactions} />
       </div>
       {isCommentSectionOpen && (
         <CommentSection postId={postId} comments={comments} canModerate={canModerateComments} />

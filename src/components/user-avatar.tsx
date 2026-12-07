@@ -1,4 +1,14 @@
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { cn } from "@/lib/utils";
+
+const FALLBACK_TONES = [
+  "from-brand to-brand-deep",
+  "from-sky-600 to-sky-800",
+  "from-brand-deep to-brand",
+  "from-teal-600 to-teal-800",
+  "from-slate-500 to-slate-700",
+  "from-cyan-600 to-cyan-800",
+];
 
 type UserAvatarProps = {
   fullName: string;
@@ -14,11 +24,18 @@ function getInitials(fullName: string) {
   return `${firstInitial}${lastInitial}`.toUpperCase();
 }
 
+function getFallbackTone(fullName: string) {
+  const nameCodeSum = [...fullName].reduce((sum, character) => sum + character.charCodeAt(0), 0);
+  return FALLBACK_TONES[nameCodeSum % FALLBACK_TONES.length];
+}
+
 export function UserAvatar({ fullName, avatarUrl, size = "default", className }: UserAvatarProps) {
   return (
     <Avatar size={size} className={className}>
       {avatarUrl && <AvatarImage src={avatarUrl} alt="" />}
-      <AvatarFallback className="bg-primary font-medium text-primary-foreground">{getInitials(fullName)}</AvatarFallback>
+      <AvatarFallback className={cn("bg-linear-to-br font-medium text-white", getFallbackTone(fullName))}>
+        {getInitials(fullName)}
+      </AvatarFallback>
     </Avatar>
   );
 }

@@ -3,12 +3,14 @@
 import { refresh } from "next/cache";
 import type { FormState } from "@/app/auth/actions";
 import { isFeedbackKind, MAXIMUM_FEEDBACK_LENGTH, MAXIMUM_FEEDBACK_REPLY_LENGTH } from "@/lib/feedback";
+import { isRateLimitError, RATE_LIMIT_MESSAGE } from "@/lib/rate-limit";
 import { createClient } from "@/lib/supabase/server";
+import { trimToVisibleText } from "@/lib/visible-text";
 
 const CHECK_VIOLATION_ERROR_CODE = "23514";
 
 export async function sendFeedback(recipientId: string, kind: string, rawBody: string): Promise<FormState> {
-  const body = rawBody.trim();
+  const body = trimToVisibleText(rawBody);
 
   if (!recipientId) {
     return { errorMessage: "Escolha para quem é o feedback." };
@@ -33,8 +35,12 @@ export async function sendFeedback(recipientId: string, kind: string, rawBody: s
     return { errorMessage: "Você não pode enviar um feedback para si mesmo." };
   }
 
+  if (isRateLimitError(error)) {
+    return { errorMessage: RATE_LIMIT_MESSAGE };
+  }
+
   if (error) {
-    console.error(`Failed to send feedback to ${recipientId}`, error);
+    console.error("Failed to send feedback to", recipientId, error);
     return { errorMessage: "Não foi possível enviar o feedback. Tente novamente." };
   }
 
@@ -43,7 +49,7 @@ export async function sendFeedback(recipientId: string, kind: string, rawBody: s
 }
 
 export async function replyToFeedback(feedbackId: string, rawBody: string): Promise<FormState> {
-  const body = rawBody.trim();
+  const body = trimToVisibleText(rawBody);
 
   if (!body) {
     return { errorMessage: "Escreva a resposta antes de enviar." };
@@ -56,8 +62,12 @@ export async function replyToFeedback(feedbackId: string, rawBody: string): Prom
   const supabase = await createClient();
   const { error } = await supabase.from("feedback_replies").insert({ feedback_id: feedbackId, body });
 
+  if (isRateLimitError(error)) {
+    return { errorMessage: RATE_LIMIT_MESSAGE };
+  }
+
   if (error) {
-    console.error(`Failed to reply to feedback ${feedbackId}`, error);
+    console.error("Failed to reply to feedback", feedbackId, error);
     return { errorMessage: "Não foi possível enviar a resposta. Tente novamente." };
   }
 

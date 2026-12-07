@@ -9,7 +9,7 @@ type DepartmentHeaderProps = {
 };
 
 export function DepartmentHeader({ department, team }: DepartmentHeaderProps) {
-  const { icon: DepartmentIcon, badgeClassName, bannerClassName } = DEPARTMENT_STYLES[department];
+  const { icon: DepartmentIcon, badgeClassName } = DEPARTMENT_STYLES[department];
   const stats = [
     { label: team.members.length === 1 ? "Pessoa" : "Pessoas", value: team.members.length },
     { label: team.praiseReceivedCount === 1 ? "Elogio recebido" : "Elogios recebidos", value: team.praiseReceivedCount },
@@ -17,27 +17,23 @@ export function DepartmentHeader({ department, team }: DepartmentHeaderProps) {
   ];
 
   return (
-    <section className="overflow-hidden rounded-2xl bg-background shadow-xs ring-1 ring-foreground/5">
-      <div aria-hidden className={cn("relative h-28 overflow-hidden bg-linear-to-br sm:h-32", bannerClassName)}>
+    <section className="overflow-hidden border-b">
+      <div aria-hidden className="relative h-28 overflow-hidden bg-linear-to-br from-brand to-brand-deep sm:h-32">
         <DepartmentIcon
-          className="absolute -bottom-12 right-4 size-48 -rotate-12 text-white/20 sm:right-12"
+          className="absolute -bottom-12 right-4 size-48 -rotate-12 text-white/15 sm:right-12"
           strokeWidth={1.5}
         />
       </div>
-      <div className="flex flex-col gap-5 px-5 pb-5 sm:flex-row sm:items-end sm:justify-between sm:px-6 sm:pb-6">
+      <div className="flex flex-col gap-4 px-4 pb-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <span
-            className={cn(
-              "relative -mt-10 flex size-20 items-center justify-center rounded-2xl ring-4 ring-background",
-              badgeClassName,
-            )}
-          >
-            <DepartmentIcon aria-hidden className="size-9" strokeWidth={1.75} />
+          <span className="relative -mt-10 flex size-20 rounded-2xl bg-background ring-4 ring-background">
+            <span className={cn("flex size-full items-center justify-center rounded-2xl", badgeClassName)}>
+              <DepartmentIcon aria-hidden className="size-9" strokeWidth={1.75} />
+            </span>
           </span>
-          <p className="mt-4 text-sm text-muted-foreground">Setor</p>
-          <h1 className="text-2xl font-semibold tracking-tight font-stretch-[115%] sm:text-3xl">
+          <h2 className="mt-3 text-2xl font-semibold tracking-tight font-stretch-[115%] sm:text-3xl">
             {getDepartmentLabel(department)}
-          </h1>
+          </h2>
         </div>
         <dl className="flex gap-6 sm:gap-8">
           {stats.map((stat) => (

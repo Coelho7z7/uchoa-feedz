@@ -38,11 +38,7 @@ export function BrandStripeMark({ className }: BrandStripesProps) {
   );
 }
 
-type BrandStripesBackgroundProps = BrandStripesProps & {
-  hasEntrance?: boolean;
-};
-
-export function BrandStripes({ className, hasEntrance = true }: BrandStripesBackgroundProps) {
+export function BrandStripes({ className }: BrandStripesProps) {
   return (
     <svg
       aria-hidden
@@ -53,11 +49,8 @@ export function BrandStripes({ className, hasEntrance = true }: BrandStripesBack
       {Array.from({ length: STRIPE_COUNT }, (_, stripeIndex) => (
         <g
           key={stripeIndex}
-          className={cn(
-            hasEntrance &&
-              "animate-in fade-in slide-in-from-left-[30%] fill-mode-both duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)] [transform-box:fill-box] motion-reduce:animate-none",
-          )}
-          style={hasEntrance ? { animationDelay: `${stripeIndex * 60}ms` } : undefined}
+          className="animate-in fade-in slide-in-from-left-[30%] fill-mode-both duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)] [transform-box:fill-box] motion-reduce:animate-none"
+          style={{ animationDelay: `${stripeIndex * 60}ms` }}
         >
           <path
             d={stripePath(FIRST_STRIPE_TOP + stripeIndex * STRIPE_SPACING, BACKGROUND_STEP_X)}

@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { getCompanyToday } from "@/lib/company-calendar";
 import type { FeedAuthor } from "@/lib/feed";
 import type { BirthdayRow } from "@/lib/people";
@@ -30,7 +31,7 @@ type CelebrationRow = {
   is_today: boolean;
 };
 
-export async function getUpcomingCelebrations(): Promise<Celebration[]> {
+export const getUpcomingCelebrations = cache(async (): Promise<Celebration[]> => {
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("get_upcoming_celebrations", { days_ahead: CELEBRATION_WINDOW_IN_DAYS });
 
@@ -38,7 +39,7 @@ export async function getUpcomingCelebrations(): Promise<Celebration[]> {
     throw new Error(`Failed to load upcoming celebrations: ${error.message}`);
   }
 
-  const celebrationRows: CelebrationRow[] = data ?? [];
+  const celebrationRows = (data ?? []) as CelebrationRow[];
   return celebrationRows.map((celebrationRow) => ({
     profileId: celebrationRow.profile_id,
     fullName: celebrationRow.full_name,
@@ -49,7 +50,7 @@ export async function getUpcomingCelebrations(): Promise<Celebration[]> {
     yearsCompleted: celebrationRow.years_completed,
     isToday: celebrationRow.is_today,
   }));
-}
+});
 
 export type CelebrationCalendar = {
   year: number;

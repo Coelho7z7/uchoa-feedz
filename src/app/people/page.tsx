@@ -1,39 +1,38 @@
 import { Suspense } from "react";
 import { AppShell } from "@/components/app-shell";
 import { PeopleDirectory } from "@/components/people/people-directory";
-import { getCurrentProfile } from "@/lib/auth";
-import { getPeople } from "@/lib/people";
+import { getCurrentUserId } from "@/lib/auth";
+import { getPeople } from "@/lib/feed";
 
 export default function PeoplePage() {
   return (
     <AppShell activeHref="/people">
-      <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 sm:py-10">
-        <h1 className="text-2xl font-semibold tracking-tight font-stretch-[115%] sm:text-3xl">Pessoas</h1>
-        <p className="mt-1 text-muted-foreground">Encontre colegas e veja os elogios de cada pessoa.</p>
-        <div className="mt-6">
-          <Suspense fallback={<PeopleSkeleton />}>
-            <People />
-          </Suspense>
-        </div>
+      <main className="flex-1">
+        <Suspense fallback={<PeopleSkeleton />}>
+          <People />
+        </Suspense>
       </main>
     </AppShell>
   );
 }
 
 async function People() {
-  const [profile, people] = await Promise.all([getCurrentProfile(), getPeople()]);
-  return <PeopleDirectory people={people} currentUserId={profile.id} />;
+  const [viewerId, people] = await Promise.all([getCurrentUserId(), getPeople()]);
+  return <PeopleDirectory people={people} currentUserId={viewerId} />;
 }
 
 function PeopleSkeleton() {
   return (
-    <div className="space-y-4">
-      <div className="h-11 animate-pulse rounded-lg bg-background/70 sm:w-80" />
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {Array.from({ length: 6 }, (_, skeletonIndex) => (
-          <div key={skeletonIndex} className="h-[4.5rem] animate-pulse rounded-2xl bg-background/70" />
-        ))}
+    <div className="animate-pulse">
+      <div className="border-b p-4">
+        <div className="h-11 rounded-lg bg-muted" />
       </div>
+      {Array.from({ length: 6 }, (_, skeletonIndex) => (
+        <div key={skeletonIndex} className="flex items-center gap-3 border-b px-4 py-3">
+          <div className="size-10 rounded-full bg-muted" />
+          <div className="h-4 w-40 rounded bg-muted" />
+        </div>
+      ))}
     </div>
   );
 }
