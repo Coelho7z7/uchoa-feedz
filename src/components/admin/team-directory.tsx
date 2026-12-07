@@ -18,6 +18,7 @@ const STATUS_FILTERS = [
   { value: "pending", label: "Convite pendente", matches: (teamMember: TeamMember) => !teamMember.has_signed_in },
   { value: "admin", label: "RH", matches: (teamMember: TeamMember) => teamMember.role === "admin" },
   { value: "incomplete", label: "Dados incompletos", matches: hasMissingDetails },
+  { value: "blocked", label: "Acesso bloqueado", matches: (teamMember: TeamMember) => Boolean(teamMember.deactivated_at) },
 ] as const;
 
 type StatusFilter = (typeof STATUS_FILTERS)[number]["value"];
