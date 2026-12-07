@@ -1,12 +1,14 @@
 begin;
 \ir helpers.psql
 
-select plan(13);
+select plan(16);
 
 select pg_temp.create_person('ana') as ana \gset
 select pg_temp.create_person('bruno') as bruno \gset
 select pg_temp.create_person('carla') as carla \gset
 select pg_temp.create_person('rh', 'admin') as rh \gset
+-- Legal has nobody in the demo data, so the mood averages below only count these three people.
+update public.profiles set department = 'legal' where id in (:'ana', :'bruno', :'carla');
 
 insert into public.notifications (recipient_id, actor_id, kind) values (:'bruno', :'carla', 'comment') returning id as notification \gset
 insert into public.mood_checkins (user_id, mood) values (:'bruno', 2);
@@ -80,6 +82,11 @@ select is_empty(
   'A member only sees their own announcement confirmations'
 );
 
+select is_empty(
+  $$ select 1 from public.get_mood_summary() $$,
+  'A member cannot see the mood summary'
+);
+
 select pg_temp.sign_in_as(:'rh');
 
 select is_empty(
@@ -91,6 +98,21 @@ select is(
   (select count(*) from public.announcement_reads where post_id = :'announcement'),
   2::bigint,
   'HR sees who confirmed each announcement'
+);
+
+select is_empty(
+  $$ select 1 from public.get_mood_summary() where department = 'legal' $$,
+  'HR does not see the average of a department with fewer than 3 people, who could be told apart'
+);
+
+select pg_temp.sign_out();
+insert into public.mood_checkins (user_id, mood) values (:'carla', 3);
+select pg_temp.sign_in_as(:'rh');
+
+select results_eq(
+  $$ select people_count::integer, average_mood from public.get_mood_summary() where department = 'legal' $$,
+  $$ values (3, 3.0) $$,
+  'HR sees the average once the department has 3 people'
 );
 
 select * from finish();
