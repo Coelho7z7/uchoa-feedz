@@ -60,6 +60,10 @@ const PRIVACY_SECTIONS: PrivacySection[] = [
     ],
   },
   {
+    title: "Por quanto tempo os dados ficam",
+    items: ["Notificações que você já leu são apagadas depois de 90 dias. As que você ainda não leu continuam lá."],
+  },
+  {
     title: "Seus direitos",
     items: [
       "Pela Lei Geral de Proteção de Dados (LGPD), você pode pedir para ver, corrigir ou apagar os seus dados. Para isso, fale com o RH.",
