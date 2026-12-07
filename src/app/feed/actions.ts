@@ -8,6 +8,7 @@ import { findMentions, MAXIMUM_MENTIONS, type MentionablePerson } from "@/lib/me
 import { MAXIMUM_POLL_OPTION_LENGTH, MAXIMUM_POLL_OPTIONS, MINIMUM_POLL_OPTIONS } from "@/lib/polls";
 import { POST_IMAGES_BUCKET } from "@/lib/post-images";
 import { isPraiseValue } from "@/lib/praise";
+import { isRateLimitError, RATE_LIMIT_MESSAGE } from "@/lib/rate-limit";
 import { isReactionKind } from "@/lib/reactions";
 import { createClient } from "@/lib/supabase/server";
 import { toVisibleText, trimToVisibleText } from "@/lib/visible-text";
@@ -142,6 +143,10 @@ export async function createPost(
     return { errorMessage: "Só o RH pode publicar comunicados." };
   }
 
+  if (isRateLimitError(error)) {
+    return { errorMessage: RATE_LIMIT_MESSAGE };
+  }
+
   if (error) {
     console.error("Failed to create post", error);
     return { errorMessage: "Não foi possível publicar agora. Tente novamente." };
@@ -178,6 +183,10 @@ export async function createPoll(rawQuestion: string, rawOptionLabels: string[])
 
   const supabase = await createClient();
   const { error } = await supabase.rpc("create_poll", { question, option_labels: optionLabels });
+
+  if (isRateLimitError(error)) {
+    return { errorMessage: RATE_LIMIT_MESSAGE };
+  }
 
   if (error) {
     console.error("Failed to create poll", error);
@@ -217,6 +226,10 @@ export async function castPollVote(postId: string, optionId: string | null): Pro
     const { error: castError } = await supabase.from("poll_votes").insert({ post_id: postId, option_id: optionId });
     if (castError?.code === FOREIGN_KEY_VIOLATION_ERROR_CODE) {
       return reportDeletedPost();
+    }
+
+    if (isRateLimitError(castError)) {
+      return { errorMessage: RATE_LIMIT_MESSAGE };
     }
 
     // A duplicate means another click already saved a vote, which the next refresh will show.
@@ -302,6 +315,10 @@ export async function toggleReaction(postId: string, kind: string, shouldReact: 
     return reportDeletedPost();
   }
 
+  if (isRateLimitError(error)) {
+    return { errorMessage: RATE_LIMIT_MESSAGE };
+  }
+
   if (error && !isDuplicateReaction) {
     console.error("Failed to update reaction", { postId, kind }, error);
     return { errorMessage: "Não foi possível registrar sua reação. Tente novamente." };
@@ -352,6 +369,10 @@ export async function addComment(postId: string, rawBody: string): Promise<PostA
 
   if (error?.code === FOREIGN_KEY_VIOLATION_ERROR_CODE) {
     return reportDeletedPost();
+  }
+
+  if (isRateLimitError(error)) {
+    return { errorMessage: RATE_LIMIT_MESSAGE };
   }
 
   if (error) {

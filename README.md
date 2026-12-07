@@ -78,6 +78,7 @@ As regras de acesso ficam no banco, com Row Level Security do Postgres em todas 
 - **Humor:** o RH vê apenas médias, e um grupo com menos de 3 pessoas não mostra resultado. A janela de tempo é fixa no servidor, para que ninguém isole a resposta de uma pessoa comparando períodos.
 - **Nomes:** ninguém pode escolher um nome igual ao de um colega, nem usar letras parecidas de outros alfabetos ou caracteres invisíveis para se passar por outra pessoa.
 - **Menções:** só é notificado quem foi de fato citado no texto.
+- **Limite de frequência:** por minuto, cada pessoa pode criar até 5 publicações, 20 comentários, 60 reações, 30 votos, 5 feedbacks e 20 respostas. Acima disso, o banco recusa, mesmo que alguém use a API direto por um script.
 
 Essas regras têm testes automatizados em SQL (pgTAP), em `supabase/tests/database/`.
 
@@ -167,6 +168,14 @@ npx supabase test db
 Cada arquivo roda numa transação desfeita no final, então os dados do banco local não mudam.
 
 Depois de criar uma migration, rode `npm run db:types` e faça commit de `src/lib/supabase/database.types.ts`. É esse arquivo que faz o TypeScript reclamar quando o código usa uma tabela ou coluna que não existe. O CI falha se ele estiver desatualizado.
+
+Os testes de ponta a ponta, em `e2e/`, abrem o app num navegador de verdade e fazem o que uma pessoa faria: entrar, publicar, comentar, reagir, excluir e mandar feedback. Eles também usam o Supabase local, entram com a conta de RH local e sobem um build de produção na porta 3100:
+
+```bash
+npx supabase start
+npx playwright install chromium   # só na primeira vez
+npm run test:e2e
+```
 
 <details>
 <summary><strong>Configuração do Supabase</strong></summary>
