@@ -64,6 +64,7 @@ const PRIVACY_SECTIONS: PrivacySection[] = [
     items: [
       "Pela Lei Geral de Proteção de Dados (LGPD), você pode pedir para ver, corrigir ou apagar os seus dados. Para isso, fale com o RH.",
       "Sua foto você mesmo troca no seu perfil. Nome, cargo, setor e datas, o RH corrige.",
+      "Quando alguém sai da empresa, o RH bloqueia o acesso. O que a pessoa publicou continua no mural, a não ser que ela peça ao RH para apagar.",
     ],
   },
 ];
