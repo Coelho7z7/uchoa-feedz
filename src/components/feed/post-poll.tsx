@@ -86,7 +86,7 @@ export function PostPoll({ postId, poll }: PostPollProps) {
           <button
             type="button"
             onClick={() => vote(null)}
-            className="rounded-sm text-primary underline-offset-4 outline-none hover:underline focus-visible:underline"
+            className="relative pointer-coarse:after:absolute pointer-coarse:after:-inset-3.5 rounded-sm text-primary underline-offset-4 outline-none hover:underline focus-visible:underline"
           >
             Retirar voto
           </button>

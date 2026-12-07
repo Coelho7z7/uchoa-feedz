@@ -1,19 +1,16 @@
 import { Suspense } from "react";
 import { AppShell } from "@/components/app-shell";
 import { CelebrationCalendarGrid, MonthCelebrationList } from "@/components/celebrations/celebration-calendar";
+import { getCurrentUserId } from "@/lib/auth";
 import { getCelebrationCalendar } from "@/lib/celebrations";
 
 export default function CelebrationsPage({ searchParams }: PageProps<"/celebrations">) {
   return (
     <AppShell activeHref="/celebrations">
-      <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 sm:py-10">
-        <h1 className="text-2xl font-semibold tracking-tight font-stretch-[115%] sm:text-3xl">Comemorações</h1>
-        <p className="mt-1 text-muted-foreground">Aniversários e tempo de casa de toda a equipe, mês a mês.</p>
-        <div className="mt-6">
-          <Suspense fallback={<CalendarSkeleton />}>
-            <CelebrationCalendarContent searchParams={searchParams} />
-          </Suspense>
-        </div>
+      <main className="flex-1">
+        <Suspense fallback={<CalendarSkeleton />}>
+          <CelebrationCalendarContent searchParams={searchParams} />
+        </Suspense>
       </main>
     </AppShell>
   );
@@ -21,21 +18,32 @@ export default function CelebrationsPage({ searchParams }: PageProps<"/celebrati
 
 async function CelebrationCalendarContent({ searchParams }: Pick<PageProps<"/celebrations">, "searchParams">) {
   const { month } = await searchParams;
-  const calendar = await getCelebrationCalendar(typeof month === "string" ? month : undefined);
+  const [viewerId, calendar] = await Promise.all([
+    getCurrentUserId(),
+    getCelebrationCalendar(typeof month === "string" ? month : undefined),
+  ]);
 
   return (
-    <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-6">
+    <>
       <CelebrationCalendarGrid calendar={calendar} />
-      <MonthCelebrationList calendar={calendar} />
-    </div>
+      <MonthCelebrationList calendar={calendar} viewerId={viewerId} />
+    </>
   );
 }
 
 function CalendarSkeleton() {
   return (
-    <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-6">
-      <div className="h-[34rem] animate-pulse rounded-2xl bg-background/70" />
-      <div className="h-48 animate-pulse rounded-2xl bg-background/70" />
+    <div className="animate-pulse">
+      <div className="border-b px-4 py-3">
+        <div className="h-10 w-48 rounded-lg bg-muted" />
+        <div className="mt-2 h-72 rounded-xl bg-muted sm:h-[27rem]" />
+      </div>
+      {Array.from({ length: 4 }, (_, skeletonIndex) => (
+        <div key={skeletonIndex} className="flex items-center gap-3 border-b px-4 py-3">
+          <div className="size-10 rounded-full bg-muted" />
+          <div className="h-4 w-48 rounded bg-muted" />
+        </div>
+      ))}
     </div>
   );
 }

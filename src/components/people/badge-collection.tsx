@@ -48,7 +48,7 @@ const MEDAL_CLASS_NAMES: Record<BadgeCategory, string> = {
   generosity: "from-pink-400 to-rose-600 text-white",
   participation: "from-sky-400 to-sky-700 text-white",
   tenure: "from-emerald-400 to-emerald-700 text-white",
-  value: "from-[#4a8ad8] to-[#173f75] text-white",
+  value: "from-brand to-brand-deep text-white",
 };
 
 type BadgeCollectionProps = {
@@ -66,15 +66,13 @@ export function BadgeCollection({ title, badges, emptyMessage }: BadgeCollection
   const remainingBadges = lockedBadges.slice(MAXIMUM_NEXT_BADGES);
 
   return (
-    <section aria-labelledby="badges-title" className="rounded-2xl bg-background p-4 shadow-xs ring-1 ring-foreground/5 sm:p-5">
-      <div className="flex items-baseline justify-between gap-3">
-        <h2 id="badges-title" className="text-lg font-semibold tracking-tight">
-          {title}
-        </h2>
-        <p className="text-sm text-muted-foreground tabular-nums">
-          {earnedBadges.length} de {badges.length}
-        </p>
-      </div>
+    <section aria-labelledby="badges-title">
+      <h2 id="badges-title" className="sr-only">
+        {title}
+      </h2>
+      <p className="text-sm text-muted-foreground tabular-nums">
+        {earnedBadges.length} de {badges.length} conquistadas
+      </p>
 
       {earnedBadges.length === 0 ? (
         <p className="mt-3 text-sm text-muted-foreground">{emptyMessage}</p>
@@ -141,8 +139,8 @@ function LockedBadgeRow({ badge }: { badge: Badge }) {
         <BadgeIcon className="size-4" />
       </span>
       <div className="min-w-0 flex-1">
-        <p className="truncate text-sm font-medium">{badge.name}</p>
-        <p className="truncate text-xs text-muted-foreground">{badge.description}</p>
+        <p className="line-clamp-2 text-sm font-medium">{badge.name}</p>
+        <p className="line-clamp-2 text-xs text-muted-foreground">{badge.description}</p>
       </div>
       <div className="flex shrink-0 items-center gap-2">
         <div

@@ -7,7 +7,7 @@ import type { FeedAuthor, FeedPraise } from "@/lib/feed";
 import { getPraiseValueLabel } from "@/lib/praise";
 import { cn } from "@/lib/utils";
 
-const TARGET_NAME_CLASS_NAME = "truncate underline-offset-4 outline-none hover:underline focus-visible:underline";
+const TARGET_NAME_CLASS_NAME = "break-words underline-offset-4 outline-none hover:underline focus-visible:underline";
 
 type PraiseBannerProps = {
   praise: FeedPraise;
@@ -17,13 +17,13 @@ export function PraiseBanner({ praise }: PraiseBannerProps) {
   const ValueIcon = PRAISE_VALUE_ICONS[praise.value];
 
   return (
-    <div className="rounded-xl bg-linear-to-br from-[#2764af] to-[#173f75] p-4 text-white sm:p-5">
+    <div className="rounded-xl bg-linear-to-br from-brand to-brand-deep p-3.5 text-white sm:p-5">
       {praise.recipient ? (
         <PersonTarget recipient={praise.recipient} />
       ) : (
         <DepartmentTarget department={praise.department} />
       )}
-      <p className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-sm font-medium">
+      <p className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-white/15 sm:mt-4 px-3 py-1 text-sm font-medium">
         <ValueIcon className="size-4" />
         {getPraiseValueLabel(praise.value)}
       </p>
@@ -33,21 +33,25 @@ export function PraiseBanner({ praise }: PraiseBannerProps) {
 
 function PersonTarget({ recipient }: { recipient: FeedAuthor }) {
   return (
-    <div className="flex items-center gap-4">
+    <div className="flex items-center gap-3 sm:gap-4">
       <UserAvatar
         fullName={recipient.full_name}
         avatarUrl={recipient.avatar_url}
-        className="size-14 ring-2 ring-white/40 [&_[data-slot=avatar-fallback]]:bg-white [&_[data-slot=avatar-fallback]]:text-lg [&_[data-slot=avatar-fallback]]:text-[#2764af]"
+        className="size-12 ring-2 ring-white/40 sm:size-14 [&_[data-slot=avatar-fallback]]:text-lg"
       />
       <div className="min-w-0 flex-1">
         <p className="text-sm text-white/70">Elogio para</p>
-        <p className="flex min-w-0 items-center gap-2 text-xl font-semibold tracking-tight font-stretch-[110%]">
-          <Link href={`/people/${recipient.id}`} className={TARGET_NAME_CLASS_NAME}>
+        <p className="text-lg font-semibold tracking-tight font-stretch-[110%] sm:text-xl">
+          <Link href={`/people/${recipient.id}`} prefetch={false} className={TARGET_NAME_CLASS_NAME}>
             {recipient.full_name}
           </Link>
-          <DepartmentBadge department={recipient.department} isLinked className="font-stretch-normal tracking-normal" />
+          <DepartmentBadge
+            department={recipient.department}
+            isLinked
+            className="ml-2 align-middle font-stretch-normal tracking-normal"
+          />
         </p>
-        {recipient.job_title && <p className="truncate text-sm text-white/70">{recipient.job_title}</p>}
+        {recipient.job_title && <p className="line-clamp-2 text-sm text-white/70">{recipient.job_title}</p>}
       </div>
     </div>
   );

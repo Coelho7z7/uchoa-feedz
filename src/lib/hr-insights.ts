@@ -55,7 +55,7 @@ export async function getHrInsights(weekCount: number): Promise<HrInsights> {
     throw new Error(`Failed to load the HR insights for ${weekCount} weeks: ${error.message}`);
   }
 
-  const insights: HrInsightsResult = data;
+  const insights = data as HrInsightsResult;
   return {
     weeks: insights.weeks.map((week) => ({
       weekStart: week.week_start,

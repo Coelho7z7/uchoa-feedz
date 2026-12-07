@@ -1,12 +1,21 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { MAXIMUM_NAME_LENGTH } from "@/lib/auth";
+import {
+  cleanFullName,
+  hasCompletedWelcome,
+  INVALID_NAME_MESSAGE,
+  isValidFullName,
+  MAXIMUM_NAME_LENGTH,
+  TAKEN_NAME_MESSAGE,
+} from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 
 export type FormState = { errorMessage: string } | null;
 
 const MINIMUM_PASSWORD_LENGTH = 8;
+const UNIQUE_VIOLATION_ERROR_CODE = "23505";
+const CHECK_VIOLATION_ERROR_CODE = "23514";
 
 export async function signIn(_previousState: FormState, formData: FormData): Promise<FormState> {
   const email = String(formData.get("email") ?? "").trim();
@@ -32,7 +41,7 @@ export async function signIn(_previousState: FormState, formData: FormData): Pro
 }
 
 export async function completeWelcome(_previousState: FormState, formData: FormData): Promise<FormState> {
-  const fullName = String(formData.get("fullName") ?? "").trim();
+  const fullName = cleanFullName(String(formData.get("fullName") ?? ""));
   const password = String(formData.get("password") ?? "");
 
   if (!fullName) {
@@ -41,6 +50,10 @@ export async function completeWelcome(_previousState: FormState, formData: FormD
 
   if (fullName.length > MAXIMUM_NAME_LENGTH) {
     return { errorMessage: `O nome pode ter no máximo ${MAXIMUM_NAME_LENGTH} caracteres.` };
+  }
+
+  if (!isValidFullName(fullName)) {
+    return { errorMessage: INVALID_NAME_MESSAGE };
   }
 
   if (password.length < MINIMUM_PASSWORD_LENGTH) {
@@ -55,11 +68,8 @@ export async function completeWelcome(_previousState: FormState, formData: FormD
     redirect("/login");
   }
 
-  const { error: passwordError } = await supabase.auth.updateUser({ password });
-
-  if (passwordError) {
-    console.error("Failed to set password", passwordError);
-    return { errorMessage: "Não foi possível salvar sua senha. Tente novamente." };
+  if (await hasCompletedWelcome()) {
+    redirect("/");
   }
 
   const { error: profileError } = await supabase
@@ -67,9 +77,37 @@ export async function completeWelcome(_previousState: FormState, formData: FormD
     .update({ full_name: fullName })
     .eq("id", userId);
 
+  if (profileError?.code === UNIQUE_VIOLATION_ERROR_CODE) {
+    return { errorMessage: TAKEN_NAME_MESSAGE };
+  }
+
+  if (profileError?.code === CHECK_VIOLATION_ERROR_CODE) {
+    return { errorMessage: INVALID_NAME_MESSAGE };
+  }
+
   if (profileError) {
     console.error("Failed to save profile name", profileError);
-    return { errorMessage: "Sua senha foi salva, mas não conseguimos salvar seu nome. Tente novamente." };
+    return { errorMessage: "Não foi possível salvar seu nome. Tente novamente." };
+  }
+
+  const { error: passwordError } = await supabase.auth.updateUser({ password });
+
+  if (passwordError?.code === "same_password") {
+    return { errorMessage: "Escolha uma senha diferente da atual." };
+  }
+
+  if (passwordError?.code === "weak_password") {
+    return { errorMessage: "Essa senha é fácil de adivinhar. Escolha outra." };
+  }
+
+  if (passwordError) {
+    console.error("Failed to set password", passwordError);
+    return { errorMessage: "Não foi possível salvar sua senha. Tente novamente." };
+  }
+
+  const { error: welcomeError } = await supabase.rpc("complete_welcome");
+  if (welcomeError) {
+    console.error(`Failed to mark the welcome of user ${userId} as completed`, welcomeError);
   }
 
   redirect("/");

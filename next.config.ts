@@ -1,7 +1,21 @@
 import type { NextConfig } from "next";
 
+// The Content-Security-Policy is set per request in src/proxy.ts, since it carries a new nonce each time.
+const securityHeaders = [
+  // Keeps other sites from embedding the app in a frame to trick people into clicking (clickjacking).
+  { key: "X-Frame-Options", value: "DENY" },
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=(), usb=()" },
+  { key: "Strict-Transport-Security", value: "max-age=31536000" },
+];
+
 const nextConfig: NextConfig = {
   /* config options here */
+  poweredByHeader: false,
+  async headers() {
+    return [{ source: "/:path*", headers: securityHeaders }];
+  },
   devIndicators: {
     position: "bottom-right",
   },

@@ -14,20 +14,17 @@ function sumWeeks(insights: HrInsights, countWeek: (week: HrInsights["weeks"][nu
 type HrInsightsSectionProps = {
   insights: HrInsights;
   weekCount: number;
-  signedInPeopleCount: number;
+  teamSize: number;
 };
 
-export function HrInsightsSection({ insights, weekCount, signedInPeopleCount }: HrInsightsSectionProps) {
+export function HrInsightsSection({ insights, weekCount, teamSize }: HrInsightsSectionProps) {
   const periodLabel = INSIGHT_PERIODS.find((period) => period.weekCount === weekCount)?.label ?? `${weekCount} semanas`;
   const praiseCount = sumWeeks(insights, (week) => week.praiseCount);
   const statTiles = [
     {
       label: "Pessoas ativas",
       value: String(insights.activePeopleCount),
-      caption:
-        signedInPeopleCount > 0
-          ? `${percentFormatter.format(insights.activePeopleCount / signedInPeopleCount)} de quem já entrou (${signedInPeopleCount})`
-          : "Ninguém entrou ainda",
+      caption: `${percentFormatter.format(insights.activePeopleCount / teamSize)} da equipe (${teamSize} pessoas)`,
     },
     { label: "Elogios", value: String(praiseCount), caption: "Para pessoas e setores" },
     {
@@ -55,6 +52,7 @@ export function HrInsightsSection({ insights, weekCount, signedInPeopleCount }: 
         </div>
         <LinkTabs
           label="Período das análises"
+          variant="pills"
           tabs={INSIGHT_PERIODS.map((period) => ({
             href: period.weekCount === DEFAULT_INSIGHT_WEEK_COUNT ? "/admin" : `/admin?weeks=${period.weekCount}`,
             label: period.label,
@@ -63,9 +61,9 @@ export function HrInsightsSection({ insights, weekCount, signedInPeopleCount }: 
         />
       </div>
 
-      <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <dl className="stagger-in grid grid-cols-2 gap-3 lg:grid-cols-4">
         {statTiles.map((statTile) => (
-          <div key={statTile.label} className="rounded-2xl bg-background p-4 shadow-xs ring-1 ring-foreground/5">
+          <div key={statTile.label} className="rounded-2xl bg-background p-4 shadow-xs ring-1 ring-border">
             <dt className="text-sm text-muted-foreground">{statTile.label}</dt>
             <dd className="mt-1 text-3xl font-semibold tracking-tight">{statTile.value}</dd>
             <dd className="mt-1 text-xs text-muted-foreground">{statTile.caption}</dd>

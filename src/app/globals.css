@@ -36,6 +36,8 @@
   --color-secondary: var(--secondary);
   --color-primary-foreground: var(--primary-foreground);
   --color-primary: var(--primary);
+  --color-brand: var(--brand);
+  --color-brand-deep: var(--brand-deep);
   --color-popover-foreground: var(--popover-foreground);
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
@@ -50,24 +52,26 @@
 }
 
 :root {
-  --canvas: #eef2f7;
+  --canvas: oklch(0.958 0.009 255.5);
   --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
+  --foreground: oklch(0.19 0.028 262);
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
+  --card-foreground: oklch(0.19 0.028 262);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
+  --popover-foreground: oklch(0.19 0.028 262);
   --primary: oklch(0.504 0.135 255.5);
   --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
+  --brand: oklch(0.504 0.135 255.5);
+  --brand-deep: oklch(0.37 0.1 257);
+  --secondary: oklch(0.965 0.008 255.5);
+  --secondary-foreground: oklch(0.25 0.03 262);
+  --muted: oklch(0.965 0.008 255.5);
+  --muted-foreground: oklch(0.52 0.025 258);
   --accent: oklch(0.965 0.018 255.5);
   --accent-foreground: oklch(0.38 0.11 255.5);
   --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
+  --border: oklch(0.915 0.012 255.5);
+  --input: oklch(0.9 0.014 255.5);
   --ring: oklch(0.504 0.135 255.5);
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
@@ -86,25 +90,27 @@
 }
 
 .dark {
-  --canvas: oklch(0.17 0.02 255.5);
-  --background: oklch(0.215 0.022 255.5);
-  --foreground: oklch(0.96 0.005 255.5);
-  --card: oklch(0.215 0.022 255.5);
-  --card-foreground: oklch(0.96 0.005 255.5);
-  --popover: oklch(0.245 0.024 255.5);
-  --popover-foreground: oklch(0.96 0.005 255.5);
-  --primary: oklch(0.6 0.14 255.5);
+  --canvas: oklch(0.2 0.006 255.5);
+  --background: oklch(0 0 0);
+  --foreground: oklch(0.95 0.004 255.5);
+  --card: oklch(0 0 0);
+  --card-foreground: oklch(0.95 0.004 255.5);
+  --popover: oklch(0.16 0.006 255.5);
+  --popover-foreground: oklch(0.95 0.004 255.5);
+  --primary: oklch(0.556 0.14 255.5);
   --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.28 0.022 255.5);
-  --secondary-foreground: oklch(0.96 0.005 255.5);
-  --muted: oklch(0.28 0.022 255.5);
-  --muted-foreground: oklch(0.72 0.015 255.5);
-  --accent: oklch(0.3 0.045 255.5);
+  --brand: oklch(0.47 0.13 255.5);
+  --brand-deep: oklch(0.28 0.08 258);
+  --secondary: oklch(0.2 0.006 255.5);
+  --secondary-foreground: oklch(0.95 0.004 255.5);
+  --muted: oklch(0.2 0.006 255.5);
+  --muted-foreground: oklch(0.64 0.012 255.5);
+  --accent: oklch(0.24 0.04 255.5);
   --accent-foreground: oklch(0.92 0.03 255.5);
   --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.6 0.14 255.5);
+  --border: oklch(0.29 0.008 255.5);
+  --input: oklch(0.32 0.008 255.5);
+  --ring: oklch(0.556 0.14 255.5);
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);
@@ -123,12 +129,17 @@
 @layer base {
   * {
     @apply border-border outline-ring/50;
+    scrollbar-width: thin;
   }
   body {
     @apply bg-background text-foreground;
   }
   html {
     @apply font-sans;
+    scrollbar-color: color-mix(in oklch, var(--foreground) 22%, transparent) transparent;
+  }
+  ::selection {
+    @apply bg-primary/20;
   }
 }
 
@@ -138,7 +149,48 @@
   }
 }
 
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+/* Only the first eight children wait their turn, so long lists never keep content hidden. */
+@utility stagger-in {
+  @media (prefers-reduced-motion: no-preference) {
+    & > * {
+      animation: rise-in 450ms cubic-bezier(0.23, 1, 0.32, 1);
+      animation-fill-mode: backwards;
+    }
+    & > :nth-child(2) {
+      animation-delay: 50ms;
+    }
+    & > :nth-child(3) {
+      animation-delay: 100ms;
+    }
+    & > :nth-child(4) {
+      animation-delay: 150ms;
+    }
+    & > :nth-child(5) {
+      animation-delay: 200ms;
+    }
+    & > :nth-child(6) {
+      animation-delay: 250ms;
+    }
+    & > :nth-child(7) {
+      animation-delay: 300ms;
+    }
+    & > :nth-child(8) {
+      animation-delay: 350ms;
+    }
+  }
+}
+
 @theme {
+  --shadow-xs: 0 1px 2px 0 oklch(0.25 0.05 260 / 0.06), 0 1px 1px -1px oklch(0.25 0.05 260 / 0.04);
+  --shadow-md: 0 10px 24px -8px oklch(0.25 0.06 260 / 0.16), 0 2px 6px -2px oklch(0.25 0.06 260 / 0.08);
+
   --animate-stripe-drift: stripe-drift 9s ease-in-out infinite alternate;
 
   @keyframes stripe-drift {

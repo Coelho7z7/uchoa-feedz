@@ -3,6 +3,8 @@ import { RemindReadersButton } from "@/components/feed/remind-readers-button";
 import { RelativeTime } from "@/components/relative-time";
 import { UserAvatar } from "@/components/user-avatar";
 import type { AnnouncementReaders } from "@/lib/announcement-reads";
+import type { TeamMember } from "@/lib/team";
+import { hasVisibleText } from "@/lib/visible-text";
 
 type AnnouncementReadersPanelProps = {
   postId: string;
@@ -17,7 +19,7 @@ export function AnnouncementReadersPanel({ postId, readers }: AnnouncementReader
     <section
       id="leituras"
       aria-labelledby="readers-title"
-      className="scroll-mt-24 space-y-4 rounded-2xl bg-background p-4 shadow-xs ring-1 ring-foreground/5 sm:p-5"
+      className="scroll-mt-24 space-y-4 rounded-2xl bg-background p-4 shadow-xs ring-1 ring-border sm:p-5"
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
@@ -34,17 +36,12 @@ export function AnnouncementReadersPanel({ postId, readers }: AnnouncementReader
       <div className="grid gap-4 sm:grid-cols-2">
         <ReaderList title={`Faltam (${pending.length})`} emptyMessage="Todo mundo já confirmou.">
           {pending.map((teamMember) => (
-            <ReaderItem key={teamMember.id} fullName={teamMember.full_name} avatarUrl={teamMember.avatar_url} />
+            <ReaderItem key={teamMember.id} teamMember={teamMember} />
           ))}
         </ReaderList>
         <ReaderList title={`Confirmaram (${confirmed.length})`} emptyMessage="Ninguém confirmou ainda.">
           {confirmed.map(({ teamMember, confirmedAt }) => (
-            <ReaderItem
-              key={teamMember.id}
-              fullName={teamMember.full_name}
-              avatarUrl={teamMember.avatar_url}
-              confirmedAt={confirmedAt}
-            />
+            <ReaderItem key={teamMember.id} teamMember={teamMember} confirmedAt={confirmedAt} />
           ))}
         </ReaderList>
       </div>
@@ -74,16 +71,18 @@ function ReaderList({ title, emptyMessage, children }: ReaderListProps) {
 }
 
 type ReaderItemProps = {
-  fullName: string;
-  avatarUrl: string | null;
+  teamMember: TeamMember;
   confirmedAt?: string;
 };
 
-function ReaderItem({ fullName, avatarUrl, confirmedAt }: ReaderItemProps) {
+function ReaderItem({ teamMember, confirmedAt }: ReaderItemProps) {
+  // Someone invited without a name is still someone HR has to remind, so they show up by e-mail.
+  const displayName = hasVisibleText(teamMember.full_name) ? teamMember.full_name : teamMember.email;
+
   return (
     <li className="flex items-center gap-2.5 rounded-lg px-1 py-1.5 text-sm">
-      <UserAvatar fullName={fullName} avatarUrl={avatarUrl} size="sm" />
-      <span className="min-w-0 flex-1 truncate">{fullName}</span>
+      <UserAvatar fullName={displayName} avatarUrl={teamMember.avatar_url} size="sm" />
+      <span className="min-w-0 flex-1 truncate">{displayName}</span>
       {confirmedAt && (
         <span className="shrink-0 text-xs text-muted-foreground">
           <RelativeTime isoDate={confirmedAt} />

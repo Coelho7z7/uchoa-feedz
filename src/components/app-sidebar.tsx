@@ -1,7 +1,11 @@
 import Link from "next/link";
-import { AppNavigation, type NavigationHref } from "@/components/app-navigation";
+import { Suspense } from "react";
+import { AppNavigation } from "@/components/app-navigation";
 import { BrandLogo } from "@/components/brand-logo";
-import { BrandStripes } from "@/components/brand-stripes";
+import { ComposeLink } from "@/components/compose-link";
+import type { NavigationHref } from "@/components/navigation-items";
+import { UserMenu } from "@/components/user-menu";
+import { getCurrentProfile } from "@/lib/auth";
 
 type AppSidebarProps = {
   activeHref: NavigationHref;
@@ -9,20 +13,37 @@ type AppSidebarProps = {
 
 export function AppSidebar({ activeHref }: AppSidebarProps) {
   return (
-    <div className="relative isolate flex h-full flex-col overflow-hidden">
-      <BrandStripes
-        hasEntrance={false}
-        className="absolute inset-x-0 bottom-0 -z-10 h-72 w-full opacity-30 mask-t-from-30% mask-t-to-90%"
-      />
+    <div className="flex h-full flex-col overflow-y-auto px-2 [scrollbar-width:none] lg:px-3">
       <Link
         href="/"
-        className="flex h-16 shrink-0 items-center px-5 outline-none focus-visible:ring-2 focus-visible:ring-white/60 focus-visible:ring-inset lg:max-xl:justify-center lg:max-xl:px-0"
+        className="mt-auto mb-1 flex h-12 shrink-0 items-center rounded-full px-3 outline-none hover:bg-foreground/8 focus-visible:ring-3 focus-visible:ring-ring/50 max-lg:mx-auto max-lg:justify-center"
       >
-        <BrandLogo labelClassName="lg:max-xl:sr-only" />
+        <BrandLogo className="text-lg" labelClassName="max-lg:sr-only" />
       </Link>
-      <div className="mt-2 flex-1 overflow-y-auto">
-        <AppNavigation activeHref={activeHref} />
+      <AppNavigation activeHref={activeHref} variant="sidebar" />
+      <ComposeLink
+        className="mt-3 size-12 shrink-0 shadow-md max-lg:mx-auto lg:h-11 lg:w-full lg:text-[0.9375rem]"
+        iconClassName="lg:hidden"
+        labelClassName="max-lg:sr-only"
+      />
+      <div className="mt-4 mb-auto py-3">
+        <Suspense fallback={<div className="mx-auto size-16 animate-pulse rounded-full bg-muted lg:w-full" />}>
+          <CurrentUserAccount />
+        </Suspense>
       </div>
     </div>
+  );
+}
+
+async function CurrentUserAccount() {
+  const profile = await getCurrentProfile();
+  return (
+    <UserMenu
+      variant="account"
+      profileId={profile.id}
+      fullName={profile.full_name}
+      email={profile.email}
+      avatarUrl={profile.avatar_url}
+    />
   );
 }

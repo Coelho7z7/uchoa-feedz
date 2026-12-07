@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import { DEPARTMENT_STYLES, DepartmentBadge } from "@/components/department-badge";
 import { IconInput } from "@/components/icon-input";
+import { buttonVariants } from "@/components/ui/button";
 import { UserAvatar } from "@/components/user-avatar";
 import { DEPARTMENTS, getDepartmentHref, getDepartmentLabel, type Department } from "@/lib/departments";
 import type { FeedAuthor } from "@/lib/feed";
@@ -32,73 +33,79 @@ export function PeopleDirectory({ people, currentUserId }: PeopleDirectoryProps)
   });
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="sm:w-80">
-          <IconInput
-            icon={Search}
-            type="search"
-            value={searchQuery}
-            onChange={(event) => setSearchQuery(event.target.value)}
-            placeholder="Buscar por nome ou cargo"
-            aria-label="Buscar por nome ou cargo"
-          />
+    <div>
+      <div className="space-y-3 border-b px-4 py-3">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="sm:flex-1">
+            <IconInput
+              icon={Search}
+              type="search"
+              value={searchQuery}
+              onChange={(event) => setSearchQuery(event.target.value)}
+              placeholder="Buscar por nome ou cargo"
+              aria-label="Buscar por nome ou cargo"
+            />
+          </div>
+          <div className="flex items-center gap-3 text-sm">
+            <p className="text-muted-foreground" aria-live="polite">
+              {visiblePeople.length === 1 ? "1 pessoa" : `${visiblePeople.length} pessoas`}
+            </p>
+            {selectedDepartment && (
+              <Link
+                href={getDepartmentHref(selectedDepartment)}
+                className="text-primary underline-offset-4 outline-none hover:underline focus-visible:underline"
+              >
+                Ver página de {getDepartmentLabel(selectedDepartment)}
+              </Link>
+            )}
+          </div>
         </div>
-        <div className="flex items-center gap-3 text-sm">
-          <p className="text-muted-foreground" aria-live="polite">
-            {visiblePeople.length === 1 ? "1 pessoa" : `${visiblePeople.length} pessoas`}
-          </p>
-          {selectedDepartment && (
-            <Link
-              href={getDepartmentHref(selectedDepartment)}
-              className="text-primary underline-offset-4 outline-none hover:underline focus-visible:underline"
-            >
-              Ver página de {getDepartmentLabel(selectedDepartment)}
-            </Link>
-          )}
-        </div>
+
+        {staffedDepartments.length > 0 && (
+          <div role="group" aria-label="Filtrar por setor" className="-mx-4 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none]">
+            <DepartmentFilterButton isSelected={!selectedDepartment} onClick={() => setSelectedDepartment(null)}>
+              Todos os setores
+            </DepartmentFilterButton>
+            {staffedDepartments.map(({ value, label, headcount }) => {
+              const { icon: DepartmentIcon, badgeClassName } = DEPARTMENT_STYLES[value];
+              const isSelected = selectedDepartment === value;
+              return (
+                <DepartmentFilterButton
+                  key={value}
+                  isSelected={isSelected}
+                  selectedClassName={badgeClassName}
+                  onClick={() => setSelectedDepartment(isSelected ? null : value)}
+                >
+                  <DepartmentIcon className="size-4" />
+                  {label}
+                  <span className="tabular-nums opacity-60">{headcount}</span>
+                </DepartmentFilterButton>
+              );
+            })}
+          </div>
+        )}
       </div>
 
-      {staffedDepartments.length > 0 && (
-        <div role="group" aria-label="Filtrar por setor" className="flex flex-wrap gap-2">
-          <DepartmentFilterButton isSelected={!selectedDepartment} onClick={() => setSelectedDepartment(null)}>
-            Todos os setores
-          </DepartmentFilterButton>
-          {staffedDepartments.map(({ value, label, headcount }) => {
-            const { icon: DepartmentIcon, badgeClassName } = DEPARTMENT_STYLES[value];
-            const isSelected = selectedDepartment === value;
-            return (
-              <DepartmentFilterButton
-                key={value}
-                isSelected={isSelected}
-                selectedClassName={badgeClassName}
-                onClick={() => setSelectedDepartment(isSelected ? null : value)}
-              >
-                <DepartmentIcon className="size-4" />
-                {label}
-                <span className="tabular-nums opacity-60">{headcount}</span>
-              </DepartmentFilterButton>
-            );
-          })}
-        </div>
-      )}
-
       {visiblePeople.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-foreground/10 px-6 py-14 text-center">
+        <div className="px-6 py-14 text-center">
           <p className="font-semibold">Ninguém encontrado</p>
           <p className="mt-1 text-sm text-muted-foreground">Confira a grafia, busque pelo cargo ou troque o setor.</p>
         </div>
       ) : (
-        <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <ul>
           {visiblePeople.map((person) => (
-            <li key={person.id}>
+            <li
+              key={person.id}
+              className="flex items-center border-b transition-colors duration-150 hover:bg-foreground/3"
+            >
               <Link
                 href={`/people/${person.id}`}
-                className="flex items-center gap-3 rounded-2xl bg-background p-4 shadow-xs ring-1 ring-foreground/5 transition-shadow duration-150 outline-none hover:ring-primary/40 focus-visible:ring-3 focus-visible:ring-ring/50"
+                prefetch={false}
+                className="flex min-w-0 flex-1 items-center gap-3 px-4 py-3 outline-none focus-visible:bg-foreground/5"
               >
                 <UserAvatar fullName={person.full_name} avatarUrl={person.avatar_url} size="lg" />
                 <div className="min-w-0 flex-1">
-                  <p className="flex min-w-0 items-center gap-1.5 font-medium">
+                  <p className="flex min-w-0 items-center gap-1.5 font-bold">
                     <span className="truncate">{person.full_name}</span>
                     <DepartmentBadge department={person.department} />
                   </p>
@@ -110,6 +117,16 @@ export function PeopleDirectory({ people, currentUserId }: PeopleDirectoryProps)
                   </span>
                 )}
               </Link>
+              {person.id !== currentUserId && (
+                <Link
+                  href={`/?praise=${person.id}`}
+                  prefetch={false}
+                  aria-label={`Elogiar ${person.full_name}`}
+                  className={cn(buttonVariants({ variant: "outline" }), "mr-4 shrink-0 rounded-full px-3.5 font-bold")}
+                >
+                  Elogiar
+                </Link>
+              )}
             </li>
           ))}
         </ul>
@@ -132,7 +149,7 @@ function DepartmentFilterButton({ isSelected, selectedClassName, onClick, childr
       onClick={onClick}
       aria-pressed={isSelected}
       className={cn(
-        "flex h-8 items-center gap-1.5 rounded-full px-3 text-sm transition-[background-color,color,box-shadow] duration-150 outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
+        "flex h-8 shrink-0 items-center gap-1.5 rounded-full pointer-coarse:h-11 px-3 text-sm whitespace-nowrap transition-[background-color,color,box-shadow] duration-150 outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
         isSelected
           ? cn("font-medium ring-1 ring-current/20", selectedClassName ?? "bg-primary text-primary-foreground")
           : "bg-background text-muted-foreground ring-1 ring-foreground/10 hover:text-foreground",

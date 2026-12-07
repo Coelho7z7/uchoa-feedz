@@ -1,3 +1,4 @@
+import { cache } from "react";
 import type { Department } from "@/lib/departments";
 import type { MentionablePerson } from "@/lib/mentions";
 import { POST_IMAGES_BUCKET } from "@/lib/post-images";
@@ -5,7 +6,7 @@ import type { PraiseValue } from "@/lib/praise";
 import { createClient } from "@/lib/supabase/server";
 import { REACTIONS, type ReactionKind, type ReactionSummary } from "@/lib/reactions";
 
-export const FEED_PAGE_SIZE = 30;
+export const FEED_PAGE_SIZE = 15;
 const MAXIMUM_FEED_SIZE = 300;
 // Posts and comments this fresh arrived while the page was open, so they animate in.
 const RECENT_ITEM_WINDOW_IN_MILLISECONDS = 15_000;
@@ -126,13 +127,22 @@ export function parseFeedSize(requestedSize: string | string[] | undefined) {
   return Math.min(Math.ceil(size / FEED_PAGE_SIZE) * FEED_PAGE_SIZE, MAXIMUM_FEED_SIZE);
 }
 
-// "%" and "_" are wildcards in ilike, so searching for "50%" must match that literal text.
-function escapeLikePattern(text: string) {
-  return text.replace(/[\\%_]/g, (character) => `\\${character}`);
+// PostgREST turns "*" into a wildcard in ilike with no way to escape it, so the search is a regular expression
+// with every special character escaped, and "conc*laje" or "50%" match only that literal text.
+export function escapeRegexPattern(text: string) {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
-export function canLoadMorePosts(feedSize: number, loadedPostCount: number) {
-  return loadedPostCount === feedSize && feedSize < MAXIMUM_FEED_SIZE;
+// One post past the page is fetched only to know whether "Carregar mais" would bring anything, and is never shown.
+export function splitFeedPage<Post>(fetchedPosts: Post[], feedSize: number) {
+  return {
+    posts: fetchedPosts.slice(0, feedSize),
+    canLoadMore: fetchedPosts.length > feedSize && feedSize < MAXIMUM_FEED_SIZE,
+  };
+}
+
+export async function getFeedPage(currentUserId: string, feedSize: number, filters: Omit<FeedFilters, "limit"> = {}) {
+  return splitFeedPage(await getFeedPosts(currentUserId, { ...filters, limit: feedSize + 1 }), feedSize);
 }
 
 export async function getFeedPosts(currentUserId: string, filters: FeedFilters = {}): Promise<FeedPost[]> {
@@ -169,29 +179,25 @@ export async function getFeedPosts(currentUserId: string, filters: FeedFilters =
   }
 
   if (filters.search) {
-    postsQuery = postsQuery.ilike("body", `%${escapeLikePattern(filters.search)}%`);
+    postsQuery = postsQuery.filter("body", "imatch", escapeRegexPattern(filters.search));
   }
 
-  const { data: postRows, error } = await postsQuery
-    .order("is_pinned", { ascending: false })
-    .order("created_at", { ascending: false })
-    .order("created_at", { referencedTable: "comments", ascending: true })
-    .limit(filters.limit ?? FEED_PAGE_SIZE)
-    .overrideTypes<PostRow[], { merge: false }>();
+  const [{ data: postRows, error }, people] = await Promise.all([
+    postsQuery
+      .order("is_pinned", { ascending: false })
+      .order("created_at", { ascending: false })
+      .order("created_at", { referencedTable: "comments", ascending: true })
+      .limit(filters.limit ?? FEED_PAGE_SIZE)
+      .overrideTypes<PostRow[], { merge: false }>(),
+    getPeople(),
+  ]);
 
   if (error) {
     throw new Error(`Failed to load feed posts: ${error.message}`);
   }
 
-  const [imageUrlsByPath, mentionedPeopleById] = await Promise.all([
-    createImageUrls(postRows.flatMap((postRow) => postRow.image_path ?? [])),
-    getMentionedPeople(
-      postRows.flatMap((postRow) => [
-        ...postRow.mentioned_user_ids,
-        ...postRow.comments.flatMap((commentRow) => commentRow.mentioned_user_ids),
-      ]),
-    ),
-  ]);
+  const imageUrlsByPath = await createImageUrls(postRows.flatMap((postRow) => postRow.image_path ?? []));
+  const mentionedPeopleById = new Map(people.map(({ id, full_name }) => [id, { id, full_name }]));
   const toMentionedPeople = (mentionedUserIds: string[]) =>
     mentionedUserIds.flatMap((mentionedUserId) => mentionedPeopleById.get(mentionedUserId) ?? []);
   const recentSince = Date.now() - RECENT_ITEM_WINDOW_IN_MILLISECONDS;
@@ -280,39 +286,24 @@ async function createImageUrls(imagePaths: string[]): Promise<Map<string, string
   );
 }
 
-async function getMentionedPeople(mentionedUserIds: string[]): Promise<Map<string, MentionablePerson>> {
-  if (mentionedUserIds.length === 0) {
-    return new Map();
-  }
-
+// The composer, the side column and the feed's mentions all need everyone, so a page loads them only once.
+export const getPeople = cache(async (): Promise<FeedAuthor[]> => {
   const supabase = await createClient();
-  const { data: mentionedPeople, error } = await supabase
-    .from("profiles")
-    .select("id, full_name")
-    .in("id", [...new Set(mentionedUserIds)])
-    .overrideTypes<MentionablePerson[], { merge: false }>();
-
-  if (error) {
-    throw new Error(`Failed to load the people mentioned in the feed: ${error.message}`);
-  }
-
-  return new Map(mentionedPeople.map((mentionedPerson) => [mentionedPerson.id, mentionedPerson]));
-}
-
-export async function getColleagues(currentUserId: string): Promise<FeedAuthor[]> {
-  const supabase = await createClient();
-  const { data: colleagues, error } = await supabase
+  const { data: people, error } = await supabase
     .from("profiles")
     .select(AUTHOR_COLUMNS)
-    .neq("id", currentUserId)
     .order("full_name")
     .overrideTypes<FeedAuthor[], { merge: false }>();
 
   if (error) {
-    throw new Error(`Failed to load colleagues: ${error.message}`);
+    throw new Error(`Failed to load people: ${error.message}`);
   }
 
-  return colleagues;
+  return people;
+});
+
+export async function getColleagues(currentUserId: string): Promise<FeedAuthor[]> {
+  return (await getPeople()).filter((person) => person.id !== currentUserId);
 }
 
 function summarizeReactions(reactionRows: PostRow["post_reactions"], currentUserId: string): ReactionSummary {

@@ -1,0 +1,40 @@
+-- Included by every test file with \ir. Functions in pg_temp vanish when the test session ends,
+-- so nothing here reaches the real schema.
+
+create function pg_temp.create_person(name text, role text default 'member') returns uuid
+language plpgsql as $$
+declare
+  person_id uuid := gen_random_uuid();
+begin
+  -- The sign-in date matters: HR reminders only go to people who have signed in at least once.
+  insert into auth.users (id, email, last_sign_in_at) values (person_id, name || '@rls-test.local', now());
+  update public.profiles set role = create_person.role where id = person_id;
+  return person_id;
+end;
+$$;
+
+-- Acts like a request from the app: the API runs as "authenticated" with the person's id in the JWT.
+create function pg_temp.sign_in_as(person_id uuid) returns void
+language plpgsql as $$
+begin
+  perform set_config('request.jwt.claims', json_build_object('sub', person_id, 'role', 'authenticated')::text, true);
+  perform set_config('role', 'authenticated', true);
+end;
+$$;
+
+create function pg_temp.sign_in_as_visitor() returns void
+language plpgsql as $$
+begin
+  perform set_config('request.jwt.claims', json_build_object('role', 'anon')::text, true);
+  perform set_config('role', 'anon', true);
+end;
+$$;
+
+-- Back to the trusted SQL Editor session, used to prepare data without the app's rules.
+create function pg_temp.sign_out() returns void
+language plpgsql as $$
+begin
+  perform set_config('request.jwt.claims', '', true);
+  perform set_config('role', 'none', true);
+end;
+$$;

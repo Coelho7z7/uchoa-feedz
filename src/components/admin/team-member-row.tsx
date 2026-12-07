@@ -16,7 +16,7 @@ import { submitKeepingFields } from "@/lib/form-submit";
 import type { TeamMember } from "@/lib/team";
 
 export const SELECT_CLASS_NAME =
-  "h-10 w-full rounded-lg border border-input bg-transparent px-2.5 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 md:text-sm";
+  "h-10 w-full rounded-lg border border-input pointer-coarse:h-11 bg-transparent px-2.5 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 md:text-sm";
 
 const fullDateFormatter = new Intl.DateTimeFormat("pt-BR", { timeZone: "UTC" });
 
@@ -45,7 +45,7 @@ export function TeamMemberRow({ teamMember, isCurrentUser }: TeamMemberRowProps)
   const fieldIdPrefix = `team-member-${teamMember.id}`;
 
   return (
-    <li className="rounded-2xl bg-background p-4 shadow-xs ring-1 ring-foreground/5 sm:p-5">
+    <li className="rounded-2xl bg-background p-4 shadow-xs ring-1 ring-border sm:p-5">
       <div className="flex items-start gap-3">
         <UserAvatar fullName={teamMember.full_name} avatarUrl={teamMember.avatar_url} size="lg" />
         <div className="min-w-0 flex-1">
@@ -60,12 +60,12 @@ export function TeamMemberRow({ teamMember, isCurrentUser }: TeamMemberRowProps)
               </span>
             )}
           </div>
-          <p className="truncate text-sm text-muted-foreground">{teamMember.email}</p>
+          <p className="text-sm wrap-anywhere text-muted-foreground">{teamMember.email}</p>
         </div>
         {!isEditing && (
-          <Button variant="outline" onClick={() => setIsEditing(true)} className="shrink-0">
+          <Button variant="outline" onClick={() => setIsEditing(true)} className="shrink-0 max-sm:size-11">
             <Pencil />
-            Editar
+            <span className="max-sm:sr-only">Editar</span>
           </Button>
         )}
       </div>
@@ -81,7 +81,7 @@ export function TeamMemberRow({ teamMember, isCurrentUser }: TeamMemberRowProps)
                 defaultValue={teamMember.full_name}
                 required
                 maxLength={120}
-                className="h-10"
+                className="h-10 pointer-coarse:h-11"
               />
             </div>
             <div className="space-y-2">
@@ -91,7 +91,7 @@ export function TeamMemberRow({ teamMember, isCurrentUser }: TeamMemberRowProps)
                 name="jobTitle"
                 defaultValue={teamMember.job_title ?? ""}
                 maxLength={120}
-                className="h-10"
+                className="h-10 pointer-coarse:h-11"
               />
             </div>
             <div className="space-y-2">
@@ -117,7 +117,7 @@ export function TeamMemberRow({ teamMember, isCurrentUser }: TeamMemberRowProps)
                 name="birthDate"
                 type="date"
                 defaultValue={teamMember.birth_date ?? ""}
-                className="h-10"
+                className="h-10 pointer-coarse:h-11"
               />
             </div>
             <div className="space-y-2">
@@ -127,7 +127,7 @@ export function TeamMemberRow({ teamMember, isCurrentUser }: TeamMemberRowProps)
                 name="hireDate"
                 type="date"
                 defaultValue={teamMember.hire_date ?? ""}
-                className="h-10"
+                className="h-10 pointer-coarse:h-11"
               />
             </div>
             <div className="space-y-2">

@@ -4,7 +4,7 @@ import { CelebrationListItem } from "@/components/celebrations/celebration-list-
 import { TodayConfetti } from "@/components/celebrations/today-confetti";
 import type { Celebration } from "@/lib/celebrations";
 
-const MAXIMUM_VISIBLE_CELEBRATIONS = 8;
+export const MAXIMUM_VISIBLE_CELEBRATIONS = 8;
 
 type CelebrationsCardProps = {
   celebrations: Celebration[];
@@ -17,7 +17,7 @@ export function CelebrationsCard({ celebrations, viewerId }: CelebrationsCardPro
   return (
     <section
       aria-labelledby="celebrations-title"
-      className="rounded-2xl bg-background p-4 shadow-xs ring-1 ring-foreground/5 sm:p-5"
+      className="rounded-2xl bg-background p-4 shadow-xs ring-1 ring-border sm:p-5"
     >
       {todayCelebration && <TodayConfetti date={todayCelebration.date} />}
       <div className="flex items-center justify-between gap-3">
