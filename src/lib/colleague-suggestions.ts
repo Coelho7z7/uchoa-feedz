@@ -42,15 +42,13 @@ export async function getColleagueSuggestions(viewerId: string, hiddenPersonIds:
       .select("id")
       .gte("hire_date", newcomersSince)
       .lte("hire_date", getCompanyToday())
-      .order("hire_date", { ascending: false })
-      .overrideTypes<{ id: string }[], { merge: false }>(),
+      .order("hire_date", { ascending: false }),
     supabase
       .from("posts")
       .select("praised_user_id")
       .eq("author_id", viewerId)
       .eq("kind", "praise")
-      .gte("created_at", recentPraiseSince)
-      .overrideTypes<{ praised_user_id: string | null }[], { merge: false }>(),
+      .gte("created_at", recentPraiseSince),
   ]);
 
   if (newcomersResult.error) {
