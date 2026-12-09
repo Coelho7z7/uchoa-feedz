@@ -28,7 +28,11 @@ export async function updateSession(request: NextRequest) {
   const isSignedIn = Boolean(claimsResult?.claims.sub);
   const { pathname } = request.nextUrl;
   const isPublicPath =
-    pathname === "/login" || pathname === "/forgot-password" || pathname === "/privacy" || pathname.startsWith("/auth/");
+    pathname === "/login" ||
+    pathname === "/forgot-password" ||
+    pathname === "/privacy" ||
+    pathname === "/csp-report" ||
+    pathname.startsWith("/auth/");
 
   if (!isSignedIn && !isPublicPath) {
     return redirectPreservingCookies(request, response, "/login");
