@@ -4,9 +4,9 @@ import type { Database } from "@/lib/supabase/database";
 
 // The default address and keys of every local Supabase (`npx supabase start`). The integration tests never
 // read .env.local, which points to production.
-const LOCAL_SUPABASE_URL = "http://127.0.0.1:54321";
+export const LOCAL_SUPABASE_URL = "http://127.0.0.1:54321";
 const LOCAL_PUBLISHABLE_KEY = "sb_publishable_ACJWlzQHlZjBrEguHvfOxg_3BJgxAaH";
-const LOCAL_SECRET_KEY = "sb_secret_N7UND0UgjKTVK-Uodkm0Hg_xSvEMPvz";
+export const LOCAL_SECRET_KEY = "sb_secret_N7UND0UgjKTVK-Uodkm0Hg_xSvEMPvz";
 const TEST_PERSON_PASSWORD = "uchoa-integration";
 
 const IN_MEMORY_SESSION = { auth: { persistSession: false, autoRefreshToken: false } };
@@ -17,6 +17,7 @@ export const localAdminClient = createClient<Database>(LOCAL_SUPABASE_URL, LOCAL
 export type TestPerson = {
   id: string;
   fullName: string;
+  email: string;
   client: SupabaseClient<Database>;
 };
 
@@ -24,6 +25,9 @@ type TestPersonOptions = {
   role?: "member" | "admin";
   department?: Department;
 };
+
+const createdPeople: TestPerson[] = [];
+let signedInClient: SupabaseClient<Database> | null = null;
 
 function randomLetters(length: number) {
   return Array.from({ length }, () => String.fromCharCode(97 + Math.floor(Math.random() * 26))).join("");
@@ -45,29 +49,49 @@ export async function createTestPerson({ role = "member", department = "engineer
     throw new Error(`Could not create the test person ${email}: ${createError.message}`);
   }
 
+  const client = createClient<Database>(LOCAL_SUPABASE_URL, LOCAL_PUBLISHABLE_KEY, IN_MEMORY_SESSION);
+  const person: TestPerson = { id: createdUser.user.id, fullName, email, client };
+  createdPeople.push(person);
+
   const { error: profileError } = await localAdminClient
     .from("profiles")
     .update({ role, department })
-    .eq("id", createdUser.user.id);
+    .eq("id", person.id);
   if (profileError) {
     throw new Error(`Could not set the role and department of ${email}: ${profileError.message}`);
   }
 
-  const client = createClient<Database>(LOCAL_SUPABASE_URL, LOCAL_PUBLISHABLE_KEY, IN_MEMORY_SESSION);
-  const { error: signInError } = await client.auth.signInWithPassword({ email, password: TEST_PERSON_PASSWORD });
+  const { error: signInError } = await person.client.auth.signInWithPassword({ email, password: TEST_PERSON_PASSWORD });
   if (signInError) {
     throw new Error(`Could not sign in as ${email}: ${signInError.message}`);
   }
 
-  return { id: createdUser.user.id, fullName, client } satisfies TestPerson;
+  return person;
+}
+
+// The server actions run as whoever was passed here last.
+export function actAs(person: TestPerson) {
+  signedInClient = person.client;
+}
+
+export function getSignedInClient() {
+  if (!signedInClient) {
+    throw new Error("Call actAs before running a server action");
+  }
+  return signedInClient;
 }
 
 // Deleting the account deletes everything the person created, since every table cascades from profiles.
-export async function deleteTestPeople(people: TestPerson[]) {
-  for (const person of people) {
-    const { error } = await localAdminClient.auth.admin.deleteUser(person.id);
-    if (error) {
-      throw new Error(`Could not delete the test person ${person.fullName}: ${error.message}`);
-    }
+export async function deleteUser(userId: string) {
+  const { error } = await localAdminClient.auth.admin.deleteUser(userId);
+  if (error) {
+    throw new Error(`Could not delete the test user ${userId}: ${error.message}`);
   }
+}
+
+export async function deleteCreatedTestPeople() {
+  for (const person of createdPeople.splice(0)) {
+    await deleteUser(person.id);
+  }
+  signedInClient = null;
 }

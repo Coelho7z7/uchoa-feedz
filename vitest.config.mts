@@ -18,7 +18,7 @@ export default defineConfig({
       // These run the server actions against the local Supabase (`npx supabase start`).
       {
         extends: true,
-        test: { name: "integration", include: [INTEGRATION_TESTS] },
+        test: { name: "integration", include: [INTEGRATION_TESTS], setupFiles: ["src/test/integration-setup.ts"] },
       },
     ],
   },
