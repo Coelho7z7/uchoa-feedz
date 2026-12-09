@@ -1,7 +1,7 @@
 begin;
 \ir helpers.psql
 
-select plan(15);
+select plan(17);
 
 select pg_temp.create_person('ana') as ana \gset
 select pg_temp.create_person('bruno') as bruno \gset
@@ -54,6 +54,13 @@ select throws_ok(
   'A member cannot praise their own department'
 );
 
+select throws_ok(
+  format($$ insert into public.posts (body, kind, praise_value, praised_user_id)
+     values ('Eu mereço', 'praise', 'attitude', %L) $$, :'ana'),
+  '23514', null,
+  'A member cannot praise themselves'
+);
+
 insert into public.posts (body, created_at) values ('Do futuro', '2099-01-01');
 select is(
   (select created_at from public.posts where body = 'Do futuro'),
@@ -80,6 +87,17 @@ select is(
 select lives_ok(
   $$ update public.posts set body = 'Bom dia, equipe! (editado)' where body = 'Bom dia, equipe!' $$,
   'A member can edit their own post'
+);
+
+insert into public.posts (body, kind, praise_value, praised_user_id)
+  values ('Obrigada pela ajuda na obra!', 'praise', 'teamwork', :'bruno');
+
+select pg_temp.sign_in_as(:'bruno');
+
+select is(
+  (select count(*)::integer from public.notifications where kind = 'praise' and actor_id = :'ana'),
+  1,
+  'The praised person is notified'
 );
 
 select pg_temp.sign_in_as(:'rh');
