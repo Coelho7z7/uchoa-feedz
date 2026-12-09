@@ -43,6 +43,9 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
+# claude code agents work in their own git worktrees
+/.claude/worktrees/
+
 # cloudflare
 .open-next
 .wrangler
