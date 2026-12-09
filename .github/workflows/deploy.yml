@@ -51,7 +51,7 @@ jobs:
       - run: npm ci
       # The new code may read tables or columns that only exist after its migrations.
       - name: Apply database migrations
-        run: npx --yes supabase@3.4.0 db push --remote="$SUPABASE_DB_URL" --yes
+        run: npx supabase db push --remote="$SUPABASE_DB_URL" --yes
       - run: npm run deploy
       - name: Check that production answers
         run: |
