@@ -1,7 +1,7 @@
 begin;
 \ir helpers.psql
 
-select plan(11);
+select plan(12);
 
 select pg_temp.create_person('ana') as ana \gset
 select pg_temp.create_person('bruno') as bruno \gset
@@ -15,12 +15,12 @@ insert into public.mood_checkins (user_id, mood) values (:'ana', 3);
 
 select pg_temp.sign_in_as_visitor();
 
-select is_empty($$ select 1 from public.posts $$, 'A visitor who is not signed in sees no posts');
-select is_empty($$ select 1 from public.comments $$, 'A visitor sees no comments');
-select is_empty($$ select 1 from public.post_reactions $$, 'A visitor sees no reactions');
-select is_empty($$ select 1 from public.feedbacks $$, 'A visitor sees no feedback');
-select is_empty($$ select 1 from public.notifications $$, 'A visitor sees no notifications');
-select is_empty($$ select 1 from public.mood_checkins $$, 'A visitor sees no moods');
+select throws_ok($$ select 1 from public.posts $$, '42501', null, 'A visitor who is not signed in cannot read posts');
+select throws_ok($$ select 1 from public.comments $$, '42501', null, 'A visitor cannot read comments');
+select throws_ok($$ select 1 from public.post_reactions $$, '42501', null, 'A visitor cannot read reactions');
+select throws_ok($$ select 1 from public.feedbacks $$, '42501', null, 'A visitor cannot read feedback');
+select throws_ok($$ select 1 from public.notifications $$, '42501', null, 'A visitor cannot read notifications');
+select throws_ok($$ select 1 from public.mood_checkins $$, '42501', null, 'A visitor cannot read moods');
 
 select throws_ok(
   $$ select full_name, email from public.profiles $$,
@@ -50,6 +50,14 @@ select throws_ok(
   $$ select * from public.get_upcoming_celebrations(30) $$,
   '42501', null,
   'A visitor cannot see birthdays and work anniversaries'
+);
+
+select pg_temp.sign_out();
+
+-- Realtime sends deletions without checking RLS, so only a missing grant keeps them from visitors.
+select is_empty(
+  $$ select 1 from pg_class where relnamespace = 'public'::regnamespace and relkind in ('r', 'p', 'v') and has_table_privilege('anon', oid, 'select') $$,
+  'A visitor has no access to any table, so Realtime sends them nothing'
 );
 
 select * from finish();
