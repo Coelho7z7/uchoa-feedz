@@ -57,6 +57,7 @@ const PRIVACY_SECTIONS: PrivacySection[] = [
     items: [
       "Os dados e as fotos ficam no Supabase, que guarda tudo criptografado, e o app roda no Cloudflare. A conexão é sempre segura (HTTPS).",
       "As regras de quem vê o quê ficam no próprio banco de dados, não só na tela, e têm testes automáticos. Mesmo quem tentar acessar os dados por fora do app esbarra nelas.",
+      "Quando algo dá errado, um relatório técnico do erro vai para o Sentry, para a TI conseguir corrigir. Ele leva a mensagem do erro e a página em que aconteceu, mas não o que é enviado nos formulários, como publicações e senhas, nem seus cookies.",
     ],
   },
   {

@@ -93,6 +93,7 @@ Essas regras têm testes automatizados em SQL (pgTAP), em `supabase/tests/databa
 | Testes | [Vitest](https://vitest.dev) e pgTAP |
 | Hospedagem | [Cloudflare Workers](https://workers.cloudflare.com), via [OpenNext](https://opennext.js.org/cloudflare) |
 | CI/CD | GitHub Actions: lint, testes, checagem de tipos, build e deploy automático |
+| Monitoramento | [Sentry](https://sentry.io): erros do servidor e do navegador |
 
 ## Estrutura
 
@@ -251,6 +252,16 @@ Em produção:
 
 - A `SUPABASE_SECRET_KEY` fica como secret do Worker: `npx wrangler secret put SUPABASE_SECRET_KEY`.
 - No Supabase, o **Site URL** precisa ser a URL de produção, senão os links dos convites apontam para o lugar errado.
+
+### Monitoramento de erros (Sentry)
+
+Os erros do servidor e do navegador vão para o [Sentry](https://sentry.io), inclusive os que o app trata e registra com `console.error`. O relatório leva a mensagem, o stack trace e a página. Não leva cookies, cabeçalhos, o corpo das requisições (onde estão as publicações e as senhas) nem quem estava conectado (`src/lib/sentry.ts`). Sem as configurações abaixo, o Sentry fica desligado e o app funciona igual.
+
+1. Crie um projeto **Next.js** no Sentry e copie o DSN, em *Project Settings → Client Keys (DSN)*.
+2. Em *Project Settings → Security & Privacy*, ligue **Prevent Storing of IP Addresses**.
+3. No servidor: `npx wrangler secret put SENTRY_DSN`, com o DSN.
+4. No navegador: a **variável** `NEXT_PUBLIC_SENTRY_DSN` no GitHub, com o mesmo DSN. Ela entra no bundle no build.
+5. Opcional, para o stack trace do navegador mostrar o código original: o **secret** `SENTRY_AUTH_TOKEN` (em *Settings → Auth Tokens*) e as **variáveis** `SENTRY_ORG` e `SENTRY_PROJECT`. Os source maps vão para o Sentry e são apagados do build, então o navegador nunca baixa o código original.
 
 </details>
 
