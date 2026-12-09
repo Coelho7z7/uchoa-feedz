@@ -3,7 +3,7 @@ import { getTeamMembers, type TeamMember } from "@/lib/team";
 
 export type AnnouncementReaders = {
   confirmed: { teamMember: TeamMember; confirmedAt: string }[];
-  // People who have signed in, aren't the author and haven't confirmed yet.
+  // People who have signed in, still have access, aren't the author and haven't confirmed yet.
   pending: TeamMember[];
 };
 
@@ -15,8 +15,7 @@ export async function getAnnouncementReaders(postId: string, authorId: string): 
       .from("announcement_reads")
       .select("user_id, confirmed_at")
       .eq("post_id", postId)
-      .order("confirmed_at", { ascending: false })
-      .overrideTypes<{ user_id: string; confirmed_at: string }[], { merge: false }>(),
+      .order("confirmed_at", { ascending: false }),
   ]);
 
   if (readsResult.error) {
@@ -32,7 +31,11 @@ export async function getAnnouncementReaders(postId: string, authorId: string): 
       return teamMember ? [{ teamMember, confirmedAt: readRow.confirmed_at }] : [];
     }),
     pending: teamMembers.filter(
-      (teamMember) => teamMember.has_signed_in && teamMember.id !== authorId && !confirmedUserIds.has(teamMember.id),
+      (teamMember) =>
+        teamMember.has_signed_in &&
+        !teamMember.deactivated_at &&
+        teamMember.id !== authorId &&
+        !confirmedUserIds.has(teamMember.id),
     ),
   };
 }

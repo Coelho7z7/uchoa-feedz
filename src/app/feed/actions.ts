@@ -4,9 +4,14 @@ import { refresh } from "next/cache";
 import type { FormState } from "@/app/auth/actions";
 import { isDepartment } from "@/lib/departments";
 import type { PostKind } from "@/lib/feed";
-import { findMentions, MAXIMUM_MENTIONS, type MentionablePerson } from "@/lib/mentions";
+import { findMentions, MAXIMUM_MENTIONS } from "@/lib/mentions";
 import { MAXIMUM_POLL_OPTION_LENGTH, MAXIMUM_POLL_OPTIONS, MINIMUM_POLL_OPTIONS } from "@/lib/polls";
-import { POST_IMAGES_BUCKET } from "@/lib/post-images";
+import {
+  hasPostImageSignature,
+  POST_IMAGES_BUCKET,
+  SIGNATURE_LENGTH_IN_BYTES,
+  UNSUPPORTED_IMAGE_MESSAGE,
+} from "@/lib/post-images";
 import { isPraiseValue } from "@/lib/praise";
 import { isRateLimitError, RATE_LIMIT_MESSAGE } from "@/lib/rate-limit";
 import { isReactionKind } from "@/lib/reactions";
@@ -47,7 +52,7 @@ async function lookUpMentions(body: string): Promise<MentionLookup> {
   const { data: people, error } = await supabase
     .from("profiles")
     .select("id, full_name")
-    .overrideTypes<MentionablePerson[], { merge: false }>();
+    .is("deactivated_at", null);
 
   if (error) {
     console.error("Failed to load people to find mentions", error);
@@ -60,6 +65,39 @@ async function lookUpMentions(body: string): Promise<MentionLookup> {
   }
 
   return { mentionedUserIds };
+}
+
+const IMAGE_CHECK_URL_LIFETIME_IN_SECONDS = 60;
+
+// Storage only checks the type the uploader declares, and the browser check can be skipped by calling the API
+// directly, so the photo's leading bytes are checked here before it is shown to everyone.
+async function describeUploadedImageProblem(imagePath: string): Promise<string | null> {
+  const supabase = await createClient();
+  const { data: signedImage, error: signError } = await supabase.storage
+    .from(POST_IMAGES_BUCKET)
+    .createSignedUrl(imagePath, IMAGE_CHECK_URL_LIFETIME_IN_SECONDS);
+
+  if (signError) {
+    console.error("Failed to find the uploaded post image", imagePath, signError);
+    return "Não foi possível encontrar a foto. Envie de novo.";
+  }
+
+  try {
+    const imageResponse = await fetch(signedImage.signedUrl, {
+      headers: { Range: `bytes=0-${SIGNATURE_LENGTH_IN_BYTES - 1}` },
+    });
+
+    if (!imageResponse.ok) {
+      console.error("Failed to read the uploaded post image", imagePath, imageResponse.status);
+      return "Não foi possível encontrar a foto. Envie de novo.";
+    }
+
+    const leadingBytes = new Uint8Array(await imageResponse.arrayBuffer()).slice(0, SIGNATURE_LENGTH_IN_BYTES);
+    return hasPostImageSignature(leadingBytes) ? null : UNSUPPORTED_IMAGE_MESSAGE;
+  } catch (error) {
+    console.error("Failed to download the uploaded post image", imagePath, error);
+    return "Não foi possível verificar a foto. Tente novamente.";
+  }
 }
 
 type NewPostRow = {
@@ -117,6 +155,11 @@ export async function createPost(
 
   if (isPraise && !isPraiseValue(postDetails.value)) {
     return { errorMessage: "Escolha um dos valores da Uchôa para o elogio." };
+  }
+
+  const imageProblem = imagePath ? await describeUploadedImageProblem(imagePath) : null;
+  if (imageProblem) {
+    return { errorMessage: imageProblem };
   }
 
   const mentionLookup = await lookUpMentions(body);
@@ -249,8 +292,7 @@ export async function deletePost(postId: string): Promise<FormState> {
     .from("posts")
     .delete()
     .eq("id", postId)
-    .select("image_path")
-    .overrideTypes<{ image_path: string | null }[], { merge: false }>();
+    .select("image_path");
 
   if (error) {
     console.error("Failed to delete post", postId, error);
@@ -283,14 +325,14 @@ export async function setPostPinned(postId: string, isPinned: boolean): Promise<
     .eq("id", postId)
     .select("id");
 
+  // RLS silently skips other people's posts, and the guard_post_pin trigger refuses the author's own.
+  if (error?.code === ROW_LEVEL_SECURITY_ERROR_CODE || updatedPosts?.length === 0) {
+    return { errorMessage: "Só o RH pode fixar publicações no topo." };
+  }
+
   if (error) {
     console.error(isPinned ? "Failed to pin post" : "Failed to unpin post", postId, error);
     return { errorMessage: "Não foi possível atualizar a publicação. Tente novamente." };
-  }
-
-  // RLS silently skips rows the viewer may not update, so no updated row means "not allowed".
-  if (updatedPosts.length === 0) {
-    return { errorMessage: "Só o RH pode fixar publicações no topo." };
   }
 
   refresh();

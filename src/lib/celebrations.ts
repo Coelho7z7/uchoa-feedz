@@ -59,10 +59,6 @@ export type CelebrationCalendar = {
   celebrations: Celebration[];
 };
 
-type CalendarPersonRow = FeedAuthor & {
-  hire_date: string | null;
-};
-
 export async function getCelebrationCalendar(requestedMonth: string | undefined): Promise<CelebrationCalendar> {
   const supabase = await createClient();
   const today = getCompanyToday();
@@ -73,7 +69,7 @@ export async function getCelebrationCalendar(requestedMonth: string | undefined)
     supabase
       .from("profiles")
       .select("id, full_name, job_title, avatar_url, hire_date")
-      .overrideTypes<CalendarPersonRow[], { merge: false }>(),
+      .is("deactivated_at", null),
     supabase.rpc("get_birthdays").eq("birth_month", month),
   ]);
 
@@ -116,7 +112,7 @@ export async function getCelebrationCalendar(requestedMonth: string | undefined)
 }
 
 function buildCelebration(
-  person: FeedAuthor,
+  person: Pick<FeedAuthor, "id" | "full_name" | "job_title" | "avatar_url">,
   kind: CelebrationKind,
   year: number,
   month: number,

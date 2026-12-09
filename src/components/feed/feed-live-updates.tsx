@@ -11,7 +11,6 @@ const WATCHED_TABLES = [
   { table: "posts", actorColumn: "author_id" },
   { table: "post_reactions", actorColumn: "user_id" },
   { table: "comments", actorColumn: "author_id" },
-  { table: "poll_votes", actorColumn: "user_id" },
 ];
 
 export function FeedLiveUpdates() {
