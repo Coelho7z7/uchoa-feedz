@@ -245,6 +245,8 @@ Depois, `npx supabase migration list --remote="<SUPABASE_DB_URL>"` deve mostrar 
 
 Para publicar na mão, rode o workflow em *Actions → Deploy → Run workflow*, na `main`. Não rode `npm run deploy` na sua máquina: o build levaria para produção os endereços do Supabase local e pularia o CI e as migrations. Para voltar à versão anterior, rode `npx wrangler rollback`.
 
+O Worker publicado tem cerca de 2,6 MB, perto do limite de 3 MB do plano gratuito do Cloudflare Workers. Por isso, não adicione dependências que rodem no servidor. Se uma funcionalidade realmente precisar de uma, o caminho é passar para o plano pago (limite de 10 MB), não dividir o Worker.
+
 Em produção:
 
 - A `SUPABASE_SECRET_KEY` fica como secret do Worker: `npx wrangler secret put SUPABASE_SECRET_KEY`.
