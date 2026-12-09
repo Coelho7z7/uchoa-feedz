@@ -107,6 +107,30 @@ export async function updateTeamMember(
   return null;
 }
 
+export async function setTeamMemberAccess(teamMemberId: string, hasAccess: boolean): Promise<FormState> {
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("set_access_as_admin", {
+    target_profile_id: teamMemberId,
+    has_access: hasAccess,
+  });
+
+  if (error?.code === INSUFFICIENT_PRIVILEGE_ERROR_CODE) {
+    return { errorMessage: "Só o RH pode liberar ou bloquear o acesso." };
+  }
+
+  if (error?.message.includes("own access")) {
+    return { errorMessage: "Você não pode bloquear o seu próprio acesso." };
+  }
+
+  if (error) {
+    console.error("Failed to change the access of team member", teamMemberId, error);
+    return { errorMessage: "Não foi possível alterar o acesso. Tente novamente." };
+  }
+
+  refresh();
+  return null;
+}
+
 export async function invitePerson(_previousState: InviteFormState, formData: FormData): Promise<InviteFormState> {
   const profile = await getCurrentProfile();
   if (profile.role !== "admin") {

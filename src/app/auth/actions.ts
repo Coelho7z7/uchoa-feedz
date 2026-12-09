@@ -32,6 +32,10 @@ export async function signIn(_previousState: FormState, formData: FormData): Pro
     return { errorMessage: "E-mail ou senha incorretos." };
   }
 
+  if (error?.code === "user_banned") {
+    return { errorMessage: "Seu acesso ao Uchôa Feedz foi bloqueado. Se achar que é um engano, fale com o RH." };
+  }
+
   if (error) {
     console.error("Failed to sign in", error);
     return { errorMessage: "Não foi possível entrar agora. Tente novamente." };

@@ -13,6 +13,7 @@ export type TeamMember = {
   hire_date: string | null;
   role: Profile["role"];
   has_signed_in: boolean;
+  deactivated_at: string | null;
 };
 
 export async function getTeamMembers(): Promise<TeamMember[]> {

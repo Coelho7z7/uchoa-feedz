@@ -292,6 +292,7 @@ export const getPeople = cache(async (): Promise<FeedAuthor[]> => {
   const { data: people, error } = await supabase
     .from("profiles")
     .select(AUTHOR_COLUMNS)
+    .is("deactivated_at", null)
     .order("full_name")
     .overrideTypes<FeedAuthor[], { merge: false }>();
 

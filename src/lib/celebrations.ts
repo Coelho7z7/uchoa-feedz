@@ -73,6 +73,7 @@ export async function getCelebrationCalendar(requestedMonth: string | undefined)
     supabase
       .from("profiles")
       .select("id, full_name, job_title, avatar_url, hire_date")
+      .is("deactivated_at", null)
       .overrideTypes<CalendarPersonRow[], { merge: false }>(),
     supabase.rpc("get_birthdays").eq("birth_month", month),
   ]);

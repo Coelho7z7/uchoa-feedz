@@ -14,6 +14,7 @@ export async function getDepartmentTeam(department: Department): Promise<Departm
     .from("profiles")
     .select(AUTHOR_COLUMNS)
     .eq("department", department)
+    .is("deactivated_at", null)
     .order("full_name")
     .overrideTypes<FeedAuthor[], { merge: false }>();
 
