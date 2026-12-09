@@ -79,6 +79,7 @@ As regras de acesso ficam no banco, com Row Level Security do Postgres em todas 
 - **Nomes:** ninguém pode escolher um nome igual ao de um colega, nem usar letras parecidas de outros alfabetos ou caracteres invisíveis para se passar por outra pessoa.
 - **Menções:** só é notificado quem foi de fato citado no texto.
 - **Limite de frequência:** por minuto, cada pessoa pode criar até 5 publicações, 20 comentários, 60 reações, 30 votos, 5 feedbacks e 20 respostas. Acima disso, o banco recusa, mesmo que alguém use a API direto por um script.
+- **Tentativas de login:** por minuto, até 30 tentativas de login ou de "esqueci a senha" por endereço de internet e 5 por e-mail. O limite fica no Worker da Cloudflare (`wrangler.jsonc`), porque o Supabase só enxerga o endereço do servidor.
 
 Essas regras têm testes automatizados em SQL (pgTAP), em `supabase/tests/database/`.
 
