@@ -4,6 +4,8 @@ export function buildContentSecurityPolicy(nonce: string) {
   const supabaseRealtimeUrl = supabaseUrl.replace(/^http/, "ws");
   // React's development build evaluates code to rebuild stack traces, which production never needs.
   const developmentOnlyScriptSources = process.env.NODE_ENV === "development" ? " 'unsafe-eval'" : "";
+  const sentryDsn = process.env.NEXT_PUBLIC_SENTRY_DSN;
+  const sentryConnectSources = sentryDsn ? ` ${new URL(sentryDsn).origin}` : "";
 
   return [
     "default-src 'self'",
@@ -13,7 +15,7 @@ export function buildContentSecurityPolicy(nonce: string) {
     // blob: previews a photo before upload, data: is the blurred placeholder of local images.
     `img-src 'self' blob: data: ${supabaseUrl}`,
     "font-src 'self'",
-    `connect-src 'self' ${supabaseUrl} ${supabaseRealtimeUrl}`,
+    `connect-src 'self' ${supabaseUrl} ${supabaseRealtimeUrl}${sentryConnectSources}`,
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",
