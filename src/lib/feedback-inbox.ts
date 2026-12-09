@@ -4,6 +4,9 @@ import { createClient } from "@/lib/supabase/server";
 
 export type FeedbackBox = "received" | "sent";
 
+// Enough for years of feedback while keeping the page light; older ones stop showing past this.
+const MAXIMUM_FEEDBACKS = 100;
+
 export type FeedbackReply = {
   id: string;
   body: string;
@@ -42,6 +45,7 @@ export async function getFeedbacks(viewerId: string, box: FeedbackBox): Promise<
     .eq(isReceived ? "recipient_id" : "author_id", viewerId)
     .order("created_at", { ascending: false })
     .order("created_at", { referencedTable: "feedback_replies", ascending: true })
+    .limit(MAXIMUM_FEEDBACKS)
     .overrideTypes<FeedbackRow[], { merge: false }>();
 
   if (error) {
