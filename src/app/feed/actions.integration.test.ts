@@ -13,6 +13,7 @@ import {
   setPostPinned,
   toggleReaction,
 } from "@/app/feed/actions";
+import { POST_IMAGES_BUCKET, UNSUPPORTED_IMAGE_MESSAGE } from "@/lib/post-images";
 import { RATE_LIMIT_MESSAGE } from "@/lib/rate-limit";
 import { actAs, createTestPerson, localAdminClient, type TestPerson } from "@/test/local-supabase";
 
@@ -36,6 +37,18 @@ async function publishAs(person: TestPerson, body: string) {
   return latestPostIdOf(person);
 }
 
+const PNG_SIGNATURE = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00, 0x00, 0x0d];
+
+// Uploads straight to Storage, like a script would, declaring the file a PNG whatever its bytes are.
+async function uploadAs(person: TestPerson, bytes: Uint8Array) {
+  const imagePath = `${person.id}/${crypto.randomUUID()}.png`;
+  const { error } = await person.client.storage.from(POST_IMAGES_BUCKET).upload(imagePath, bytes, { contentType: "image/png" });
+  if (error) {
+    throw new Error(`Could not upload the test image: ${error.message}`);
+  }
+  return imagePath;
+}
+
 async function postExists(postId: string) {
   const { data: post } = await localAdminClient.from("posts").select("id").eq("id", postId).maybeSingle();
   return post !== null;
@@ -57,6 +70,27 @@ describe("createPost", () => {
 
     const { data: post } = await localAdminClient.from("posts").select("body, mentioned_user_ids").eq("id", postId).single();
     expect(post).toEqual({ body: `Bom dia, @${colleague.fullName}!`, mentioned_user_ids: [colleague.id] });
+  });
+
+  it("publishes a photo whose bytes are a real image", async () => {
+    const imagePath = await uploadAs(member, new Uint8Array(PNG_SIGNATURE));
+
+    actAs(member);
+    expect(await createPost("", { kind: "post" }, imagePath)).toBeNull();
+  });
+
+  it("refuses a file that only claims to be an image", async () => {
+    const imagePath = await uploadAs(member, new TextEncoder().encode("%PDF-1.7 not a photo"));
+
+    actAs(member);
+    expect(await createPost("Olha isso", { kind: "post" }, imagePath)).toEqual({ errorMessage: UNSUPPORTED_IMAGE_MESSAGE });
+  });
+
+  it("refuses a photo that was never uploaded", async () => {
+    actAs(member);
+    expect(await createPost("Olha isso", { kind: "post" }, `${member.id}/${crypto.randomUUID()}.png`)).toEqual({
+      errorMessage: "Não foi possível encontrar a foto. Envie de novo.",
+    });
   });
 
   it("refuses an announcement from someone outside HR", async () => {
