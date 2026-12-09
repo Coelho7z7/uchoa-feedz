@@ -329,6 +329,11 @@ isOneToOne: false
               "avatar_url": string,"birth_date": string,"deactivated_at": string,"department": string,"email": string,"full_name": string,"has_signed_in": boolean,"hire_date": string,"id": string,"job_title": string,"role": string
             }[]
                            },
+"get_poll_results":
+{ Args: { "target_post_ids": (string)[] }; Returns: {
+              "option_id": string,"vote_count": number
+            }[]
+                           },
 "get_upcoming_celebrations":
 { Args: { "days_ahead"?: number }; Returns: {
               "avatar_url": string,"celebration_date": string,"celebration_kind": string,"full_name": string,"is_today": boolean,"job_title": string,"profile_id": string,"years_completed": number
