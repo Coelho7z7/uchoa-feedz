@@ -18,5 +18,7 @@ export function buildContentSecurityPolicy(nonce: string) {
     "base-uri 'self'",
     "form-action 'self'",
     "frame-ancestors 'none'",
+    // Every browser still sends report-uri; Chrome would ignore it if report-to were also present.
+    "report-uri /csp-report",
   ].join("; ");
 }
