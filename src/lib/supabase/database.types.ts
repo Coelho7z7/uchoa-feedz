@@ -303,6 +303,9 @@ isOneToOne: false
 "create_poll":
 { Args: { "option_labels": (string)[],"question": string }; Returns: string
                            },
+"delete_old_read_notifications":
+{ Args: Record<PropertyKey, never>; Returns: number
+                           },
 "get_birthdays":
 { Args: Record<PropertyKey, never>; Returns: {
               "birth_day": number,"birth_month": number,"profile_id": string
