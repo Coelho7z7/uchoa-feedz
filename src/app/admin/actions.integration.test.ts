@@ -95,6 +95,17 @@ describe("invitePerson", () => {
     });
   });
 
+  it("refuses invites from HR whose access was turned off while their session is still valid", async () => {
+    const formerHr = await createTestPerson({ role: "admin", department: "human_resources" });
+    await localAdminClient.from("profiles").update({ deactivated_at: new Date().toISOString() }).eq("id", formerHr.id);
+
+    actAs(formerHr);
+    expect(await invitePerson(null, inviteForm(`ex.rh.${crypto.randomUUID()}@integration.uchoa.local`))).toEqual({
+      status: "error",
+      message: "Só o RH pode convidar pessoas.",
+    });
+  });
+
   it("refuses an e-mail that already has an account", async () => {
     actAs(hr);
     expect(await invitePerson(null, inviteForm(member.email))).toEqual({
