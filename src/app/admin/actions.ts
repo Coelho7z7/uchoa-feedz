@@ -4,7 +4,6 @@ import { refresh } from "next/cache";
 import type { FormState } from "@/app/auth/actions";
 import {
   cleanFullName,
-  getCurrentProfile,
   INVALID_NAME_MESSAGE,
   isValidFullName,
   MAXIMUM_NAME_LENGTH,
@@ -132,8 +131,17 @@ export async function setTeamMemberAccess(teamMemberId: string, hasAccess: boole
 }
 
 export async function invitePerson(_previousState: InviteFormState, formData: FormData): Promise<InviteFormState> {
-  const profile = await getCurrentProfile();
-  if (profile.role !== "admin") {
+  // The invite uses the secret key, which skips the database's own checks, so this is the only guard. is_admin()
+  // also refuses HR people whose access was turned off while their last session token is still valid.
+  const supabase = await createClient();
+  const { data: isAdmin, error: adminCheckError } = await supabase.rpc("is_admin");
+
+  if (adminCheckError) {
+    console.error("Failed to check whether the current user can invite", adminCheckError);
+    return { status: "error", message: "Não foi possível enviar o convite. Tente novamente." };
+  }
+
+  if (!isAdmin) {
     return { status: "error", message: "Só o RH pode convidar pessoas." };
   }
 
