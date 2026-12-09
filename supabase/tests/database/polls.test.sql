@@ -1,7 +1,7 @@
 begin;
 \ir helpers.psql
 
-select plan(6);
+select plan(9);
 
 select pg_temp.create_person('ana') as ana \gset
 select pg_temp.create_person('bruno') as bruno \gset
@@ -38,17 +38,40 @@ select throws_ok(
 
 select pg_temp.sign_in_as(:'ana');
 
+select is_empty(
+  format($$ select 1 from public.poll_votes where user_id = %L $$, :'bruno'),
+  'A member cannot see how someone else voted'
+);
+
+select results_eq(
+  format($$ select option_id, vote_count from public.get_poll_results(array[%L]::uuid[]) $$, :'poll'),
+  format($$ values (%L::uuid, 1::bigint) $$, :'pizza'),
+  'Everyone sees how many votes each option has'
+);
+
 update public.poll_votes set option_id = :'barbecue' where user_id = :'bruno';
+delete from public.poll_votes where user_id = :'bruno';
+select pg_temp.sign_out();
+
 select is(
   (select option_id from public.poll_votes where user_id = :'bruno'),
   :'pizza'::uuid,
-  'A member cannot change someone else''s vote'
+  'A member cannot change or remove someone else''s vote'
 );
 
-delete from public.poll_votes where user_id = :'bruno';
-select isnt_empty(
-  format($$ select 1 from public.poll_votes where user_id = %L $$, :'bruno'),
-  'A member cannot remove someone else''s vote'
+select pg_temp.sign_in_as_visitor();
+
+select throws_ok(
+  format($$ select public.get_poll_results(array[%L]::uuid[]) $$, :'poll'),
+  '42501', null,
+  'A visitor cannot see poll results'
+);
+
+select pg_temp.sign_out();
+
+select is_empty(
+  $$ select 1 from pg_publication_tables where pubname = 'supabase_realtime' and tablename = 'poll_votes' $$,
+  'Votes are not sent through Realtime, whose deletions would name the voter'
 );
 
 select * from finish();
