@@ -167,6 +167,13 @@ npx supabase test db
 
 Cada arquivo roda numa transação desfeita no final, então os dados do banco local não mudam.
 
+Os testes de integração (`*.integration.test.ts`) chamam as server actions de verdade contra o Supabase local, como pessoas recém-criadas, e conferem a mensagem que cada uma recebe quando o banco recusa algo. As pessoas de teste são apagadas no final, junto com tudo o que criaram:
+
+```bash
+npx supabase start
+npm run test:integration
+```
+
 Depois de criar uma migration, rode `npm run db:types` e faça commit de `src/lib/supabase/database.types.ts`. É esse arquivo que faz o TypeScript reclamar quando o código usa uma tabela ou coluna que não existe. O CI falha se ele estiver desatualizado.
 
 Os testes de ponta a ponta, em `e2e/`, abrem o app num navegador de verdade e fazem o que uma pessoa faria: entrar, publicar, comentar, reagir, excluir e mandar feedback. Eles também usam o Supabase local, entram com a conta de RH local e sobem um build de produção na porta 3100:
