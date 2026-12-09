@@ -1,7 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
 
 // The tests only ever talk to the local Supabase started with `npx supabase start`. These are the
-// default keys every local Supabase uses, and they override .env.local, which points to production.
+// default keys every local Supabase uses, and they override whatever .env.local holds.
 const LOCAL_SUPABASE_ENV = {
   NEXT_PUBLIC_SUPABASE_URL: "http://127.0.0.1:54321",
   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "sb_publishable_ACJWlzQHlZjBrEguHvfOxg_3BJgxAaH",
