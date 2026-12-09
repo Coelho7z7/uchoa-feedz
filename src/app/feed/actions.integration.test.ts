@@ -1,5 +1,4 @@
-import type { SupabaseClient } from "@supabase/supabase-js";
-import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 import {
   addComment,
   castPollVote,
@@ -15,25 +14,7 @@ import {
   toggleReaction,
 } from "@/app/feed/actions";
 import { RATE_LIMIT_MESSAGE } from "@/lib/rate-limit";
-import type { Database } from "@/lib/supabase/database";
-import { createTestPerson, deleteTestPeople, localAdminClient, type TestPerson } from "@/test/local-supabase";
-
-const signedIn = vi.hoisted(() => ({ client: null as SupabaseClient<Database> | null }));
-
-vi.mock("@/lib/supabase/server", () => ({ createClient: async () => signedIn.client }));
-vi.mock("next/cache", () => ({ refresh: vi.fn() }));
-
-const createdPeople: TestPerson[] = [];
-
-async function newPerson(options?: Parameters<typeof createTestPerson>[0]) {
-  const person = await createTestPerson(options);
-  createdPeople.push(person);
-  return person;
-}
-
-function actAs(person: TestPerson) {
-  signedIn.client = person.client;
-}
+import { actAs, createTestPerson, localAdminClient, type TestPerson } from "@/test/local-supabase";
 
 async function latestPostIdOf(person: TestPerson) {
   const { data: post, error } = await localAdminClient
@@ -65,13 +46,9 @@ let colleague: TestPerson;
 let hr: TestPerson;
 
 beforeAll(async () => {
-  member = await newPerson({ department: "engineering" });
-  colleague = await newPerson({ department: "finance" });
-  hr = await newPerson({ role: "admin", department: "human_resources" });
-});
-
-afterAll(async () => {
-  await deleteTestPeople(createdPeople);
+  member = await createTestPerson({ department: "engineering" });
+  colleague = await createTestPerson({ department: "finance" });
+  hr = await createTestPerson({ role: "admin", department: "human_resources" });
 });
 
 describe("createPost", () => {
@@ -108,7 +85,7 @@ describe("createPost", () => {
   });
 
   it("explains the limit once someone publishes too much in a minute", async () => {
-    const hastyPerson = await newPerson();
+    const hastyPerson = await createTestPerson();
     actAs(hastyPerson);
     for (let postNumber = 1; postNumber <= 5; postNumber++) {
       expect(await createPost(`Publicação ${postNumber}`, { kind: "post" })).toBeNull();
