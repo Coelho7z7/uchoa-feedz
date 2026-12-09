@@ -34,9 +34,13 @@ function readOptionalText(formData: FormData, fieldName: string) {
   return value || null;
 }
 
-function readOptionalDate(formData: FormData, fieldName: string) {
-  const value = readOptionalText(formData, fieldName);
-  return value && DATE_PATTERN.test(value) ? value : null;
+function isValidDate(value: string) {
+  if (!DATE_PATTERN.test(value)) {
+    return false;
+  }
+
+  const parsedDate = new Date(`${value}T00:00:00Z`);
+  return !Number.isNaN(parsedDate.getTime()) && parsedDate.toISOString().startsWith(value);
 }
 
 export async function updateTeamMember(
@@ -47,6 +51,8 @@ export async function updateTeamMember(
   const fullName = cleanFullName(String(formData.get("fullName") ?? ""));
   const jobTitle = readOptionalText(formData, "jobTitle");
   const department = readOptionalText(formData, "department");
+  const birthDate = readOptionalText(formData, "birthDate");
+  const hireDate = readOptionalText(formData, "hireDate");
   const role = formData.get("role");
 
   if (!fullName) {
@@ -65,6 +71,10 @@ export async function updateTeamMember(
     return { errorMessage: "Escolha um setor da lista." };
   }
 
+  if ((birthDate && !isValidDate(birthDate)) || (hireDate && !isValidDate(hireDate))) {
+    return { errorMessage: "Informe datas válidas ou deixe o campo vazio." };
+  }
+
   if (role !== "member" && role !== "admin") {
     return { errorMessage: "Escolha uma permissão válida." };
   }
@@ -75,8 +85,8 @@ export async function updateTeamMember(
     new_full_name: fullName,
     new_job_title: jobTitle,
     new_department: department,
-    new_birth_date: readOptionalDate(formData, "birthDate"),
-    new_hire_date: readOptionalDate(formData, "hireDate"),
+    new_birth_date: birthDate,
+    new_hire_date: hireDate,
     new_role: role,
   });
 
