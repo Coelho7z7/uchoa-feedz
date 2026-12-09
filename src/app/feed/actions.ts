@@ -284,14 +284,14 @@ export async function setPostPinned(postId: string, isPinned: boolean): Promise<
     .eq("id", postId)
     .select("id");
 
+  // RLS silently skips other people's posts, and the guard_post_pin trigger refuses the author's own.
+  if (error?.code === ROW_LEVEL_SECURITY_ERROR_CODE || updatedPosts?.length === 0) {
+    return { errorMessage: "Só o RH pode fixar publicações no topo." };
+  }
+
   if (error) {
     console.error(isPinned ? "Failed to pin post" : "Failed to unpin post", postId, error);
     return { errorMessage: "Não foi possível atualizar a publicação. Tente novamente." };
-  }
-
-  // RLS silently skips rows the viewer may not update, so no updated row means "not allowed".
-  if (updatedPosts.length === 0) {
-    return { errorMessage: "Só o RH pode fixar publicações no topo." };
   }
 
   refresh();

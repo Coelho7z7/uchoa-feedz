@@ -57,6 +57,7 @@ jobs:
       - run: npm ci
       # Sign-in, the API and realtime are needed; the dashboard and the image resizer are not.
       - run: supabase start --exclude studio,imgproxy,postgres-meta
+      - run: npm run test:integration
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
       - uses: actions/upload-artifact@v4
