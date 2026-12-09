@@ -9,6 +9,7 @@ import {
   MAXIMUM_NAME_LENGTH,
   TAKEN_NAME_MESSAGE,
 } from "@/lib/auth";
+import { isOverSignInLimit, SIGN_IN_LIMIT_MESSAGE } from "@/lib/sign-in-limit";
 import { createClient } from "@/lib/supabase/server";
 
 export type FormState = { errorMessage: string } | null;
@@ -23,6 +24,10 @@ export async function signIn(_previousState: FormState, formData: FormData): Pro
 
   if (!email || !password) {
     return { errorMessage: "Informe seu e-mail e sua senha." };
+  }
+
+  if (await isOverSignInLimit("sign-in", email)) {
+    return { errorMessage: SIGN_IN_LIMIT_MESSAGE };
   }
 
   const supabase = await createClient();
@@ -123,6 +128,10 @@ export async function requestPasswordReset(
 
   if (!email) {
     return { status: "error", errorMessage: "Informe seu e-mail." };
+  }
+
+  if (await isOverSignInLimit("password-reset", email)) {
+    return { status: "error", errorMessage: SIGN_IN_LIMIT_MESSAGE };
   }
 
   const supabase = await createClient();
