@@ -180,7 +180,7 @@ npm run test:e2e
 <details>
 <summary><strong>Configuração do Supabase</strong></summary>
 
-1. **Banco de dados:** rode os arquivos de `supabase/migrations/`, em ordem, no *SQL Editor* do projeto.
+1. **Banco de dados:** aplique as migrations com `npx supabase db push --remote="<connection string do Session pooler>"`. No projeto de produção, o deploy faz isso sozinho a cada publicação (veja *Deploy*).
 2. **Cadastro fechado:** em *Authentication → Sign In / Providers*, desative **Allow new users to sign up**. Só entra quem o RH convidar.
 3. **URL do site:** em *Authentication → URL Configuration*, defina **Site URL** (em desenvolvimento, `http://localhost:3000`).
 4. **E-mail de convite:** em *Authentication → Email Templates → Invite user*, troque o link do convite por:
@@ -209,21 +209,33 @@ Todo push na `main` é publicado sozinho, depois que o CI passa. Antes de public
 Para isso, o repositório precisa, em *Settings → Secrets and variables → Actions*:
 
 - **Secret** `CLOUDFLARE_API_TOKEN`: um token criado em *Cloudflare → My Profile → API Tokens* com o modelo **Edit Cloudflare Workers**.
-- **Secret** `SUPABASE_DB_URL`: a connection string do banco, em *Supabase → Connect → Session pooler*, com a senha do banco no lugar de `[YOUR-PASSWORD]`. Use a do **Session pooler**: a conexão direta só funciona por IPv6, que o GitHub Actions não tem.
+- **Secret** `SUPABASE_DB_URL`: a connection string do banco, em *Supabase → Connect → Session pooler*, com a senha do banco no lugar de `[YOUR-PASSWORD]`. Use a do **Session pooler**: a conexão direta só funciona por IPv6, que o GitHub Actions não tem. Se a senha tiver caracteres como `@`, `#` ou `/`, codifique-os na URL (`@` vira `%40`, `#` vira `%23`, `/` vira `%2F`).
 - **Variáveis** `CLOUDFLARE_ACCOUNT_ID`, `NEXT_PUBLIC_SUPABASE_URL` e `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`.
 
 Uma migration já publicada não deve ser editada: ela não roda de novo. Para mudar o banco, crie um arquivo novo.
 
 ### Banco que já tinha as migrations rodadas na mão
 
-O Supabase guarda quais migrations já rodaram. Num banco em que elas foram rodadas pelo *SQL Editor*, esse histórico está vazio, e o deploy tentaria rodar tudo de novo. Antes do primeiro deploy com migrations, confira se todas foram mesmo rodadas e marque-as como aplicadas, uma vez só:
+O Supabase guarda quais migrations já rodaram. Num banco em que elas foram rodadas pelo *SQL Editor*, esse histórico está vazio, e o deploy tentaria rodar tudo de novo. Antes do primeiro deploy com migrations, marque-as como aplicadas, uma vez só.
+
+Uma migration marcada aqui nunca mais roda, mesmo que tenha ficado de fora. Por isso:
+
+- antes, confira no banco que cada migration foi rodada, procurando uma tabela, coluna ou função que só ela cria;
+- rode a partir da `main` atualizada, para não marcar uma migration de outra branch que ainda não foi publicada.
+
+No Git Bash:
 
 ```bash
-npx supabase@3.4.0 migration repair --status applied $(ls supabase/migrations | cut -c1-14) --remote="<SUPABASE_DB_URL>"
-npx supabase@3.4.0 migration list --remote="<SUPABASE_DB_URL>"
+npx supabase migration repair --status applied $(ls supabase/migrations | cut -c1-14) --remote="<SUPABASE_DB_URL>"
 ```
 
-O `migration list` deve mostrar todas as migrations nas duas colunas, local e remota.
+No PowerShell:
+
+```powershell
+npx supabase migration repair --status applied (Get-ChildItem supabase/migrations -Name | ForEach-Object { $_.Substring(0, 14) }) --remote="<SUPABASE_DB_URL>"
+```
+
+Depois, `npx supabase migration list --remote="<SUPABASE_DB_URL>"` deve mostrar todas as migrations nas duas colunas, local e remota.
 
 Para publicar na mão, com o `.env.local` preenchido, rode `npm run deploy`. Para voltar à versão anterior, rode `npx wrangler rollback`.
 
