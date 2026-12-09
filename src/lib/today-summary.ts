@@ -56,16 +56,14 @@ export const getTodaySummary = cache(async (viewerId: string): Promise<TodayItem
       .eq("kind", "poll")
       .neq("author_id", viewerId)
       .gte("created_at", openPollsSince)
-      .order("created_at", { ascending: false })
-      .overrideTypes<{ id: string; poll_votes: { user_id: string }[] }[], { merge: false }>(),
+      .order("created_at", { ascending: false }),
     supabase
       .from("posts")
       .select("id, announcement_reads (user_id)")
       .eq("kind", "announcement")
       .neq("author_id", viewerId)
       .gte("created_at", pendingAnnouncementsSince)
-      .order("created_at", { ascending: false })
-      .overrideTypes<{ id: string; announcement_reads: { user_id: string }[] }[], { merge: false }>(),
+      .order("created_at", { ascending: false }),
     getUpcomingCelebrations(),
   ]);
 

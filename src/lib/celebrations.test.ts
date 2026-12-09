@@ -9,20 +9,19 @@ type CalendarPerson = {
   id: string;
   full_name: string;
   job_title: string | null;
-  department: null;
   avatar_url: string | null;
   hire_date: string | null;
 };
 
 function buildPerson(id: string, hireDate: string | null): CalendarPerson {
-  return { id, full_name: id, job_title: null, department: null, avatar_url: null, hire_date: hireDate };
+  return { id, full_name: id, job_title: null, avatar_url: null, hire_date: hireDate };
 }
 
 // The database filters birthdays by month, so each test passes only the rows of the requested month.
 function mockSupabase(people: CalendarPerson[], birthdays: BirthdayRow[]) {
   const supabase = {
     from: () => ({
-      select: () => ({ is: () => ({ overrideTypes: async () => ({ data: people, error: null }) }) }),
+      select: () => ({ is: async () => ({ data: people, error: null }) }),
     }),
     rpc: () => ({ eq: async () => ({ data: birthdays, error: null }) }),
   };
