@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { withSentryConfig } from "@sentry/nextjs/config";
 
 // The Content-Security-Policy is set per request in src/proxy.ts, since it carries a new nonce each time.
 const securityHeaders = [
@@ -29,4 +30,10 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+// Source maps upload only when SENTRY_AUTH_TOKEN, SENTRY_ORG and SENTRY_PROJECT are set, and are then removed from the
+// build so the browser never downloads the original code.
+export default withSentryConfig(nextConfig, {
+  silent: !process.env.CI,
+  widenClientFileUpload: true,
+  telemetry: false,
+});
