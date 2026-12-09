@@ -14,9 +14,9 @@ const POST_IMAGE_SIGNATURES: Record<string, { offset: number; bytes: number[] }[
   "image/gif": [{ offset: 0, bytes: [0x47, 0x49, 0x46, 0x38] }],
 };
 
-const SIGNATURE_LENGTH_IN_BYTES = 12;
+export const SIGNATURE_LENGTH_IN_BYTES = 12;
 
-const UNSUPPORTED_IMAGE_MESSAGE = "Envie uma foto em JPG, PNG, WebP ou GIF.";
+export const UNSUPPORTED_IMAGE_MESSAGE = "Envie uma foto em JPG, PNG, WebP ou GIF.";
 
 export const ALLOWED_POST_IMAGE_TYPES = Object.keys(POST_IMAGE_SIGNATURES);
 

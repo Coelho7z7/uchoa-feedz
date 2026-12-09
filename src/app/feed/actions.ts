@@ -6,7 +6,12 @@ import { isDepartment } from "@/lib/departments";
 import type { PostKind } from "@/lib/feed";
 import { findMentions, MAXIMUM_MENTIONS, type MentionablePerson } from "@/lib/mentions";
 import { MAXIMUM_POLL_OPTION_LENGTH, MAXIMUM_POLL_OPTIONS, MINIMUM_POLL_OPTIONS } from "@/lib/polls";
-import { POST_IMAGES_BUCKET } from "@/lib/post-images";
+import {
+  hasPostImageSignature,
+  POST_IMAGES_BUCKET,
+  SIGNATURE_LENGTH_IN_BYTES,
+  UNSUPPORTED_IMAGE_MESSAGE,
+} from "@/lib/post-images";
 import { isPraiseValue } from "@/lib/praise";
 import { isRateLimitError, RATE_LIMIT_MESSAGE } from "@/lib/rate-limit";
 import { isReactionKind } from "@/lib/reactions";
@@ -61,6 +66,39 @@ async function lookUpMentions(body: string): Promise<MentionLookup> {
   }
 
   return { mentionedUserIds };
+}
+
+const IMAGE_CHECK_URL_LIFETIME_IN_SECONDS = 60;
+
+// Storage only checks the type the uploader declares, and the browser check can be skipped by calling the API
+// directly, so the photo's leading bytes are checked here before it is shown to everyone.
+async function describeUploadedImageProblem(imagePath: string): Promise<string | null> {
+  const supabase = await createClient();
+  const { data: signedImage, error: signError } = await supabase.storage
+    .from(POST_IMAGES_BUCKET)
+    .createSignedUrl(imagePath, IMAGE_CHECK_URL_LIFETIME_IN_SECONDS);
+
+  if (signError) {
+    console.error("Failed to find the uploaded post image", imagePath, signError);
+    return "Não foi possível encontrar a foto. Envie de novo.";
+  }
+
+  try {
+    const imageResponse = await fetch(signedImage.signedUrl, {
+      headers: { Range: `bytes=0-${SIGNATURE_LENGTH_IN_BYTES - 1}` },
+    });
+
+    if (!imageResponse.ok) {
+      console.error("Failed to read the uploaded post image", imagePath, imageResponse.status);
+      return "Não foi possível encontrar a foto. Envie de novo.";
+    }
+
+    const leadingBytes = new Uint8Array(await imageResponse.arrayBuffer()).slice(0, SIGNATURE_LENGTH_IN_BYTES);
+    return hasPostImageSignature(leadingBytes) ? null : UNSUPPORTED_IMAGE_MESSAGE;
+  } catch (error) {
+    console.error("Failed to download the uploaded post image", imagePath, error);
+    return "Não foi possível verificar a foto. Tente novamente.";
+  }
 }
 
 type NewPostRow = {
@@ -118,6 +156,11 @@ export async function createPost(
 
   if (isPraise && !isPraiseValue(postDetails.value)) {
     return { errorMessage: "Escolha um dos valores da Uchôa para o elogio." };
+  }
+
+  const imageProblem = imagePath ? await describeUploadedImageProblem(imagePath) : null;
+  if (imageProblem) {
+    return { errorMessage: imageProblem };
   }
 
   const mentionLookup = await lookUpMentions(body);
