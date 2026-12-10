@@ -3,7 +3,7 @@ import type { Department } from "@/lib/departments";
 import type { Database } from "@/lib/supabase/database";
 
 // The default address and keys of every local Supabase (`npx supabase start`). The integration tests never
-// read .env.local, which points to production.
+// read .env.local, so they work whatever it holds.
 export const LOCAL_SUPABASE_URL = "http://127.0.0.1:54321";
 const LOCAL_PUBLISHABLE_KEY = "sb_publishable_ACJWlzQHlZjBrEguHvfOxg_3BJgxAaH";
 export const LOCAL_SECRET_KEY = "sb_secret_N7UND0UgjKTVK-Uodkm0Hg_xSvEMPvz";
