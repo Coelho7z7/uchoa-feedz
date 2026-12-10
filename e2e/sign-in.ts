@@ -1,18 +1,32 @@
 import { expect, type Page } from "@playwright/test";
+import { generateTotpCode } from "../src/test/totp";
 
 // Created by supabase/seed/local-hr-account.sql; it only exists in the local database.
-export const LOCAL_HR_ACCOUNT = { email: "rh@demo.uchoa.local", password: "uchoa-local" };
+export const LOCAL_HR_ACCOUNT = {
+  email: "rh@demo.uchoa.local",
+  password: "uchoa-local",
+  authenticatorKey: "JBSWY3DPEHPK3PXP",
+};
 
-export async function signIn(page: Page, email: string, password: string) {
+export async function submitSignIn(page: Page, email: string, password: string) {
   await page.goto("/login");
   await page.getByLabel("E-mail").fill(email);
   await page.getByLabel("Senha", { exact: true }).fill(password);
   await page.getByRole("button", { name: "Entrar" }).click();
+}
+
+export async function signIn(page: Page, email: string, password: string) {
+  await submitSignIn(page, email, password);
   await expect(page).toHaveURL("/");
 }
 
+// HR also types the authenticator app's code, which the test computes from the seeded key.
 export async function signInAsLocalHr(page: Page) {
-  await signIn(page, LOCAL_HR_ACCOUNT.email, LOCAL_HR_ACCOUNT.password);
+  await submitSignIn(page, LOCAL_HR_ACCOUNT.email, LOCAL_HR_ACCOUNT.password);
+  await expect(page).toHaveURL("/mfa");
+  await page.getByLabel("Código do app").fill(generateTotpCode(LOCAL_HR_ACCOUNT.authenticatorKey));
+  await page.getByRole("button", { name: "Confirmar" }).click();
+  await expect(page).toHaveURL("/");
 }
 
 // Each run writes its own text, so a run never matches what an earlier run left in the local database.
