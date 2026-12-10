@@ -15,7 +15,7 @@
     }
   ],
   // A page makes several Supabase queries in a row, so the Worker runs close to the database instead of the visitor.
-  // Sign-in and password reset attempts, per visitor address and per e-mail (src/lib/sign-in-limit.ts).
+  // Sign-in, password reset and second-factor code attempts, per visitor address and per e-mail (src/lib/sign-in-limit.ts).
   // The namespace ids are numbers chosen here and must be unique in the Cloudflare account.
   "ratelimits": [
     { "name": "SIGN_IN_IP_RATE_LIMITER", "namespace_id": "1001", "simple": { "limit": 30, "period": 60 } },
