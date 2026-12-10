@@ -123,12 +123,10 @@ Em desenvolvimento, o app usa um Supabase local, em Docker, e nunca o banco de p
    npx supabase start
    ```
 
-3. Crie o `.env.development.local` com os endereços locais. No `npm run dev`, ele tem prioridade sobre o `.env.local`:
+3. Crie o `.env.local` com os endereços locais:
 
    ```bash
-   NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321
-   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_ACJWlzQHlZjBrEguHvfOxg_3BJgxAaH
-   SUPABASE_SECRET_KEY=sb_secret_N7UND0UgjKTVK-Uodkm0Hg_xSvEMPvz
+   cp .env.example .env.local
    ```
 
    Essas são as chaves padrão de todo Supabase local (`npx supabase status` mostra as mesmas). Elas não servem para nada fora da sua máquina.
@@ -149,7 +147,7 @@ No dia a dia:
 - `npx supabase stop` desliga tudo e mantém os dados.
 - O Supabase CLI também lê o `.env.local`, então cada linha dele precisa estar no formato `NOME=valor`.
 
-O `.env.local` aponta para a produção e é usado pelo `npm run build` e pelo `npm run deploy`. Para criá-lo, copie `.env.example` e preencha com a URL e a chave publicável do projeto (em *Project Settings → API Keys*). A `SUPABASE_SECRET_KEY` é opcional: só é necessária para o RH enviar convites pelo painel. Ela dá acesso total ao banco, então fica só no servidor (nunca com o prefixo `NEXT_PUBLIC_`) e nunca vai para o Git.
+Nenhum arquivo na máquina aponta para a produção: `npm run dev`, `npm run build`, `npm start` e o Supabase CLI usam sempre o banco local. Os valores de produção ficam só nas configurações do repositório no GitHub (veja *Deploy*), e por isso um comando rodado no lugar errado não mexe em dados reais.
 
 Para ter os dados de exemplo em outro projeto Supabase, rode `supabase/seed/demo-data.sql` no *SQL Editor*. Para tirar tudo depois, rode `supabase/seed/remove-demo-data.sql`.
 
@@ -245,7 +243,9 @@ npx supabase migration repair --status applied (Get-ChildItem supabase/migration
 
 Depois, `npx supabase migration list --remote="<SUPABASE_DB_URL>"` deve mostrar todas as migrations nas duas colunas, local e remota.
 
-Para publicar na mão, com o `.env.local` preenchido, rode `npm run deploy`. Para voltar à versão anterior, rode `npx wrangler rollback`.
+Para publicar na mão, rode o workflow em *Actions → Deploy → Run workflow*, na `main`. Não rode `npm run deploy` na sua máquina: o build levaria para produção os endereços do Supabase local e pularia o CI e as migrations. Para voltar à versão anterior, rode `npx wrangler rollback`.
+
+O Worker publicado tem cerca de 2,6 MB, perto do limite de 3 MB do plano gratuito do Cloudflare Workers. Por isso, não adicione dependências que rodem no servidor. Se uma funcionalidade realmente precisar de uma, o caminho é passar para o plano pago (limite de 10 MB), não dividir o Worker.
 
 Em produção:
 
