@@ -8,6 +8,7 @@ import {
   TEST_PERSON_PASSWORD,
   type TestPerson,
 } from "@/test/local-supabase";
+import { redirectDestinationOf } from "@/test/redirect";
 
 // Without Cloudflare's visitor address the sign-in limits are skipped, as in local development.
 vi.mock("next/headers", () => ({ headers: async () => new Headers() }));
@@ -20,20 +21,6 @@ function formWith(fields: Record<string, string>) {
     formData.set(name, value);
   }
   return formData;
-}
-
-// Next.js redirects by throwing an error whose digest carries the destination.
-async function redirectDestinationOf(action: Promise<unknown>) {
-  try {
-    await action;
-  } catch (error) {
-    const digest = (error as { digest?: string }).digest ?? "";
-    if (!digest.startsWith("NEXT_REDIRECT")) {
-      throw error;
-    }
-    return digest.split(";")[2];
-  }
-  throw new Error("Expected the action to redirect");
 }
 
 async function profileOf(person: TestPerson) {
