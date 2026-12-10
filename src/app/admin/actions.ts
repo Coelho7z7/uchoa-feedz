@@ -4,6 +4,7 @@ import { refresh } from "next/cache";
 import type { FormState } from "@/app/auth/actions";
 import {
   cleanFullName,
+  getCurrentUserId,
   INVALID_NAME_MESSAGE,
   isValidFullName,
   MAXIMUM_NAME_LENGTH,
@@ -175,7 +176,7 @@ export async function invitePerson(_previousState: InviteFormState, formData: Fo
     return { status: "error", message: "Os convites por aqui ainda não foram configurados. Convide pelo painel do Supabase." };
   }
 
-  const { error } = await adminClient.auth.admin.inviteUserByEmail(email, {
+  const { data: invited, error } = await adminClient.auth.admin.inviteUserByEmail(email, {
     data: fullName ? { full_name: fullName } : undefined,
   });
 
@@ -185,6 +186,17 @@ export async function invitePerson(_previousState: InviteFormState, formData: Fo
       console.error("Failed to invite", email, error);
     }
     return { status: "error", message: knownErrorMessage ?? "Não foi possível enviar o convite. Tente novamente." };
+  }
+
+  // The secret key skips the database triggers that record the other HR actions, so the invite is recorded here.
+  const { error: auditError } = await adminClient.from("hr_audit_log").insert({
+    actor_id: await getCurrentUserId(),
+    action: "person_invited",
+    target_profile_id: invited.user.id,
+    details: { email },
+  });
+  if (auditError) {
+    console.error(`Failed to record the invite of ${email} in the HR audit log`, auditError);
   }
 
   refresh();

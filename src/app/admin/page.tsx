@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { HrAuditLogSection } from "@/components/admin/hr-audit-log-section";
 import { HrInsightsSection } from "@/components/admin/hr-insights-section";
 import { InvitePersonForm } from "@/components/admin/invite-person-form";
 import { TeamDirectory } from "@/components/admin/team-directory";
@@ -8,6 +9,7 @@ import { LinkTabs } from "@/components/link-tabs";
 import { MoodSummaryCard } from "@/components/mood/mood-summary-card";
 import { MoodTrendChart } from "@/components/mood/mood-trend-chart";
 import { getCurrentProfile } from "@/lib/auth";
+import { getHrAuditLog } from "@/lib/hr-audit-log";
 import { getHrInsights, parseInsightWeekCount } from "@/lib/hr-insights";
 import { getMoodSummary, getMoodTrend } from "@/lib/mood-checkins";
 import { isAdminClientConfigured } from "@/lib/supabase/admin";
@@ -35,6 +37,7 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
 async function Team({ searchParams }: { searchParams: AdminSearchParams }) {
   const [profile, teamMembers, { section }] = await Promise.all([getCurrentProfile(), getTeamMembers(), searchParams]);
   const isTeamSection = section === "team";
+  const isLogSection = section === "log";
 
   return (
     <div className="space-y-8">
@@ -42,11 +45,16 @@ async function Team({ searchParams }: { searchParams: AdminSearchParams }) {
         label="Seções do painel"
         variant="pills"
         tabs={[
-          { href: "/admin", label: "Visão geral", isActive: !isTeamSection },
+          { href: "/admin", label: "Visão geral", isActive: !isTeamSection && !isLogSection },
           { href: "/admin?section=team", label: `Equipe (${teamMembers.length})`, isActive: isTeamSection },
+          { href: "/admin?section=log", label: "Registro", isActive: isLogSection },
         ]}
       />
-      {isTeamSection ? (
+      {isLogSection ? (
+        <Suspense fallback={<div className="h-96 animate-pulse rounded-2xl bg-muted" />}>
+          <AuditLog />
+        </Suspense>
+      ) : isTeamSection ? (
         <>
           <InvitePersonForm isConfigured={isAdminClientConfigured()} />
           <section aria-label="Equipe">
@@ -81,6 +89,10 @@ async function Insights({
   const weekCount = parseInsightWeekCount(weeks);
   const insights = await getHrInsights(weekCount);
   return <HrInsightsSection insights={insights} weekCount={weekCount} teamSize={teamSize} />;
+}
+
+async function AuditLog() {
+  return <HrAuditLogSection entries={await getHrAuditLog()} />;
 }
 
 async function MoodSummary() {

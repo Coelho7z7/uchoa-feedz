@@ -129,6 +129,15 @@ describe("invitePerson", () => {
       .eq("email", invitedEmail)
       .single();
     expect(invitedProfile?.full_name).toBe("Maria Convidada");
+
+    const { data: auditRecord } = await localAdminClient
+      .from("hr_audit_log")
+      .select("actor_id, details")
+      .eq("action", "person_invited")
+      .eq("target_profile_id", invitedProfile!.id)
+      .single();
+    expect(auditRecord).toEqual({ actor_id: hr.id, details: { email: invitedEmail } });
+
     await deleteUser(invitedProfile!.id);
   });
 });
