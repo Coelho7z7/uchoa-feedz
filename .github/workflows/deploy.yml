@@ -8,7 +8,8 @@ on:
     branches: [main]
   workflow_dispatch:
 
-# Publishing uses the Cloudflare token, so the GitHub token only needs to read the code.
+# Publishing uses the Cloudflare token, so the GitHub token only needs to read the code. Only the release job,
+# which runs no project code, may write: it tags what was deployed.
 permissions:
   contents: read
 
@@ -67,3 +68,19 @@ jobs:
           done
           echo "::error::Production is not answering as expected. To go back to the previous version, run: npx wrangler rollback"
           exit 1
+
+  # Each deploy becomes a GitHub release listing its pull requests, so it's clear what reached production and when.
+  release:
+    needs: deploy
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Publish a GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          DEPLOYED_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+        run: |
+          release_tag="v$(date -u +%Y.%m.%d-%H%M)"
+          gh release create "$release_tag" --target "$DEPLOYED_SHA" --title "$release_tag" --generate-notes
