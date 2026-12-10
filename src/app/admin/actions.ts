@@ -4,6 +4,7 @@ import { refresh } from "next/cache";
 import type { FormState } from "@/app/auth/actions";
 import {
   cleanFullName,
+  getCurrentUserId,
   INVALID_NAME_MESSAGE,
   isValidFullName,
   MAXIMUM_NAME_LENGTH,
@@ -34,9 +35,13 @@ function readOptionalText(formData: FormData, fieldName: string) {
   return value || null;
 }
 
-function readOptionalDate(formData: FormData, fieldName: string) {
-  const value = readOptionalText(formData, fieldName);
-  return value && DATE_PATTERN.test(value) ? value : null;
+function isValidDate(value: string) {
+  if (!DATE_PATTERN.test(value)) {
+    return false;
+  }
+
+  const parsedDate = new Date(`${value}T00:00:00Z`);
+  return !Number.isNaN(parsedDate.getTime()) && parsedDate.toISOString().startsWith(value);
 }
 
 export async function updateTeamMember(
@@ -47,6 +52,8 @@ export async function updateTeamMember(
   const fullName = cleanFullName(String(formData.get("fullName") ?? ""));
   const jobTitle = readOptionalText(formData, "jobTitle");
   const department = readOptionalText(formData, "department");
+  const birthDate = readOptionalText(formData, "birthDate");
+  const hireDate = readOptionalText(formData, "hireDate");
   const role = formData.get("role");
 
   if (!fullName) {
@@ -65,6 +72,10 @@ export async function updateTeamMember(
     return { errorMessage: "Escolha um setor da lista." };
   }
 
+  if ((birthDate && !isValidDate(birthDate)) || (hireDate && !isValidDate(hireDate))) {
+    return { errorMessage: "Informe datas válidas ou deixe o campo vazio." };
+  }
+
   if (role !== "member" && role !== "admin") {
     return { errorMessage: "Escolha uma permissão válida." };
   }
@@ -75,8 +86,8 @@ export async function updateTeamMember(
     new_full_name: fullName,
     new_job_title: jobTitle,
     new_department: department,
-    new_birth_date: readOptionalDate(formData, "birthDate"),
-    new_hire_date: readOptionalDate(formData, "hireDate"),
+    new_birth_date: birthDate,
+    new_hire_date: hireDate,
     new_role: role,
   });
 
@@ -165,7 +176,7 @@ export async function invitePerson(_previousState: InviteFormState, formData: Fo
     return { status: "error", message: "Os convites por aqui ainda não foram configurados. Convide pelo painel do Supabase." };
   }
 
-  const { error } = await adminClient.auth.admin.inviteUserByEmail(email, {
+  const { data: invited, error } = await adminClient.auth.admin.inviteUserByEmail(email, {
     data: fullName ? { full_name: fullName } : undefined,
   });
 
@@ -175,6 +186,17 @@ export async function invitePerson(_previousState: InviteFormState, formData: Fo
       console.error("Failed to invite", email, error);
     }
     return { status: "error", message: knownErrorMessage ?? "Não foi possível enviar o convite. Tente novamente." };
+  }
+
+  // The secret key skips the database triggers that record the other HR actions, so the invite is recorded here.
+  const { error: auditError } = await adminClient.from("hr_audit_log").insert({
+    actor_id: await getCurrentUserId(),
+    action: "person_invited",
+    target_profile_id: invited.user.id,
+    details: { email },
+  });
+  if (auditError) {
+    console.error(`Failed to record the invite of ${email} in the HR audit log`, auditError);
   }
 
   refresh();

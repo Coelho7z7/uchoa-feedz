@@ -79,7 +79,9 @@ As regras de acesso ficam no banco, com Row Level Security do Postgres em todas 
 - **Nomes:** ninguém pode escolher um nome igual ao de um colega, nem usar letras parecidas de outros alfabetos ou caracteres invisíveis para se passar por outra pessoa.
 - **Menções:** só é notificado quem foi de fato citado no texto.
 - **Limite de frequência:** por minuto, cada pessoa pode criar até 5 publicações, 20 comentários, 60 reações, 30 votos, 5 feedbacks e 20 respostas. Acima disso, o banco recusa, mesmo que alguém use a API direto por um script.
-- **Tentativas de login:** por minuto, até 30 tentativas de login ou de "esqueci a senha" por endereço de internet e 5 por e-mail. O limite fica no Worker da Cloudflare (`wrangler.jsonc`), porque o Supabase só enxerga o endereço do servidor.
+- **Verificação em duas etapas do RH:** as funções do RH só funcionam numa sessão que também digitou o código de um app autenticador (Google Authenticator, Microsoft Authenticator...). A regra fica no banco, então uma senha do RH vazada sozinha não dá acesso aos dados da equipe. No primeiro acesso, o app leva o RH para conectar o autenticador.
+- **Registro de ações do RH:** mudar papel, cargo ou setor, bloquear ou liberar acesso, convidar, fixar publicações, mandar lembretes e apagar o que um colega escreveu ficam registrados com quem fez e quando. O RH vê o registro em *Painel do RH → Registro*, e ninguém consegue editar nem apagar esse histórico pelo app.
+- **Tentativas de login:** por minuto, até 30 tentativas de login, de "esqueci a senha" ou de código do autenticador por endereço de internet e 5 por e-mail. O limite fica no Worker da Cloudflare (`wrangler.jsonc`), porque o Supabase só enxerga o endereço do servidor.
 
 Essas regras têm testes automatizados em SQL (pgTAP), em `supabase/tests/database/`.
 
@@ -123,12 +125,10 @@ Em desenvolvimento, o app usa um Supabase local, em Docker, e nunca o banco de p
    npx supabase start
    ```
 
-3. Crie o `.env.development.local` com os endereços locais. No `npm run dev`, ele tem prioridade sobre o `.env.local`:
+3. Crie o `.env.local` com os endereços locais:
 
    ```bash
-   NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321
-   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_ACJWlzQHlZjBrEguHvfOxg_3BJgxAaH
-   SUPABASE_SECRET_KEY=sb_secret_N7UND0UgjKTVK-Uodkm0Hg_xSvEMPvz
+   cp .env.example .env.local
    ```
 
    Essas são as chaves padrão de todo Supabase local (`npx supabase status` mostra as mesmas). Elas não servem para nada fora da sua máquina.
@@ -139,7 +139,7 @@ Em desenvolvimento, o app usa um Supabase local, em Docker, e nunca o banco de p
    npm run dev
    ```
 
-5. Entre com `rh@demo.uchoa.local` e a senha `uchoa-local`, uma conta de RH que só existe no banco local.
+5. Entre com `rh@demo.uchoa.local` e a senha `uchoa-local`, uma conta de RH que só existe no banco local. Para o código pedido em seguida, adicione a chave `JBSWY3DPEHPK3PXP` num app autenticador.
 
 No dia a dia:
 
@@ -149,7 +149,7 @@ No dia a dia:
 - `npx supabase stop` desliga tudo e mantém os dados.
 - O Supabase CLI também lê o `.env.local`, então cada linha dele precisa estar no formato `NOME=valor`.
 
-O `.env.local` aponta para a produção e é usado pelo `npm run build` e pelo `npm run deploy`. Para criá-lo, copie `.env.example` e preencha com a URL e a chave publicável do projeto (em *Project Settings → API Keys*). A `SUPABASE_SECRET_KEY` é opcional: só é necessária para o RH enviar convites pelo painel. Ela dá acesso total ao banco, então fica só no servidor (nunca com o prefixo `NEXT_PUBLIC_`) e nunca vai para o Git.
+Nenhum arquivo na máquina aponta para a produção: `npm run dev`, `npm run build`, `npm start` e o Supabase CLI usam sempre o banco local. Os valores de produção ficam só nas configurações do repositório no GitHub (veja *Deploy*), e por isso um comando rodado no lugar errado não mexe em dados reais.
 
 Para ter os dados de exemplo em outro projeto Supabase, rode `supabase/seed/demo-data.sql` no *SQL Editor*. Para tirar tudo depois, rode `supabase/seed/remove-demo-data.sql`.
 
@@ -205,6 +205,12 @@ npm run test:e2e
 
    Quem esquece a senha pede o link em **Esqueci minha senha**, na tela de login, e cria a nova senha pelo link do e-mail.
 
+6. **Verificação em duas etapas:** em *Authentication → Multi-Factor*, confira que **TOTP (App Authenticator)** está ligado (já vem ligado). Se alguém do RH perder o celular, apague o autenticador dela no *SQL Editor* e, no próximo acesso, o app pede para conectar um novo:
+
+   ```sql
+   delete from auth.mfa_factors where user_id = (select id from auth.users where email = '<e-mail da pessoa>');
+   ```
+
 </details>
 
 <details>
@@ -212,7 +218,7 @@ npm run test:e2e
 
 O Uchôa Feedz roda no Cloudflare Workers, em [uchoa-feedz.matheushclope.workers.dev](https://uchoa-feedz.matheushclope.workers.dev).
 
-Todo push na `main` é publicado sozinho, depois que o CI passa. Antes de publicar o código, o workflow aplica no banco de produção as migrations de `supabase/migrations/` que ainda não rodaram. Em seguida, confere se `/login` responde. Se não responder, ele falha e avisa no GitHub.
+Todo push na `main` é publicado sozinho, depois que o CI passa. Antes de publicar o código, o workflow aplica no banco de produção as migrations de `supabase/migrations/` que ainda não rodaram. Em seguida, confere se `/login` responde. Se não responder, ele falha e avisa no GitHub. Se der certo, cria um release no GitHub com a data (por exemplo, `v2026.12.10-1830`) e a lista dos PRs que entraram, para ficar claro o que está em produção.
 
 Para isso, o repositório precisa, em *Settings → Secrets and variables → Actions*:
 
@@ -245,12 +251,38 @@ npx supabase migration repair --status applied (Get-ChildItem supabase/migration
 
 Depois, `npx supabase migration list --remote="<SUPABASE_DB_URL>"` deve mostrar todas as migrations nas duas colunas, local e remota.
 
-Para publicar na mão, com o `.env.local` preenchido, rode `npm run deploy`. Para voltar à versão anterior, rode `npx wrangler rollback`.
+Para publicar na mão, rode o workflow em *Actions → Deploy → Run workflow*, na `main`. Não rode `npm run deploy` na sua máquina: o build levaria para produção os endereços do Supabase local e pularia o CI e as migrations. Para voltar à versão anterior, rode `npx wrangler rollback`.
+
+O Worker publicado tem cerca de 2,6 MB, perto do limite de 3 MB do plano gratuito do Cloudflare Workers. Por isso, não adicione dependências que rodem no servidor. Se uma funcionalidade realmente precisar de uma, o caminho é passar para o plano pago (limite de 10 MB), não dividir o Worker.
 
 Em produção:
 
 - A `SUPABASE_SECRET_KEY` fica como secret do Worker: `npx wrangler secret put SUPABASE_SECRET_KEY`.
 - No Supabase, o **Site URL** precisa ser a URL de produção, senão os links dos convites apontam para o lugar errado.
+
+</details>
+
+<details>
+<summary><strong>Backup</strong></summary>
+
+Todo dia às 3h (horário de Brasília), o workflow **Backup** copia o banco de produção e guarda o arquivo criptografado por 30 dias em *Actions → Backup → Artifacts*. Para fazer uma cópia na hora, rode o workflow em *Actions → Backup → Run workflow*.
+
+Ele usa dois secrets em *Settings → Secrets and variables → Actions*:
+
+- `SUPABASE_DB_URL`: a mesma connection string do deploy (*Supabase → Connect → Session pooler*).
+- `BACKUP_PASSPHRASE`: uma senha longa só para os backups. Guarde-a fora do GitHub, num cofre de senhas. Sem ela, os backups não abrem.
+
+O backup tem o banco inteiro, com as contas, mas não as fotos dos posts e dos perfis, que ficam no *Storage* do Supabase.
+
+Para restaurar num projeto Supabase novo, com o `gpg` e o `psql` instalados:
+
+```bash
+gpg --decrypt uchoa-feedz-AAAA-MM-DD.tar.gz.gpg | tar -xz
+psql --single-transaction --variable ON_ERROR_STOP=1 \
+  --file roles.sql --file schema.sql \
+  --command 'SET session_replication_role = replica' --file data.sql \
+  --dbname "<connection string do projeto novo>"
+```
 
 </details>
 

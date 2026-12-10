@@ -1,13 +1,14 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import type { Department } from "@/lib/departments";
 import type { Database } from "@/lib/supabase/database";
+import { generateTotpCode } from "@/test/totp";
 
 // The default address and keys of every local Supabase (`npx supabase start`). The integration tests never
-// read .env.local, which points to production.
+// read .env.local, so they work whatever it holds.
 export const LOCAL_SUPABASE_URL = "http://127.0.0.1:54321";
 const LOCAL_PUBLISHABLE_KEY = "sb_publishable_ACJWlzQHlZjBrEguHvfOxg_3BJgxAaH";
 export const LOCAL_SECRET_KEY = "sb_secret_N7UND0UgjKTVK-Uodkm0Hg_xSvEMPvz";
-const TEST_PERSON_PASSWORD = "uchoa-integration";
+export const TEST_PERSON_PASSWORD = "uchoa-integration";
 
 const IN_MEMORY_SESSION = { auth: { persistSession: false, autoRefreshToken: false } };
 
@@ -66,7 +67,27 @@ export async function createTestPerson({ role = "member", department = "engineer
     throw new Error(`Could not sign in as ${email}: ${signInError.message}`);
   }
 
+  if (role === "admin") {
+    await passSecondFactor(person);
+  }
+
   return person;
+}
+
+// HR powers only work in a session that also passed the authenticator app's code.
+async function passSecondFactor(person: TestPerson) {
+  const { data: factor, error: enrollError } = await person.client.auth.mfa.enroll({ factorType: "totp" });
+  if (enrollError) {
+    throw new Error(`Could not add an authenticator app for ${person.email}: ${enrollError.message}`);
+  }
+
+  const { error: verifyError } = await person.client.auth.mfa.challengeAndVerify({
+    factorId: factor.id,
+    code: generateTotpCode(factor.totp.secret),
+  });
+  if (verifyError) {
+    throw new Error(`Could not pass the second factor as ${person.email}: ${verifyError.message}`);
+  }
 }
 
 // The server actions run as whoever was passed here last.

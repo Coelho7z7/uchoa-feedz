@@ -33,19 +33,35 @@ export type Profile = {
   role: "member" | "admin";
 };
 
-export const getCurrentUserId = cache(async (): Promise<string> => {
+const getCurrentClaims = cache(async () => {
   const supabase = await createClient();
   const { data: claimsResult } = await supabase.auth.getClaims();
-  const userId = claimsResult?.claims.sub;
+  const claims = claimsResult?.claims;
 
-  if (!userId) {
+  if (!claims?.sub) {
     redirect("/login");
   }
 
-  return userId;
+  return claims;
 });
 
+export const getCurrentUserId = cache(async (): Promise<string> => (await getCurrentClaims()).sub);
+
 export const getCurrentProfile = cache(async (): Promise<Profile> => {
+  if (await isHrWithoutSecondFactor()) {
+    redirect("/mfa");
+  }
+
+  return getProfileWithoutSecondFactorCheck();
+});
+
+// The database only grants HR powers to sessions that also passed the authenticator app's code (aal2).
+export async function isHrWithoutSecondFactor() {
+  const [profile, claims] = await Promise.all([getProfileWithoutSecondFactorCheck(), getCurrentClaims()]);
+  return profile.role === "admin" && claims.aal !== "aal2";
+}
+
+export const getProfileWithoutSecondFactorCheck = cache(async (): Promise<Profile> => {
   const [supabase, userId] = await Promise.all([createClient(), getCurrentUserId()]);
   const { data: profile, error } = await supabase
     .from("profiles")

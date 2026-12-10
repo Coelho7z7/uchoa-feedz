@@ -14,6 +14,10 @@
     "additional_redirect_urls": ["http://localhost:3000"],
     // HR invites everyone, like in production.
     "enable_signup": false,
+    // HR powers need the authenticator app's code, and hosted projects already have it on.
+    "mfa": {
+      "totp": { "enroll_enabled": true, "verify_enabled": true }
+    },
     "email": {
       // Same links as the production templates described in the README.
       "template": {

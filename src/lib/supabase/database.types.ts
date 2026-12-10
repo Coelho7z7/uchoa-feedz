@@ -109,6 +109,32 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"hr_audit_log": {
+                  Row: {
+                    "action": string,"actor_id": string | null,"created_at": string,"details": NonNullable<Json>,"id": number,"post_id": string | null,"target_profile_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "action": string,"actor_id"?: string | null,"created_at"?: string,"details"?: NonNullable<Json>,"id"?: never,"post_id"?: string | null,"target_profile_id"?: string | null
+                  }
+                  Update: {
+                    "action"?: string,"actor_id"?: string | null,"created_at"?: string,"details"?: NonNullable<Json>,"id"?: never,"post_id"?: string | null,"target_profile_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "hr_audit_log_actor_id_fkey"
+      columns: ["actor_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "hr_audit_log_target_profile_id_fkey"
+      columns: ["target_profile_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"mood_checkins": {
                   Row: {
                     "checkin_date": string,"created_at": string,"mood": number,"user_id": string
