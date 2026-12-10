@@ -19,7 +19,11 @@ export default defineConfig({
     baseURL: "http://localhost:3100",
     trace: "retain-on-failure",
   },
-  projects: [{ name: "desktop", use: { ...devices["Desktop Chrome"] } }],
+  // Most people open the app on their phones, so every test also runs at a phone's size and with touch.
+  projects: [
+    { name: "desktop", use: { ...devices["Desktop Chrome"] } },
+    { name: "phone", use: { ...devices["Pixel 7"] } },
+  ],
   webServer: {
     // A production build, so the tests also cover what dev mode hides (the CSP, for example).
     command: "npx next build && npx next start --port 3100",
