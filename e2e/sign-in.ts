@@ -46,6 +46,16 @@ export async function deletePost(page: Page, post: Locator) {
   await expect(post).toHaveCount(0);
 }
 
+// A real 1x1 PNG: the app checks the first bytes of a post photo and redraws an avatar on a canvas.
+export const TEST_PHOTO = {
+  name: "foto.png",
+  mimeType: "image/png",
+  buffer: Buffer.from(
+    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==",
+    "base64",
+  ),
+};
+
 // Each run writes its own text, so a run never matches what an earlier run left in the local database.
 export function uniqueText(prefix: string) {
   return `${prefix} ${Date.now().toString(36)}`;
