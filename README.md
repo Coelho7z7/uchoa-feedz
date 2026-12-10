@@ -79,7 +79,8 @@ As regras de acesso ficam no banco, com Row Level Security do Postgres em todas 
 - **Nomes:** ninguém pode escolher um nome igual ao de um colega, nem usar letras parecidas de outros alfabetos ou caracteres invisíveis para se passar por outra pessoa.
 - **Menções:** só é notificado quem foi de fato citado no texto.
 - **Limite de frequência:** por minuto, cada pessoa pode criar até 5 publicações, 20 comentários, 60 reações, 30 votos, 5 feedbacks e 20 respostas. Acima disso, o banco recusa, mesmo que alguém use a API direto por um script.
-- **Tentativas de login:** por minuto, até 30 tentativas de login ou de "esqueci a senha" por endereço de internet e 5 por e-mail. O limite fica no Worker da Cloudflare (`wrangler.jsonc`), porque o Supabase só enxerga o endereço do servidor.
+- **Verificação em duas etapas do RH:** as funções do RH só funcionam numa sessão que também digitou o código de um app autenticador (Google Authenticator, Microsoft Authenticator...). A regra fica no banco, então uma senha do RH vazada sozinha não dá acesso aos dados da equipe. No primeiro acesso, o app leva o RH para conectar o autenticador.
+- **Tentativas de login:** por minuto, até 30 tentativas de login, de "esqueci a senha" ou de código do autenticador por endereço de internet e 5 por e-mail. O limite fica no Worker da Cloudflare (`wrangler.jsonc`), porque o Supabase só enxerga o endereço do servidor.
 
 Essas regras têm testes automatizados em SQL (pgTAP), em `supabase/tests/database/`.
 
@@ -137,7 +138,7 @@ Em desenvolvimento, o app usa um Supabase local, em Docker, e nunca o banco de p
    npm run dev
    ```
 
-5. Entre com `rh@demo.uchoa.local` e a senha `uchoa-local`, uma conta de RH que só existe no banco local.
+5. Entre com `rh@demo.uchoa.local` e a senha `uchoa-local`, uma conta de RH que só existe no banco local. Para o código pedido em seguida, adicione a chave `JBSWY3DPEHPK3PXP` num app autenticador.
 
 No dia a dia:
 
@@ -202,6 +203,12 @@ npm run test:e2e
    ```
 
    Quem esquece a senha pede o link em **Esqueci minha senha**, na tela de login, e cria a nova senha pelo link do e-mail.
+
+6. **Verificação em duas etapas:** em *Authentication → Multi-Factor*, confira que **TOTP (App Authenticator)** está ligado (já vem ligado). Se alguém do RH perder o celular, apague o autenticador dela no *SQL Editor* e, no próximo acesso, o app pede para conectar um novo:
+
+   ```sql
+   delete from auth.mfa_factors where user_id = (select id from auth.users where email = '<e-mail da pessoa>');
+   ```
 
 </details>
 
