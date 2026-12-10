@@ -79,3 +79,19 @@ test("HR publishes an announcement and sees a member confirm reading it", async 
   await page.getByRole("alertdialog").getByRole("button", { name: "Excluir" }).click();
   await expect(announcement).toHaveCount(0);
 });
+
+test("HR blocks a colleague's access and finds it in the HR action log", async ({ page }) => {
+  const member = await createTestPerson({ role: "member" });
+
+  await signInAsLocalHr(page);
+  await page.goto("/admin?section=team");
+  await page.getByLabel("Buscar por nome, e-mail ou cargo").fill(member.fullName);
+  const team = page.getByRole("region", { name: "Equipe" });
+  await team.getByRole("button", { name: "Editar" }).click();
+  await team.getByRole("button", { name: "Bloquear acesso" }).click();
+  await page.getByRole("alertdialog").getByRole("button", { name: "Bloquear acesso" }).click();
+  await expect(page.getByText(/^Acesso de .+ bloqueado$/)).toBeVisible();
+
+  await page.getByRole("link", { name: "Registro" }).click();
+  await expect(page.getByText(`tirou o acesso de ${member.fullName}`).first()).toBeVisible();
+});
