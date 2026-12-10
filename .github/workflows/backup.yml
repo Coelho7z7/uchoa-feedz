@@ -8,6 +8,9 @@ on:
     - cron: "0 6 * * *"
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 concurrency:
   group: database-backup
   cancel-in-progress: false
@@ -29,17 +32,19 @@ jobs:
             echo "::error::Missing repository secrets:$missing_settings. See the Backup section of the README."
             exit 1
           fi
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 22
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
       # Same split as Supabase's restore guide: roles, then structure, then data.
       - name: Dump the database
         run: |
           mkdir backup
-          npx --yes supabase@3.4.0 db dump --remote="$SUPABASE_DB_URL" --role-only -f backup/roles.sql
-          npx --yes supabase@3.4.0 db dump --remote="$SUPABASE_DB_URL" -f backup/schema.sql
-          npx --yes supabase@3.4.0 db dump --remote="$SUPABASE_DB_URL" --data-only --use-copy -f backup/data.sql
+          npx supabase db dump --remote="$SUPABASE_DB_URL" --role-only -f backup/roles.sql
+          npx supabase db dump --remote="$SUPABASE_DB_URL" -f backup/schema.sql
+          npx supabase db dump --remote="$SUPABASE_DB_URL" --data-only --use-copy -f backup/data.sql
       - name: Encrypt the dump
         id: encrypt
         run: |
@@ -49,7 +54,7 @@ jobs:
             --passphrase-file <(printf '%s' "$BACKUP_PASSPHRASE") \
             --output "$backup_file" backup.tar.gz
           echo "file=$backup_file" >> "$GITHUB_OUTPUT"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ${{ steps.encrypt.outputs.file }}
           path: ${{ steps.encrypt.outputs.file }}
