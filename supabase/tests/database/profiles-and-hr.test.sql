@@ -1,7 +1,7 @@
 begin;
 \ir helpers.psql
 
-select plan(15);
+select plan(19);
 
 select pg_temp.create_person('ana') as ana \gset
 select pg_temp.create_person('bruno') as bruno \gset
@@ -86,6 +86,28 @@ select throws_ok(
   format($$ select public.remind_announcement_readers(%L) $$, gen_random_uuid()),
   '42501', 'Only HR can send reminders',
   'A member cannot send announcement reminders'
+);
+
+-- A stolen HR password alone must not be enough: without the authenticator app's code, HR is just a member.
+select pg_temp.sign_in_as(:'rh', 'aal1');
+
+select ok(not public.is_admin(), 'HR without the second factor is not treated as HR');
+
+select throws_ok(
+  format($$ select public.update_profile_as_admin(%L, 'Bruno', null, null, null, null, 'admin') $$, :'bruno'),
+  '42501', 'Only admins can edit profiles',
+  'HR without the second factor cannot edit profiles'
+);
+
+select is_empty(
+  $$ select * from public.get_people_for_admin() $$,
+  'HR without the second factor cannot list the team with HR details'
+);
+
+select throws_ok(
+  $$ insert into public.posts (body, kind) values ('Comunicado', 'announcement') $$,
+  '42501', null,
+  'HR without the second factor cannot publish an announcement'
 );
 
 select pg_temp.sign_in_as(:'rh');

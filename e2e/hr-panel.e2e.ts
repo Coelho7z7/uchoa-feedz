@@ -1,8 +1,33 @@
 import { expect, test } from "@playwright/test";
-import { createTestPerson, deleteCreatedTestPeople, TEST_PERSON_PASSWORD } from "../src/test/local-supabase";
-import { signIn, signInAsLocalHr, uniqueText } from "./sign-in";
+import {
+  createTestPerson,
+  deleteCreatedTestPeople,
+  localAdminClient,
+  TEST_PERSON_PASSWORD,
+} from "../src/test/local-supabase";
+import { generateTotpCode } from "../src/test/totp";
+import { signIn, signInAsLocalHr, submitSignIn, uniqueText } from "./sign-in";
 
 test.afterAll(deleteCreatedTestPeople);
+
+test("someone new in HR connects an authenticator app before opening the panel", async ({ page }) => {
+  const newHrPerson = await createTestPerson({ role: "member" });
+  const { error } = await localAdminClient.from("profiles").update({ role: "admin" }).eq("id", newHrPerson.id);
+  expect(error).toBeNull();
+
+  await submitSignIn(page, newHrPerson.email, TEST_PERSON_PASSWORD);
+  await expect(page).toHaveURL("/mfa");
+  await page.getByRole("button", { name: "Mostrar QR code" }).click();
+  await expect(page.getByRole("img", { name: "QR code para conectar o app autenticador" })).toBeVisible();
+
+  const authenticatorKey = await page.locator("code").textContent();
+  await page.getByLabel("Código do app").fill(generateTotpCode(authenticatorKey ?? ""));
+  await page.getByRole("button", { name: "Confirmar" }).click();
+  await expect(page).toHaveURL("/");
+
+  await page.goto("/admin");
+  await expect(page.getByRole("link", { name: "Visão geral" })).toBeVisible();
+});
 
 test("HR opens the panel and finds a colleague in the team list", async ({ page }) => {
   await signInAsLocalHr(page);

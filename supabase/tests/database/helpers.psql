@@ -14,10 +14,15 @@ end;
 $$;
 
 -- Acts like a request from the app: the API runs as "authenticated" with the person's id in the JWT.
-create function pg_temp.sign_in_as(person_id uuid) returns void
+-- aal2 means the session also passed the authenticator app's code, which HR powers require.
+create function pg_temp.sign_in_as(person_id uuid, assurance_level text default 'aal2') returns void
 language plpgsql as $$
 begin
-  perform set_config('request.jwt.claims', json_build_object('sub', person_id, 'role', 'authenticated')::text, true);
+  perform set_config(
+    'request.jwt.claims',
+    json_build_object('sub', person_id, 'role', 'authenticated', 'aal', assurance_level)::text,
+    true
+  );
   perform set_config('role', 'authenticated', true);
 end;
 $$;

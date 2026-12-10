@@ -18,7 +18,7 @@ export const SIGN_IN_LIMIT_MESSAGE = "Muitas tentativas seguidas. Espere um minu
 // The app signs in through Supabase from the server, so Supabase sees the server's address and can't tell one visitor
 // from another. These limits, set in wrangler.jsonc, slow down password guessing: per address, loose enough for a
 // whole office behind one connection, and per e-mail, so guessing one person's password from many addresses is slow too.
-export async function isOverSignInLimit(action: "sign-in" | "password-reset", email: string) {
+export async function isOverSignInLimit(action: "sign-in" | "password-reset" | "second-factor", email: string) {
   const visitorAddress = (await headers()).get("cf-connecting-ip");
 
   // Only Cloudflare sends the visitor's address, so local development and the end-to-end tests run without limits.
