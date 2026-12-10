@@ -254,6 +254,30 @@ Em produção:
 
 </details>
 
+<details>
+<summary><strong>Backup</strong></summary>
+
+Todo dia às 3h (horário de Brasília), o workflow **Backup** copia o banco de produção e guarda o arquivo criptografado por 30 dias em *Actions → Backup → Artifacts*. Para fazer uma cópia na hora, rode o workflow em *Actions → Backup → Run workflow*.
+
+Ele usa dois secrets em *Settings → Secrets and variables → Actions*:
+
+- `SUPABASE_DB_URL`: a mesma connection string do deploy (*Supabase → Connect → Session pooler*).
+- `BACKUP_PASSPHRASE`: uma senha longa só para os backups. Guarde-a fora do GitHub, num cofre de senhas. Sem ela, os backups não abrem.
+
+O backup tem o banco inteiro, com as contas, mas não as fotos dos posts e dos perfis, que ficam no *Storage* do Supabase.
+
+Para restaurar num projeto Supabase novo, com o `gpg` e o `psql` instalados:
+
+```bash
+gpg --decrypt uchoa-feedz-AAAA-MM-DD.tar.gz.gpg | tar -xz
+psql --single-transaction --variable ON_ERROR_STOP=1 \
+  --file roles.sql --file schema.sql \
+  --command 'SET session_replication_role = replica' --file data.sql \
+  --dbname "<connection string do projeto novo>"
+```
+
+</details>
+
 ## Licença
 
 O código está sob a [licença MIT](LICENSE). O nome, a logo e as imagens da Uchôa Construções não fazem parte da licença.
