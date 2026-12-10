@@ -284,6 +284,33 @@ psql --single-transaction --variable ON_ERROR_STOP=1 \
   --dbname "<connection string do projeto novo>"
 ```
 
+Os backups feitos até 10/12/2026 trazem as tabelas `storage.buckets_vectors` e `storage.vector_indexes`, que um projeto novo não deixa gravar, e por isso a restauração inteira falha. Antes de restaurar um deles, tire essas tabelas do `data.sql`:
+
+```bash
+awk '/^COPY "storage"\."(buckets_vectors|vector_indexes)"/{skip=1} !skip{print} skip && /^\\\.$/{skip=0}' data.sql > data-fixed.sql
+mv data-fixed.sql data.sql
+```
+
+### Testar a restauração
+
+Um backup só vale se restaura. Teste de vez em quando, num Supabase local vazio, separado do de desenvolvimento:
+
+1. Baixe um backup em *Actions → Backup → Artifacts* e abra-o com o `gpg`, como acima.
+2. Pare o Supabase de desenvolvimento com `npx supabase stop`, que mantém os dados dele.
+3. Copie a pasta `supabase/` para uma pasta fora do repositório. Na cópia, apague os arquivos de `migrations/`, troque o `project_id` de `config.jsonc` por `uchoa-feedz-restore` e deixe `"sql_paths": []`. Suba com `npx supabase start --workdir <pasta>`.
+4. Restaure com o comando acima, usando `postgresql://postgres:postgres@127.0.0.1:54322/postgres` como connection string.
+5. Rode a consulta abaixo no banco restaurado e no *SQL Editor* de produção. Os números devem ser iguais, descontado o que mudou em produção depois do backup. Depois, rode `npm run dev` e entre com a sua conta de produção: o mural deve aparecer como estava.
+
+   ```sql
+   select
+     (select count(*) from auth.users) as accounts,
+     (select count(*) from public.posts) as posts,
+     (select count(*) from public.feedbacks) as feedbacks,
+     (select count(*) from public.mood_checkins) as mood_checkins;
+   ```
+
+6. Apague tudo, porque o backup tem feedbacks privados: `npx supabase stop --no-backup --workdir <pasta>`, e delete os arquivos `.sql` e o `.gpg`. Depois, volte a subir o Supabase de desenvolvimento com `npx supabase start`.
+
 </details>
 
 ## Licença
