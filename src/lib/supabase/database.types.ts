@@ -273,14 +273,14 @@ isOneToOne: false
                   ]
                 },"profiles": {
                   Row: {
-                    "avatar_url": string | null,"birth_date": string | null,"created_at": string,"department": string | null,"email": string,"full_name": string,"hire_date": string | null,"id": string,"job_title": string | null,"role": string,"welcomed_at": string | null
+                    "avatar_url": string | null,"birth_date": string | null,"created_at": string,"deactivated_at": string | null,"department": string | null,"email": string,"full_name": string,"hire_date": string | null,"id": string,"job_title": string | null,"role": string,"welcomed_at": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "avatar_url"?: string | null,"birth_date"?: string | null,"created_at"?: string,"department"?: string | null,"email": string,"full_name": string,"hire_date"?: string | null,"id": string,"job_title"?: string | null,"role"?: string,"welcomed_at"?: string | null
+                    "avatar_url"?: string | null,"birth_date"?: string | null,"created_at"?: string,"deactivated_at"?: string | null,"department"?: string | null,"email": string,"full_name": string,"hire_date"?: string | null,"id": string,"job_title"?: string | null,"role"?: string,"welcomed_at"?: string | null
                   }
                   Update: {
-                    "avatar_url"?: string | null,"birth_date"?: string | null,"created_at"?: string,"department"?: string | null,"email"?: string,"full_name"?: string,"hire_date"?: string | null,"id"?: string,"job_title"?: string | null,"role"?: string,"welcomed_at"?: string | null
+                    "avatar_url"?: string | null,"birth_date"?: string | null,"created_at"?: string,"deactivated_at"?: string | null,"department"?: string | null,"email"?: string,"full_name"?: string,"hire_date"?: string | null,"id"?: string,"job_title"?: string | null,"role"?: string,"welcomed_at"?: string | null
                   }
                   Relationships: [
                     
@@ -297,8 +297,14 @@ isOneToOne: false
 "complete_welcome":
 { Args: Record<PropertyKey, never>; Returns: undefined
                            },
+"count_recent_uploads":
+{ Args: { "target_bucket_id": string }; Returns: number
+                           },
 "create_poll":
 { Args: { "option_labels": (string)[],"question": string }; Returns: string
+                           },
+"delete_old_read_notifications":
+{ Args: Record<PropertyKey, never>; Returns: number
                            },
 "get_birthdays":
 { Args: Record<PropertyKey, never>; Returns: {
@@ -320,7 +326,12 @@ isOneToOne: false
                            },
 "get_people_for_admin":
 { Args: Record<PropertyKey, never>; Returns: {
-              "avatar_url": string,"birth_date": string,"department": string,"email": string,"full_name": string,"has_signed_in": boolean,"hire_date": string,"id": string,"job_title": string,"role": string
+              "avatar_url": string,"birth_date": string,"deactivated_at": string,"department": string,"email": string,"full_name": string,"has_signed_in": boolean,"hire_date": string,"id": string,"job_title": string,"role": string
+            }[]
+                           },
+"get_poll_results":
+{ Args: { "target_post_ids": (string)[] }; Returns: {
+              "option_id": string,"vote_count": number
             }[]
                            },
 "get_upcoming_celebrations":
@@ -339,6 +350,9 @@ isOneToOne: false
                            },
 "remind_announcement_readers":
 { Args: { "target_post_id": string }; Returns: number
+                           },
+"set_access_as_admin":
+{ Args: { "has_access": boolean,"target_profile_id": string }; Returns: undefined
                            },
 "update_profile_as_admin":
 { Args: { "new_birth_date": string,"new_department": string,"new_full_name": string,"new_hire_date": string,"new_job_title": string,"new_role": string,"target_profile_id": string }; Returns: undefined

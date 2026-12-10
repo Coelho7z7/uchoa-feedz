@@ -89,7 +89,8 @@ type PostRow = {
   post_reactions: { user_id: string; kind: ReactionKind; reactor: { full_name: string } }[];
   announcement_reads: { user_id: string }[];
   poll_options: { id: string; position: number; label: string }[];
-  poll_votes: { option_id: string; user_id: string }[];
+  // Votes are private, so this only ever holds the viewer's own vote.
+  poll_votes: { option_id: string }[];
   comments: {
     id: string;
     body: string;
@@ -154,7 +155,7 @@ export async function getFeedPosts(currentUserId: string, filters: FeedFilters =
     post_reactions (user_id, kind, reactor:profiles!user_id (full_name)),
     announcement_reads (user_id),
     poll_options!poll_options_post_id_fkey (id, position, label),
-    poll_votes!poll_votes_post_id_fkey (option_id, user_id),
+    poll_votes!poll_votes_post_id_fkey (option_id),
     comments (id, body, created_at, edited_at, mentioned_user_ids, author:profiles!author_id (${AUTHOR_COLUMNS}))`,
   );
 
@@ -196,7 +197,10 @@ export async function getFeedPosts(currentUserId: string, filters: FeedFilters =
     throw new Error(`Failed to load feed posts: ${error.message}`);
   }
 
-  const imageUrlsByPath = await createImageUrls(postRows.flatMap((postRow) => postRow.image_path ?? []));
+  const [imageUrlsByPath, voteCountsByOptionId] = await Promise.all([
+    createImageUrls(postRows.flatMap((postRow) => postRow.image_path ?? [])),
+    getPollVoteCounts(postRows.flatMap((postRow) => (postRow.kind === "poll" ? postRow.id : []))),
+  ]);
   const mentionedPeopleById = new Map(people.map(({ id, full_name }) => [id, { id, full_name }]));
   const toMentionedPeople = (mentionedUserIds: string[]) =>
     mentionedUserIds.flatMap((mentionedUserId) => mentionedPeopleById.get(mentionedUserId) ?? []);
@@ -215,7 +219,7 @@ export async function getFeedPosts(currentUserId: string, filters: FeedFilters =
     isMine: postRow.author.id === currentUserId,
     mentionedPeople: toMentionedPeople(postRow.mentioned_user_ids),
     praise: toFeedPraise(postRow),
-    poll: postRow.kind === "poll" ? summarizePoll(postRow, currentUserId) : null,
+    poll: postRow.kind === "poll" ? summarizePoll(postRow, voteCountsByOptionId) : null,
     readConfirmation:
       postRow.kind === "announcement"
         ? {
@@ -249,18 +253,38 @@ function toFeedPraise({ praise_value: value, praised_user: recipient, praised_de
   return department ? { value, recipient: null, department } : null;
 }
 
-function summarizePoll({ poll_options: optionRows, poll_votes: voteRows }: PostRow, currentUserId: string): FeedPoll {
+function summarizePoll(
+  { poll_options: optionRows, poll_votes: myVoteRows }: PostRow,
+  voteCountsByOptionId: Map<string, number>,
+): FeedPoll {
+  const options = [...optionRows]
+    .sort((first, second) => first.position - second.position)
+    .map((optionRow) => ({
+      id: optionRow.id,
+      label: optionRow.label,
+      voteCount: voteCountsByOptionId.get(optionRow.id) ?? 0,
+    }));
+
   return {
-    options: [...optionRows]
-      .sort((first, second) => first.position - second.position)
-      .map((optionRow) => ({
-        id: optionRow.id,
-        label: optionRow.label,
-        voteCount: voteRows.filter((voteRow) => voteRow.option_id === optionRow.id).length,
-      })),
-    voteCount: voteRows.length,
-    myOptionId: voteRows.find((voteRow) => voteRow.user_id === currentUserId)?.option_id ?? null,
+    options,
+    voteCount: options.reduce((total, option) => total + option.voteCount, 0),
+    myOptionId: myVoteRows[0]?.option_id ?? null,
   };
+}
+
+async function getPollVoteCounts(pollPostIds: string[]): Promise<Map<string, number>> {
+  if (pollPostIds.length === 0) {
+    return new Map();
+  }
+
+  const supabase = await createClient();
+  const { data: resultRows, error } = await supabase.rpc("get_poll_results", { target_post_ids: pollPostIds });
+
+  if (error) {
+    throw new Error(`Failed to load poll results: ${error.message}`);
+  }
+
+  return new Map(resultRows.map((resultRow) => [resultRow.option_id, resultRow.vote_count]));
 }
 
 const IMAGE_URL_LIFETIME_IN_SECONDS = 60 * 60;
@@ -292,6 +316,7 @@ export const getPeople = cache(async (): Promise<FeedAuthor[]> => {
   const { data: people, error } = await supabase
     .from("profiles")
     .select(AUTHOR_COLUMNS)
+    .is("deactivated_at", null)
     .order("full_name")
     .overrideTypes<FeedAuthor[], { merge: false }>();
 

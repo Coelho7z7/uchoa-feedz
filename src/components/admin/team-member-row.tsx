@@ -5,6 +5,7 @@ import { useActionState, useState } from "react";
 import { toast } from "sonner";
 import { updateTeamMember } from "@/app/admin/actions";
 import type { FormState } from "@/app/auth/actions";
+import { TeamMemberAccessButton } from "@/components/admin/team-member-access-button";
 import { DepartmentBadge } from "@/components/department-badge";
 import { FormError } from "@/components/form-error";
 import { Button } from "@/components/ui/button";
@@ -54,7 +55,12 @@ export function TeamMemberRow({ teamMember, isCurrentUser }: TeamMemberRowProps)
             {teamMember.role === "admin" && (
               <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary">RH</span>
             )}
-            {!teamMember.has_signed_in && (
+            {teamMember.deactivated_at && (
+              <span className="rounded-full bg-destructive/10 px-2 py-0.5 text-xs font-medium text-destructive">
+                Acesso bloqueado
+              </span>
+            )}
+            {!teamMember.has_signed_in && !teamMember.deactivated_at && (
               <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-800 dark:bg-amber-400/15 dark:text-amber-300">
                 Convite pendente
               </span>
@@ -150,7 +156,12 @@ export function TeamMemberRow({ teamMember, isCurrentUser }: TeamMemberRowProps)
             </div>
           </div>
           <FormError message={formState?.errorMessage} />
-          <div className="flex justify-end gap-2">
+          <div className="flex flex-wrap justify-end gap-2">
+            {!isCurrentUser && (
+              <div className="mr-auto">
+                <TeamMemberAccessButton teamMember={teamMember} disabled={isSaving} />
+              </div>
+            )}
             <Button type="button" variant="ghost" onClick={() => setIsEditing(false)} disabled={isSaving}>
               Cancelar
             </Button>

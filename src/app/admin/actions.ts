@@ -4,7 +4,6 @@ import { refresh } from "next/cache";
 import type { FormState } from "@/app/auth/actions";
 import {
   cleanFullName,
-  getCurrentProfile,
   INVALID_NAME_MESSAGE,
   isValidFullName,
   MAXIMUM_NAME_LENGTH,
@@ -35,9 +34,13 @@ function readOptionalText(formData: FormData, fieldName: string) {
   return value || null;
 }
 
-function readOptionalDate(formData: FormData, fieldName: string) {
-  const value = readOptionalText(formData, fieldName);
-  return value && DATE_PATTERN.test(value) ? value : null;
+function isValidDate(value: string) {
+  if (!DATE_PATTERN.test(value)) {
+    return false;
+  }
+
+  const parsedDate = new Date(`${value}T00:00:00Z`);
+  return !Number.isNaN(parsedDate.getTime()) && parsedDate.toISOString().startsWith(value);
 }
 
 export async function updateTeamMember(
@@ -48,6 +51,8 @@ export async function updateTeamMember(
   const fullName = cleanFullName(String(formData.get("fullName") ?? ""));
   const jobTitle = readOptionalText(formData, "jobTitle");
   const department = readOptionalText(formData, "department");
+  const birthDate = readOptionalText(formData, "birthDate");
+  const hireDate = readOptionalText(formData, "hireDate");
   const role = formData.get("role");
 
   if (!fullName) {
@@ -66,6 +71,10 @@ export async function updateTeamMember(
     return { errorMessage: "Escolha um setor da lista." };
   }
 
+  if ((birthDate && !isValidDate(birthDate)) || (hireDate && !isValidDate(hireDate))) {
+    return { errorMessage: "Informe datas válidas ou deixe o campo vazio." };
+  }
+
   if (role !== "member" && role !== "admin") {
     return { errorMessage: "Escolha uma permissão válida." };
   }
@@ -76,8 +85,8 @@ export async function updateTeamMember(
     new_full_name: fullName,
     new_job_title: jobTitle,
     new_department: department,
-    new_birth_date: readOptionalDate(formData, "birthDate"),
-    new_hire_date: readOptionalDate(formData, "hireDate"),
+    new_birth_date: birthDate,
+    new_hire_date: hireDate,
     new_role: role,
   });
 
@@ -107,9 +116,42 @@ export async function updateTeamMember(
   return null;
 }
 
+export async function setTeamMemberAccess(teamMemberId: string, hasAccess: boolean): Promise<FormState> {
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("set_access_as_admin", {
+    target_profile_id: teamMemberId,
+    has_access: hasAccess,
+  });
+
+  if (error?.code === INSUFFICIENT_PRIVILEGE_ERROR_CODE) {
+    return { errorMessage: "Só o RH pode liberar ou bloquear o acesso." };
+  }
+
+  if (error?.message.includes("own access")) {
+    return { errorMessage: "Você não pode bloquear o seu próprio acesso." };
+  }
+
+  if (error) {
+    console.error("Failed to change the access of team member", teamMemberId, error);
+    return { errorMessage: "Não foi possível alterar o acesso. Tente novamente." };
+  }
+
+  refresh();
+  return null;
+}
+
 export async function invitePerson(_previousState: InviteFormState, formData: FormData): Promise<InviteFormState> {
-  const profile = await getCurrentProfile();
-  if (profile.role !== "admin") {
+  // The invite uses the secret key, which skips the database's own checks, so this is the only guard. is_admin()
+  // also refuses HR people whose access was turned off while their last session token is still valid.
+  const supabase = await createClient();
+  const { data: isAdmin, error: adminCheckError } = await supabase.rpc("is_admin");
+
+  if (adminCheckError) {
+    console.error("Failed to check whether the current user can invite", adminCheckError);
+    return { status: "error", message: "Não foi possível enviar o convite. Tente novamente." };
+  }
+
+  if (!isAdmin) {
     return { status: "error", message: "Só o RH pode convidar pessoas." };
   }
 

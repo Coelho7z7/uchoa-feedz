@@ -43,6 +43,11 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
+# AI assistant files (Claude Code settings, agents, commands, worktrees) stay local
+/.claude/
+/CLAUDE.md
+/AGENTS.md
+
 # cloudflare
 .open-next
 .wrangler
