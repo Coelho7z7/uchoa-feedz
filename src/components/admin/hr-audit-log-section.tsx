@@ -27,7 +27,7 @@ export function HrAuditLogSection({ entries }: HrAuditLogSectionProps) {
       ) : (
         <ol className="divide-y rounded-2xl bg-background shadow-xs ring-1 ring-border">
           {entries.map((entry) => (
-            <li key={entry.id} className="space-y-1 p-4 text-sm">
+            <li key={entry.id} className="space-y-1 p-4 text-sm break-words">
               <p>
                 <span className="font-medium">{entry.actor?.full_name ?? "Uma conta que já foi apagada"}</span>{" "}
                 {describeHrAction(entry)}
