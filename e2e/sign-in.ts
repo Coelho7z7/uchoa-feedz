@@ -29,6 +29,16 @@ export async function signInAsLocalHr(page: Page) {
   await expect(page).toHaveURL("/");
 }
 
+// Below Tailwind's sm breakpoint the Mural hides the composer behind the floating "Publicar" button.
+export async function openComposer(page: Page) {
+  const isPhone = (page.viewportSize()?.width ?? 0) < 640;
+  if (isPhone) {
+    await page.getByRole("link", { name: "Publicar" }).click();
+    return;
+  }
+  await page.getByRole("button", { name: /O que há de novo\?/ }).click();
+}
+
 // Each run writes its own text, so a run never matches what an earlier run left in the local database.
 export function uniqueText(prefix: string) {
   return `${prefix} ${Date.now().toString(36)}`;

@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { signInAsLocalHr, uniqueText } from "./sign-in";
+import { openComposer, signInAsLocalHr, uniqueText } from "./sign-in";
 
 test("publish a post, comment, react and delete it", async ({ page }) => {
   const postText = uniqueText("Publicação de teste");
@@ -7,7 +7,7 @@ test("publish a post, comment, react and delete it", async ({ page }) => {
 
   await signInAsLocalHr(page);
 
-  await page.getByRole("button", { name: /O que há de novo\?/ }).click();
+  await openComposer(page);
   await page.getByPlaceholder("Compartilhe uma novidade ou uma conquista").fill(postText);
   await page.getByRole("button", { name: "Publicar", exact: true }).click();
 
