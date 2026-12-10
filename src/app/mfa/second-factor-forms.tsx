@@ -65,8 +65,8 @@ export function SecondFactorSetup() {
           className="rounded-lg bg-white p-2"
         />
         <p className="text-center text-xs text-muted-foreground">
-          Não consegue ler? Digite esta chave no app:{" "}
-          <code className="font-mono break-all text-foreground">{setupState.secret}</code>
+          Não consegue ler? Digite esta chave no app:
+          <code className="mt-1 block font-mono text-sm break-all text-foreground select-all">{setupState.secret}</code>
         </p>
       </div>
       <SecondFactorCodeForm />
