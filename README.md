@@ -210,7 +210,7 @@ npm run test:e2e
 
 O Uchôa Feedz roda no Cloudflare Workers, em [uchoa-feedz.matheushclope.workers.dev](https://uchoa-feedz.matheushclope.workers.dev).
 
-Todo push na `main` é publicado sozinho, depois que o CI passa. Antes de publicar o código, o workflow aplica no banco de produção as migrations de `supabase/migrations/` que ainda não rodaram. Em seguida, confere se `/login` responde. Se não responder, ele falha e avisa no GitHub.
+Todo push na `main` é publicado sozinho, depois que o CI passa. Antes de publicar o código, o workflow aplica no banco de produção as migrations de `supabase/migrations/` que ainda não rodaram. Em seguida, confere se `/login` responde. Se não responder, ele falha e avisa no GitHub. Se der certo, cria um release no GitHub com a data (por exemplo, `v2026.12.10-1830`) e a lista dos PRs que entraram, para ficar claro o que está em produção.
 
 Para isso, o repositório precisa, em *Settings → Secrets and variables → Actions*:
 
