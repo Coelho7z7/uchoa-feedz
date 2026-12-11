@@ -30,5 +30,5 @@ test("HR with a wrong authenticator code stays on the second step", async ({ pag
 
 test("HR signs in and lands on the Mural", async ({ page }) => {
   await signInAsLocalHr(page);
-  await expect(page.getByRole("button", { name: /O que há de novo\?/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Mural", level: 1 })).toBeVisible();
 });
