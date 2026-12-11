@@ -6,7 +6,7 @@ import {
   TEST_PERSON_PASSWORD,
 } from "../src/test/local-supabase";
 import { generateTotpCode } from "../src/test/totp";
-import { signIn, signInAsLocalHr, submitSignIn, uniqueText } from "./sign-in";
+import { openComposer, signIn, signInAsLocalHr, submitSignIn, uniqueText } from "./sign-in";
 
 test.afterAll(deleteCreatedTestPeople);
 
@@ -43,6 +43,7 @@ test("a member can't open the HR panel or publish announcements", async ({ page 
   const member = await createTestPerson({ role: "member" });
 
   await signIn(page, member.email, TEST_PERSON_PASSWORD);
+  await openComposer(page);
   await expect(page.getByRole("button", { name: "Elogio", exact: true })).toBeVisible();
   await expect(page.getByRole("button", { name: "Comunicado", exact: true })).toHaveCount(0);
 
@@ -55,6 +56,7 @@ test("HR publishes an announcement and sees a member confirm reading it", async 
   const member = await createTestPerson({ role: "member" });
 
   await signInAsLocalHr(page);
+  await openComposer(page);
   await page.getByRole("button", { name: "Comunicado", exact: true }).click();
   await page.getByPlaceholder("Escreva o comunicado para toda a empresa").fill(announcementText);
   await page.getByRole("button", { name: "Publicar comunicado" }).click();

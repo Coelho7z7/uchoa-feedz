@@ -1,11 +1,12 @@
 import { expect, test } from "@playwright/test";
-import { signInAsLocalHr, uniqueText } from "./sign-in";
+import { openComposer, signInAsLocalHr, uniqueText } from "./sign-in";
 
 test("create a poll, vote, change the vote, take it back and delete the poll", async ({ page }) => {
   const question = uniqueText("Enquete de teste");
 
   await signInAsLocalHr(page);
 
+  await openComposer(page);
   await page.getByRole("button", { name: "Enquete", exact: true }).click();
   await page.getByPlaceholder("Faça uma pergunta para o time").fill(question);
   await page.getByLabel("Opção 1", { exact: true }).fill("Sim");

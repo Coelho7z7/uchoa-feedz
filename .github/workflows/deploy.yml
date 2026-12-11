@@ -23,7 +23,6 @@ jobs:
     if: (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
     runs-on: ubuntu-latest
     env:
-      PRODUCTION_URL: https://uchoa-feedz.matheushclope.workers.dev
       # The NEXT_PUBLIC_ values are inlined into the bundle at build time.
       NEXT_PUBLIC_SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL }}
       NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ vars.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
@@ -56,18 +55,10 @@ jobs:
       - run: npm run deploy
       - name: Check that production answers
         run: |
-          for attempt in 1 2 3 4 5; do
-            login_status=$(curl -s -o /dev/null -w "%{http_code}" "$PRODUCTION_URL/login")
-            home_status=$(curl -s -o /dev/null -w "%{http_code}" "$PRODUCTION_URL/")
-            if [ "$login_status" = "200" ] && [ "$home_status" = "307" ]; then
-              echo "Production is up: /login returned 200 and / redirected to sign in."
-              exit 0
-            fi
-            echo "Attempt $attempt: /login returned $login_status and / returned $home_status."
-            sleep 10
-          done
-          echo "::error::Production is not answering as expected. To go back to the previous version, run: npx wrangler rollback"
-          exit 1
+          if ! bash .github/scripts/check-production.sh; then
+            echo "::error::Production is not answering as expected. To go back to the previous version, run: npx wrangler rollback"
+            exit 1
+          fi
 
   # Each deploy becomes a GitHub release listing its pull requests, so it's clear what reached production and when.
   release:

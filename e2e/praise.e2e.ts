@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { signInAsLocalHr, uniqueText } from "./sign-in";
+import { openComposer, signInAsLocalHr, uniqueText } from "./sign-in";
 
 // A colleague from supabase/seed/demo-data.sql.
 const PRAISED_NAME = "Beatriz Almeida";
@@ -9,6 +9,7 @@ test("praise a colleague, find it on the Elogios page and delete it", async ({ p
 
   await signInAsLocalHr(page);
 
+  await openComposer(page);
   await page.getByRole("button", { name: "Elogio", exact: true }).click();
   await page.getByPlaceholder("Buscar colega pelo nome").fill(PRAISED_NAME);
   await page.getByRole("option", { name: PRAISED_NAME }).click();

@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it } from "vitest";
-import { invitePerson, updateTeamMember } from "@/app/admin/actions";
+import { invitePerson, setTeamMemberAccess, updateTeamMember } from "@/app/admin/actions";
 import { TAKEN_NAME_MESSAGE } from "@/lib/auth";
 import { actAs, createTestPerson, deleteUser, localAdminClient, type TestPerson } from "@/test/local-supabase";
 
@@ -24,6 +24,16 @@ function inviteForm(email: string, fullName = "") {
   formData.set("email", email);
   formData.set("fullName", fullName);
   return formData;
+}
+
+async function readAccessOf(person: TestPerson) {
+  const { data: profile } = await localAdminClient
+    .from("profiles")
+    .select("deactivated_at")
+    .eq("id", person.id)
+    .single();
+  const { data: account } = await localAdminClient.auth.admin.getUserById(person.id);
+  return { isDeactivated: Boolean(profile?.deactivated_at), isBanned: Boolean(account.user?.banned_until) };
 }
 
 let member: TestPerson;
@@ -81,6 +91,49 @@ describe("updateTeamMember", () => {
     expect(await updateTeamMember(hr.id, null, teamMemberForm({ fullName: member.fullName, role: "admin" }))).toEqual({
       errorMessage: TAKEN_NAME_MESSAGE,
     });
+  });
+});
+
+describe("setTeamMemberAccess", () => {
+  it("lets HR block someone and then give the access back", async () => {
+    const colleague = await createTestPerson();
+
+    actAs(hr);
+    expect(await setTeamMemberAccess(colleague.id, false)).toBeNull();
+    expect(await readAccessOf(colleague)).toEqual({ isDeactivated: true, isBanned: true });
+
+    expect(await setTeamMemberAccess(colleague.id, true)).toBeNull();
+    expect(await readAccessOf(colleague)).toEqual({ isDeactivated: false, isBanned: false });
+  });
+
+  it("refuses changes from someone outside HR", async () => {
+    const outsider = await createTestPerson();
+
+    actAs(outsider);
+    expect(await setTeamMemberAccess(member.id, false)).toEqual({
+      errorMessage: "Só o RH pode liberar ou bloquear o acesso.",
+    });
+    expect(await readAccessOf(member)).toEqual({ isDeactivated: false, isBanned: false });
+  });
+
+  it("keeps a blocked person from giving their own access back while their session is still valid", async () => {
+    const formerHr = await createTestPerson({ role: "admin", department: "human_resources" });
+    actAs(hr);
+    await setTeamMemberAccess(formerHr.id, false);
+
+    actAs(formerHr);
+    expect(await setTeamMemberAccess(formerHr.id, true)).toEqual({
+      errorMessage: "Só o RH pode liberar ou bloquear o acesso.",
+    });
+    expect(await readAccessOf(formerHr)).toEqual({ isDeactivated: true, isBanned: true });
+  });
+
+  it("keeps HR from blocking their own access", async () => {
+    actAs(hr);
+    expect(await setTeamMemberAccess(hr.id, false)).toEqual({
+      errorMessage: "Você não pode bloquear o seu próprio acesso.",
+    });
+    expect(await readAccessOf(hr)).toEqual({ isDeactivated: false, isBanned: false });
   });
 });
 

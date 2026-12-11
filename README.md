@@ -228,6 +228,16 @@ Para isso, o repositório precisa, em *Settings → Secrets and variables → Ac
 
 Uma migration já publicada não deve ser editada: ela não roda de novo. Para mudar o banco, crie um arquivo novo.
 
+### Migrations que o código anterior aceita
+
+As migrations rodam antes do código novo ser publicado, e nada as desfaz. Se a publicação falhar depois delas, ou se você rodar `npx wrangler rollback`, o código anterior passa a rodar com o banco novo. Por isso, toda migration precisa funcionar também com o código que está em produção:
+
+- **Adicionar** tabela, coluna ou função pode ser feito junto com o código que usa. Uma coluna nova obrigatória precisa de um valor padrão, senão os `insert` do código anterior falham.
+- **Remover** tabela, coluna ou função só num deploy seguinte, depois que nenhum código publicado usa mais.
+- **Renomear** é adicionar o nome novo, passar o código para ele e remover o antigo num deploy seguinte.
+- **Mudar os parâmetros de uma função** é criar a função nova e remover a antiga num deploy seguinte. Acrescentar colunas ao retorno não quebra nada.
+- **Apertar uma regra** (um `check`, uma política de acesso) quebra o código anterior se ele ainda grava o que a regra passa a recusar. Publique antes o código que já respeita a regra.
+
 ### Banco que já tinha as migrations rodadas na mão
 
 O Supabase guarda quais migrations já rodaram. Num banco em que elas foram rodadas pelo *SQL Editor*, esse histórico está vazio, e o deploy tentaria rodar tudo de novo. Antes do primeiro deploy com migrations, marque-as como aplicadas, uma vez só.
@@ -263,6 +273,20 @@ Em produção:
 </details>
 
 <details>
+<summary><strong>Monitoramento</strong></summary>
+
+A cada 15 minutos, o workflow **Uptime** confere se a produção responde: se `/login` abre, se `/` manda para o login e se o projeto do Supabase está no ar. O plano gratuito do Supabase pausa o projeto depois de uma semana sem uso. O deploy faz a mesma conferência ([.github/scripts/check-production.sh](.github/scripts/check-production.sh)).
+
+Quando a conferência falha, o GitHub manda e-mail para quem alterou o agendamento do workflow por último. Para receber esse e-mail, deixe ligado *Settings → Notifications → Actions → Only notify for failed workflows* no seu perfil do GitHub.
+
+- O GitHub pode atrasar execuções agendadas em horários de pico, então o aviso pode chegar alguns minutos depois da queda.
+- Em repositório público, o GitHub desliga os agendamentos depois de 60 dias sem commits. Se isso acontecer, religue em *Actions → Uptime → Enable workflow*.
+
+Os erros do servidor ficam em *Cloudflare → Workers & Pages → uchoa-feedz → Logs* (`observability` no `wrangler.jsonc`).
+
+</details>
+
+<details>
 <summary><strong>Backup</strong></summary>
 
 Todo dia às 3h (horário de Brasília), o workflow **Backup** copia o banco de produção e guarda o arquivo criptografado por 30 dias em *Actions → Backup → Artifacts*. Para fazer uma cópia na hora, rode o workflow em *Actions → Backup → Run workflow*.
@@ -283,6 +307,33 @@ psql --single-transaction --variable ON_ERROR_STOP=1 \
   --command 'SET session_replication_role = replica' --file data.sql \
   --dbname "<connection string do projeto novo>"
 ```
+
+Os backups feitos até 10/12/2026 trazem as tabelas `storage.buckets_vectors` e `storage.vector_indexes`, que um projeto novo não deixa gravar, e por isso a restauração inteira falha. Antes de restaurar um deles, tire essas tabelas do `data.sql`:
+
+```bash
+awk '/^COPY "storage"\."(buckets_vectors|vector_indexes)"/{skip=1} !skip{print} skip && /^\\\.$/{skip=0}' data.sql > data-fixed.sql
+mv data-fixed.sql data.sql
+```
+
+### Testar a restauração
+
+Um backup só vale se restaura. Teste de vez em quando, num Supabase local vazio, separado do de desenvolvimento:
+
+1. Baixe um backup em *Actions → Backup → Artifacts* e abra-o com o `gpg`, como acima.
+2. Pare o Supabase de desenvolvimento com `npx supabase stop`, que mantém os dados dele.
+3. Copie a pasta `supabase/` para uma pasta fora do repositório. Na cópia, apague os arquivos de `migrations/`, troque o `project_id` de `config.jsonc` por `uchoa-feedz-restore` e deixe `"sql_paths": []`. Suba com `npx supabase start --workdir <pasta>`.
+4. Restaure com o comando acima, usando `postgresql://postgres:postgres@127.0.0.1:54322/postgres` como connection string.
+5. Rode a consulta abaixo no banco restaurado e no *SQL Editor* de produção. Os números devem ser iguais, descontado o que mudou em produção depois do backup. Depois, rode `npm run dev` e entre com a sua conta de produção: o mural deve aparecer como estava.
+
+   ```sql
+   select
+     (select count(*) from auth.users) as accounts,
+     (select count(*) from public.posts) as posts,
+     (select count(*) from public.feedbacks) as feedbacks,
+     (select count(*) from public.mood_checkins) as mood_checkins;
+   ```
+
+6. Apague tudo, porque o backup tem feedbacks privados: `npx supabase stop --no-backup --workdir <pasta>`, e delete os arquivos `.sql` e o `.gpg`. Depois, volte a subir o Supabase de desenvolvimento com `npx supabase start`.
 
 </details>
 

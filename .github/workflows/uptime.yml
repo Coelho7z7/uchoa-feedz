@@ -1,0 +1,33 @@
+name: Uptime
+
+# Between deploys nobody would notice production going down. A failed run makes GitHub e-mail
+# whoever last changed this schedule.
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: uptime
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      NEXT_PUBLIC_SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL }}
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ vars.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: .github/scripts
+      - name: Check that production answers
+        run: |
+          if ! bash .github/scripts/check-production.sh; then
+            echo "::error::Production is down. Check the Worker logs in Cloudflare and whether the Supabase project is paused."
+            exit 1
+          fi
