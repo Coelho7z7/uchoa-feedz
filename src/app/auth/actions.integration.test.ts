@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { completeWelcome, requestPasswordReset, resetPassword, signIn, signInToDemo } from "@/app/auth/actions";
 import { INVALID_NAME_MESSAGE, TAKEN_NAME_MESSAGE } from "@/lib/auth";
-import { DEMO_ACCOUNTS } from "@/lib/demo-site";
+import { DEMO_ACCOUNTS, type DemoRole } from "@/lib/demo-site";
 import {
   actAs,
   createTestPerson,
@@ -78,6 +78,14 @@ describe("signInToDemo", () => {
   it("does nothing outside the demo site", async () => {
     actAs(await createTestPerson());
     expect(await signInToDemo("admin")).toEqual({ errorMessage: "Este acesso só existe no site de demonstração." });
+  });
+
+  it("refuses a role the demo doesn't have", async () => {
+    vi.stubEnv("NEXT_PUBLIC_DEMO_SITE", "true");
+    actAs(await createTestPerson());
+    expect(await signInToDemo("toString" as DemoRole)).toEqual({
+      errorMessage: "Não foi possível entrar na demonstração agora. Tente novamente.",
+    });
   });
 
   it("signs in as the demo member", async () => {

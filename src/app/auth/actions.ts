@@ -58,6 +58,11 @@ export async function signInToDemo(role: DemoRole): Promise<FormState> {
     return { errorMessage: "Este acesso só existe no site de demonstração." };
   }
 
+  // The role comes from the browser, which can send anything.
+  if (!Object.hasOwn(DEMO_ACCOUNTS, role)) {
+    return { errorMessage: DEMO_SIGN_IN_FAILED_MESSAGE };
+  }
+
   const account = DEMO_ACCOUNTS[role];
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithPassword({ email: account.email, password: DEMO_PASSWORD });
@@ -68,7 +73,7 @@ export async function signInToDemo(role: DemoRole): Promise<FormState> {
   }
 
   if (error) {
-    console.error(`Failed to sign in to the demo as ${role}`, error);
+    console.error("Failed to sign in to the demo as", account.email, error);
     return { errorMessage: DEMO_SIGN_IN_FAILED_MESSAGE };
   }
 
