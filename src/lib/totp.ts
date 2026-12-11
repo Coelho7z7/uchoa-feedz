@@ -17,7 +17,7 @@ function decodeBase32(encoded: string) {
   return Buffer.from(Array.from({ length: byteCount }, (_, index) => parseInt(bits.slice(index * 8, index * 8 + 8), 2)));
 }
 
-// The 6-digit code an authenticator app shows (RFC 6238), so tests can pass HR's second factor.
+// The 6-digit code an authenticator app shows (RFC 6238), so tests and the demo's HR button can pass the second factor.
 export function generateTotpCode(base32Secret: string, timestampInMilliseconds = Date.now()) {
   const counter = Buffer.alloc(8);
   counter.writeBigUInt64BE(BigInt(Math.floor(timestampInMilliseconds / 1000 / TIME_STEP_SECONDS)));

@@ -1,7 +1,7 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import type { Department } from "@/lib/departments";
 import type { Database } from "@/lib/supabase/database";
-import { generateTotpCode } from "@/test/totp";
+import { generateTotpCode } from "@/lib/totp";
 
 // The default address and keys of every local Supabase (`npx supabase start`). The integration tests never
 // read .env.local, so they work whatever it holds.
