@@ -117,6 +117,22 @@ supabase/
 └── tests/        # Testes das regras de segurança do banco
 ```
 
+## Decisões e aprendizados
+
+**Toda regra de acesso fica no banco.** A chave do Supabase que vai para o navegador é pública, então qualquer pessoa pode chamar a API sem passar pela interface. Esconder um botão não protege nada: quem pode ler, gravar e apagar cada coisa é decidido por políticas de RLS, testadas com pgTAP. A verificação em duas etapas do RH segue a mesma ideia: quem exige o código é o banco (`aal2`), não só a tela.
+
+**Uma média também pode expor alguém.** A primeira versão do humor por setor escondia grupos com menos de 3 pessoas, mas deixava o RH escolher o período. Comparando 30 dias com 29, dava para isolar as respostas de um único dia; subtraindo os setores visíveis do total da empresa, dava para descobrir um grupo pequeno. Hoje a janela é fixa no servidor, e o total só aparece quando a conta não revela ninguém.
+
+**Contar não basta para limitar.** O limite de ações por minuto contava o que já estava salvo, e pedidos enviados no mesmo instante passavam todos antes de qualquer um ser gravado. Agora as gravações de uma mesma pessoa numa tabela esperam umas pelas outras. Já o limite de tentativas de login precisou ir para o Worker da Cloudflare, porque o Supabase só enxerga o endereço do servidor, não o de quem tenta entrar.
+
+**O tamanho do Worker decide as dependências.** O plano gratuito do Cloudflare Workers aceita até 3 MB, e o app já ocupa boa parte disso. Por isso, nenhuma dependência nova roda no servidor. Se um dia for preciso, a decisão já está tomada: passar para o plano pago, em vez de dividir o app em vários Workers.
+
+**Um deploy pode ficar pela metade.** As migrations rodam antes do código novo e nada as desfaz. Então toda mudança no banco precisa funcionar também com o código que já está no ar: primeiro se adiciona, e só num deploy seguinte se remove (veja *Migrations que o código anterior aceita*, em *Deploy*).
+
+**Nada na máquina aponta para a produção.** No começo, o `.env.local` tinha os endereços de produção, e qualquer build, script ou comando rodado localmente podia mexer em dados reais. Hoje o desenvolvimento usa só o Supabase local, em Docker, e os valores de produção ficam apenas no GitHub, onde o deploy roda.
+
+**Backup só vale se restaura.** O backup noturno rodava sem erro, mas um teste de restauração falhou inteiro por causa de duas tabelas internas do Storage. Desde então, testar a restauração faz parte da rotina (veja *Backup*).
+
 ## Como rodar
 
 Em desenvolvimento, o app usa um Supabase local, em Docker, e nunca o banco de produção.
