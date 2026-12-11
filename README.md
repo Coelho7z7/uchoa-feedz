@@ -263,6 +263,20 @@ Em produção:
 </details>
 
 <details>
+<summary><strong>Monitoramento</strong></summary>
+
+A cada 15 minutos, o workflow **Uptime** confere se a produção responde: se `/login` abre, se `/` manda para o login e se o projeto do Supabase está no ar. O plano gratuito do Supabase pausa o projeto depois de uma semana sem uso. O deploy faz a mesma conferência ([.github/scripts/check-production.sh](.github/scripts/check-production.sh)).
+
+Quando a conferência falha, o GitHub manda e-mail para quem alterou o agendamento do workflow por último. Para receber esse e-mail, deixe ligado *Settings → Notifications → Actions → Only notify for failed workflows* no seu perfil do GitHub.
+
+- O GitHub pode atrasar execuções agendadas em horários de pico, então o aviso pode chegar alguns minutos depois da queda.
+- Em repositório público, o GitHub desliga os agendamentos depois de 60 dias sem commits. Se isso acontecer, religue em *Actions → Uptime → Enable workflow*.
+
+Os erros do servidor ficam em *Cloudflare → Workers & Pages → uchoa-feedz → Logs* (`observability` no `wrangler.jsonc`).
+
+</details>
+
+<details>
 <summary><strong>Backup</strong></summary>
 
 Todo dia às 3h (horário de Brasília), o workflow **Backup** copia o banco de produção e guarda o arquivo criptografado por 30 dias em *Actions → Backup → Artifacts*. Para fazer uma cópia na hora, rode o workflow em *Actions → Backup → Run workflow*.
