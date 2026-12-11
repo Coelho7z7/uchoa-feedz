@@ -21,7 +21,7 @@ Mural da empresa, elogios, comunicados, comemorações e feedbacks, num só luga
 
 <br />
 
-<img src="docs/screenshots/login-desktop.webp" alt="Tela de login do Uchôa Feedz" width="100%" />
+<img src="docs/screenshots/feed-desktop.webp" alt="Mural do Uchôa Feedz no computador, com um comunicado fixado, publicações e o setor destaque do mês" width="100%" />
 
 </div>
 
@@ -65,9 +65,17 @@ O cadastro é fechado: só entra quem recebe um convite do RH por e-mail.
 - Feito primeiro para o celular, com barra de navegação inferior
 - Tema claro e escuro
 
+## Telas
+
 <div align="center">
-  <img src="docs/screenshots/login-mobile-dark.webp" alt="Tela de login no celular, no tema escuro" width="280" />
+  <img src="docs/screenshots/feed-mobile.webp" alt="Mural no celular, com o check-in de humor e um comunicado fixado" width="240" />
+  <img src="docs/screenshots/praise-mobile-dark.webp" alt="Elogios no celular, no tema escuro, para uma pessoa e para um setor" width="240" />
+  <img src="docs/screenshots/profile-mobile.webp" alt="Perfil de um colega no celular, com tempo de casa, aniversário e elogios recebidos" width="240" />
+  <br /><br />
+  <img src="docs/screenshots/hr-panel-desktop.webp" alt="Painel do RH com pessoas ativas, elogios, publicações e interações por semana" width="100%" />
 </div>
+
+<sub>Telas com os dados fictícios do banco local.</sub>
 
 ## Privacidade e segurança
 
