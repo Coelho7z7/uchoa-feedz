@@ -11,6 +11,6 @@ export type DemoRole = "member" | "admin";
 export const DEMO_PASSWORD = "uchoa-demo";
 
 export const DEMO_ACCOUNTS: Record<DemoRole, { email: string; label: string; authenticatorKey?: string }> = {
-  member: { email: "ana.001@demo.uchoa.local", label: "Entrar como colaboradora" },
+  member: { email: "ana.001@demo.uchoa.local", label: "Entrar como colaborador" },
   admin: { email: "camila.011@demo.uchoa.local", label: "Entrar como RH", authenticatorKey: "DEMOUCHOAFEEDZRH" },
 };

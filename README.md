@@ -29,7 +29,7 @@ Mural da empresa, elogios, comunicados, comemorações e feedbacks, num só luga
 
 O Uchôa Feedz é uma rede social interna feita para os colaboradores da Uchôa Construções. Cada pessoa reconhece o trabalho dos colegas, acompanha os comunicados da empresa e fica sabendo dos aniversários e do tempo de casa da equipe. O RH convida quem entra, acompanha o engajamento e envia comunicados com confirmação de leitura.
 
-O cadastro é fechado: só entra quem recebe um convite do RH por e-mail. Para experimentar sem convite, há uma [demonstração](https://uchoa-feedz-demo.matheushclope.workers.dev) com pessoas fictícias, em que dá para entrar como colaboradora ou como RH com um clique.
+O cadastro é fechado: só entra quem recebe um convite do RH por e-mail. Para experimentar sem convite, há uma [demonstração](https://uchoa-feedz-demo.matheushclope.workers.dev) com pessoas fictícias, em que dá para entrar como colaborador ou como RH com um clique.
 
 ## Funcionalidades
 
@@ -301,7 +301,7 @@ Em produção:
 
 A demonstração, em [uchoa-feedz-demo.matheushclope.workers.dev](https://uchoa-feedz-demo.matheushclope.workers.dev), é o mesmo código da produção num segundo Worker (`env.demo` no `wrangler.jsonc`), com um projeto do Supabase só dela. Ela nunca toca nos dados reais.
 
-- **Entrar:** a tela de login mostra os botões **Entrar como colaboradora** (Ana Paula) e **Entrar como RH** (Camila). As duas contas ficam em `supabase/seed/demo-site-accounts.sql`, com senha e chave do autenticador públicas. O botão do RH digita o código do autenticador sozinho, então o visitante usa o painel do RH sem configurar nada. Esses botões só existem no build com `NEXT_PUBLIC_DEMO_SITE=true`. Na produção, as contas não existem e o RH continua precisando do autenticador.
+- **Entrar:** a tela de login mostra os botões **Entrar como colaborador** (Ana Paula) e **Entrar como RH** (Camila). As duas contas ficam em `supabase/seed/demo-site-accounts.sql`, com senha e chave do autenticador públicas. O botão do RH digita o código do autenticador sozinho, então o visitante usa o painel do RH sem configurar nada. Esses botões só existem no build com `NEXT_PUBLIC_DEMO_SITE=true`. Na produção, as contas não existem e o RH continua precisando do autenticador.
 - **Reset:** a cada hora, o workflow **Demo reset** apaga as pessoas `@demo.uchoa.local` (e, com elas, tudo o que os visitantes criaram) e roda os seeds de novo ([.github/scripts/reset-demo.sh](.github/scripts/reset-demo.sh)). Quem estiver usando a demo nesse momento é desconectado. As fotos enviadas continuam no Storage, porque o SQL não consegue apagá-las, mas o limite diário de envios mantém poucas.
 - **Deploy:** a cada deploy da produção, o job `demo` aplica as migrations no banco da demo, refaz os dados e publica o Worker da demo. Enquanto a demo não estiver configurada, esse job é pulado.
 - **Convites e e-mails:** a demo não tem a chave secreta do Supabase, então o convite do RH mostra que não está configurado.
