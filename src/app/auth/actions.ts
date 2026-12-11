@@ -9,8 +9,10 @@ import {
   MAXIMUM_NAME_LENGTH,
   TAKEN_NAME_MESSAGE,
 } from "@/lib/auth";
+import { DEMO_ACCOUNTS, DEMO_PASSWORD, type DemoRole, isDemoSite } from "@/lib/demo-site";
 import { isOverSignInLimit, SIGN_IN_LIMIT_MESSAGE } from "@/lib/sign-in-limit";
 import { createClient } from "@/lib/supabase/server";
+import { generateTotpCode } from "@/lib/totp";
 
 export type FormState = { errorMessage: string } | null;
 
@@ -44,6 +46,56 @@ export async function signIn(_previousState: FormState, formData: FormData): Pro
   if (error) {
     console.error("Failed to sign in", error);
     return { errorMessage: "Não foi possível entrar agora. Tente novamente." };
+  }
+
+  redirect("/");
+}
+
+const DEMO_SIGN_IN_FAILED_MESSAGE = "Não foi possível entrar na demonstração agora. Tente novamente.";
+
+export async function signInToDemo(role: DemoRole): Promise<FormState> {
+  if (!isDemoSite()) {
+    return { errorMessage: "Este acesso só existe no site de demonstração." };
+  }
+
+  // The role comes from the browser, which can send anything.
+  if (!Object.hasOwn(DEMO_ACCOUNTS, role)) {
+    return { errorMessage: DEMO_SIGN_IN_FAILED_MESSAGE };
+  }
+
+  const account = DEMO_ACCOUNTS[role];
+  const supabase = await createClient();
+  const { error } = await supabase.auth.signInWithPassword({ email: account.email, password: DEMO_PASSWORD });
+
+  // Visitors share these accounts, so one of them may have blocked the other through the HR panel.
+  if (error?.code === "user_banned") {
+    return { errorMessage: "Alguém bloqueou esse acesso pelo painel do RH. A demonstração volta ao normal em até uma hora." };
+  }
+
+  if (error) {
+    console.error("Failed to sign in to the demo as", account.email, error);
+    return { errorMessage: DEMO_SIGN_IN_FAILED_MESSAGE };
+  }
+
+  // The demo HR's authenticator key is public, so the server types the code that the app would show.
+  if (account.authenticatorKey) {
+    const { data: factors, error: listError } = await supabase.auth.mfa.listFactors();
+    const factor = factors?.totp[0];
+
+    if (listError || !factor) {
+      console.error("The demo HR account has no authenticator app to verify", listError);
+      return { errorMessage: DEMO_SIGN_IN_FAILED_MESSAGE };
+    }
+
+    const { error: verifyError } = await supabase.auth.mfa.challengeAndVerify({
+      factorId: factor.id,
+      code: generateTotpCode(account.authenticatorKey),
+    });
+
+    if (verifyError) {
+      console.error("Failed to pass the second factor of the demo HR account", verifyError);
+      return { errorMessage: DEMO_SIGN_IN_FAILED_MESSAGE };
+    }
   }
 
   redirect("/");

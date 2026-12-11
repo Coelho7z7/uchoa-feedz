@@ -1,5 +1,5 @@
 import { expect, type Locator, type Page } from "@playwright/test";
-import { generateTotpCode } from "../src/test/totp";
+import { generateTotpCode } from "../src/lib/totp";
 
 // Created by supabase/seed/local-hr-account.sql; it only exists in the local database.
 export const LOCAL_HR_ACCOUNT = {

@@ -17,7 +17,7 @@ Mural da empresa, elogios, comunicados, comemorações e feedbacks, num só luga
 ![Cloudflare Workers](https://img.shields.io/badge/Cloudflare_Workers-F38020?logo=cloudflare&logoColor=white)
 [![Licença MIT](https://img.shields.io/badge/licença-MIT-blue)](LICENSE)
 
-[Ver no ar](https://uchoa-feedz.matheushclope.workers.dev) · [Funcionalidades](#funcionalidades) · [Como rodar](#como-rodar)
+[Ver no ar](https://uchoa-feedz.matheushclope.workers.dev) · [Experimentar a demonstração](https://uchoa-feedz-demo.matheushclope.workers.dev) · [Funcionalidades](#funcionalidades) · [Como rodar](#como-rodar)
 
 <br />
 
@@ -29,7 +29,7 @@ Mural da empresa, elogios, comunicados, comemorações e feedbacks, num só luga
 
 O Uchôa Feedz é uma rede social interna feita para os colaboradores da Uchôa Construções. Cada pessoa reconhece o trabalho dos colegas, acompanha os comunicados da empresa e fica sabendo dos aniversários e do tempo de casa da equipe. O RH convida quem entra, acompanha o engajamento e envia comunicados com confirmação de leitura.
 
-O cadastro é fechado: só entra quem recebe um convite do RH por e-mail.
+O cadastro é fechado: só entra quem recebe um convite do RH por e-mail. Para experimentar sem convite, há uma [demonstração](https://uchoa-feedz-demo.matheushclope.workers.dev) com pessoas fictícias, em que dá para entrar como colaboradora ou como RH com um clique.
 
 ## Funcionalidades
 
@@ -293,6 +293,28 @@ Em produção:
 
 - A `SUPABASE_SECRET_KEY` fica como secret do Worker: `npx wrangler secret put SUPABASE_SECRET_KEY`.
 - No Supabase, o **Site URL** precisa ser a URL de produção, senão os links dos convites apontam para o lugar errado.
+
+</details>
+
+<details>
+<summary><strong>Demonstração</strong></summary>
+
+A demonstração, em [uchoa-feedz-demo.matheushclope.workers.dev](https://uchoa-feedz-demo.matheushclope.workers.dev), é o mesmo código da produção num segundo Worker (`env.demo` no `wrangler.jsonc`), com um projeto do Supabase só dela. Ela nunca toca nos dados reais.
+
+- **Entrar:** a tela de login mostra os botões **Entrar como colaboradora** (Ana Paula) e **Entrar como RH** (Camila). As duas contas ficam em `supabase/seed/demo-site-accounts.sql`, com senha e chave do autenticador públicas. O botão do RH digita o código do autenticador sozinho, então o visitante usa o painel do RH sem configurar nada. Esses botões só existem no build com `NEXT_PUBLIC_DEMO_SITE=true`. Na produção, as contas não existem e o RH continua precisando do autenticador.
+- **Reset:** a cada hora, o workflow **Demo reset** apaga as pessoas `@demo.uchoa.local` (e, com elas, tudo o que os visitantes criaram) e roda os seeds de novo ([.github/scripts/reset-demo.sh](.github/scripts/reset-demo.sh)). Quem estiver usando a demo nesse momento é desconectado. As fotos enviadas continuam no Storage, porque o SQL não consegue apagá-las, mas o limite diário de envios mantém poucas.
+- **Deploy:** a cada deploy da produção, o job `demo` aplica as migrations no banco da demo, refaz os dados e publica o Worker da demo. Enquanto a demo não estiver configurada, esse job é pulado.
+- **Convites e e-mails:** a demo não tem a chave secreta do Supabase, então o convite do RH mostra que não está configurado.
+
+Para configurar, uma vez só:
+
+1. Crie um segundo projeto no Supabase. Em *Authentication → Sign In / Providers*, desative **Allow new users to sign up**. Em *Authentication → URL Configuration*, use `https://uchoa-feedz-demo.matheushclope.workers.dev` como **Site URL**.
+2. No GitHub, em *Settings → Secrets and variables → Actions*, crie:
+   - o **secret** `DEMO_SUPABASE_DB_URL`, com a connection string do **Session pooler** desse projeto (igual a `SUPABASE_DB_URL`, só que da demo);
+   - as **variáveis** `DEMO_SUPABASE_URL` e `DEMO_SUPABASE_PUBLISHABLE_KEY`, com a URL e a chave pública desse projeto.
+3. Rode *Actions → Deploy → Run workflow* na `main`. A demo é publicada e preenchida na hora.
+
+O Supabase pausa projetos gratuitos depois de uma semana sem uso. O reset de hora em hora acessa o banco da demo, o que deve mantê-la ativa. Se ela for pausada mesmo assim, o deploy da demo falha e avisa, e é só reativar o projeto no painel do Supabase.
 
 </details>
 

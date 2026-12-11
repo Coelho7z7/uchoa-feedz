@@ -1,0 +1,30 @@
+name: Demo reset
+
+# Anyone can use the public demo, so every hour it goes back to the fictional data: whatever visitors posted,
+# and any change to the shared accounts (a blocked access, a new name), is gone within the hour.
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: demo-database
+  cancel-in-progress: false
+
+jobs:
+  reset:
+    if: vars.DEMO_SUPABASE_URL != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      DEMO_SUPABASE_DB_URL: ${{ secrets.DEMO_SUPABASE_DB_URL }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: |
+            .github/scripts
+            supabase/seed
+      - run: bash .github/scripts/reset-demo.sh

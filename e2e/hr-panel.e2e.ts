@@ -5,7 +5,7 @@ import {
   localAdminClient,
   TEST_PERSON_PASSWORD,
 } from "../src/test/local-supabase";
-import { generateTotpCode } from "../src/test/totp";
+import { generateTotpCode } from "../src/lib/totp";
 import { openComposer, signIn, signInAsLocalHr, submitSignIn, uniqueText } from "./sign-in";
 
 test.afterAll(deleteCreatedTestPeople);

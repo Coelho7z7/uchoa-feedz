@@ -31,5 +31,22 @@
     "issues": {
       "enabled": true
     }
+  },
+  // The public demo (README → Demonstração): the same code as a second Worker, built against the demo's Supabase.
+  // Wrangler doesn't carry services and ratelimits into an environment, so they are repeated with the demo's names.
+  "env": {
+    "demo": {
+      "name": "uchoa-feedz-demo",
+      "services": [
+        {
+          "binding": "WORKER_SELF_REFERENCE",
+          "service": "uchoa-feedz-demo"
+        }
+      ],
+      "ratelimits": [
+        { "name": "SIGN_IN_IP_RATE_LIMITER", "namespace_id": "1003", "simple": { "limit": 30, "period": 60 } },
+        { "name": "SIGN_IN_EMAIL_RATE_LIMITER", "namespace_id": "1004", "simple": { "limit": 5, "period": 60 } }
+      ]
+    }
   }
 }
