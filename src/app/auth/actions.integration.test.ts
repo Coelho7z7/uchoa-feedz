@@ -1,6 +1,7 @@
-import { describe, expect, it, vi } from "vitest";
-import { completeWelcome, requestPasswordReset, resetPassword, signIn } from "@/app/auth/actions";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { completeWelcome, requestPasswordReset, resetPassword, signIn, signInToDemo } from "@/app/auth/actions";
 import { INVALID_NAME_MESSAGE, TAKEN_NAME_MESSAGE } from "@/lib/auth";
+import { DEMO_ACCOUNTS } from "@/lib/demo-site";
 import {
   actAs,
   createTestPerson,
@@ -65,6 +66,40 @@ describe("signIn", () => {
     expect(await redirectDestinationOf(signIn(null, formWith({ email: person.email, password: TEST_PERSON_PASSWORD })))).toBe(
       "/",
     );
+  });
+});
+
+// A fresh test person only lends its client: the demo buttons sign that client in as a demo account.
+describe("signInToDemo", () => {
+  afterEach(() => {
+    vi.stubEnv("NEXT_PUBLIC_DEMO_SITE", "");
+  });
+
+  it("does nothing outside the demo site", async () => {
+    actAs(await createTestPerson());
+    expect(await signInToDemo("admin")).toEqual({ errorMessage: "Este acesso só existe no site de demonstração." });
+  });
+
+  it("signs in as the demo member", async () => {
+    vi.stubEnv("NEXT_PUBLIC_DEMO_SITE", "true");
+    const visitor = await createTestPerson();
+
+    actAs(visitor);
+    expect(await redirectDestinationOf(signInToDemo("member"))).toBe("/");
+
+    const { data: claimsResult } = await visitor.client.auth.getClaims();
+    expect(claimsResult?.claims.email).toBe(DEMO_ACCOUNTS.member.email);
+  });
+
+  it("signs in as the demo HR with HR powers, without asking for the authenticator code", async () => {
+    vi.stubEnv("NEXT_PUBLIC_DEMO_SITE", "true");
+    const visitor = await createTestPerson();
+
+    actAs(visitor);
+    expect(await redirectDestinationOf(signInToDemo("admin"))).toBe("/");
+
+    const { data: isAdmin } = await visitor.client.rpc("is_admin");
+    expect(isAdmin).toBe(true);
   });
 });
 
