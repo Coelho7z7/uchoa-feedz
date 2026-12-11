@@ -284,6 +284,14 @@ Quando a conferência falha, o GitHub manda e-mail para quem alterou o agendamen
 
 Os erros do servidor ficam em *Cloudflare → Workers & Pages → uchoa-feedz → Logs* (`observability` no `wrangler.jsonc`).
 
+O Uptime só percebe quando o site cai. Para saber quando uma ação começa a falhar com o site no ar, o Worker usa o **Issues** da Cloudflare (`observability.issues` no `wrangler.jsonc`). Ele junta numa mesma *issue* os erros parecidos: todo `console.error` do servidor, exceções e respostas 5xx. Para receber um e-mail quando aparecer uma *issue* nova:
+
+1. Abra *Cloudflare → Workers & Pages → uchoa-feedz → Issues → Automations → Add automation*.
+2. Escolha **Occurrence threshold** com valor `1`, para ser avisado no primeiro erro.
+3. Crie um destino de e-mail e ative a automação.
+
+Para ser avisado também quando um erro já resolvido volta, crie uma segunda automação com **Recurrence after inactivity**. O Issues não vê erros que acontecem só no navegador.
+
 </details>
 
 <details>
