@@ -25,6 +25,11 @@
     "mode": "smart"
   },
   "observability": {
-    "enabled": true
+    "enabled": true,
+    // Groups server errors (console.error, exceptions and 5xx) so a failing action raises an alert.
+    // It must stay here: a deploy without it turns Issues off even if it was enabled in the dashboard.
+    "issues": {
+      "enabled": true
+    }
   }
 }
