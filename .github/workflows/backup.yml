@@ -38,13 +38,15 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      # Same split as Supabase's restore guide: roles, then structure, then data.
+      # Same split as Supabase's restore guide: roles, then structure, then data. The app has no vector buckets, and
+      # a new project refuses writes to their tables, which would make the whole restore fail.
       - name: Dump the database
         run: |
           mkdir backup
           npx supabase db dump --remote="$SUPABASE_DB_URL" --role-only -f backup/roles.sql
           npx supabase db dump --remote="$SUPABASE_DB_URL" -f backup/schema.sql
-          npx supabase db dump --remote="$SUPABASE_DB_URL" --data-only --use-copy -f backup/data.sql
+          npx supabase db dump --remote="$SUPABASE_DB_URL" --data-only --use-copy \
+            --exclude storage.buckets_vectors,storage.vector_indexes -f backup/data.sql
       - name: Encrypt the dump
         id: encrypt
         run: |
