@@ -1,4 +1,4 @@
-import { expect, type Page } from "@playwright/test";
+import { expect, type Locator, type Page } from "@playwright/test";
 import { generateTotpCode } from "../src/test/totp";
 
 // Created by supabase/seed/local-hr-account.sql; it only exists in the local database.
@@ -38,6 +38,23 @@ export async function openComposer(page: Page) {
   }
   await page.getByRole("button", { name: /O que há de novo\?/ }).click();
 }
+
+export async function deletePost(page: Page, post: Locator) {
+  await post.getByRole("button", { name: "Opções da publicação" }).click();
+  await page.getByRole("menuitem", { name: "Excluir publicação" }).click();
+  await page.getByRole("alertdialog").getByRole("button", { name: "Excluir" }).click();
+  await expect(post).toHaveCount(0);
+}
+
+// A real 1x1 PNG: the app checks the first bytes of a post photo and redraws an avatar on a canvas.
+export const TEST_PHOTO = {
+  name: "foto.png",
+  mimeType: "image/png",
+  buffer: Buffer.from(
+    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==",
+    "base64",
+  ),
+};
 
 // Each run writes its own text, so a run never matches what an earlier run left in the local database.
 export function uniqueText(prefix: string) {
