@@ -75,3 +75,52 @@ jobs:
         run: |
           release_tag="v$(date -u +%Y.%m.%d-%H%M)"
           gh release create "$release_tag" --target "$DEPLOYED_SHA" --title "$release_tag" --generate-notes
+
+  # The public demo gets the same code right after production, built against its own Supabase project
+  # (README → Demonstração). Until its settings exist, the job is skipped and production deploys as before.
+  demo:
+    needs: deploy
+    if: vars.DEMO_SUPABASE_URL != ''
+    runs-on: ubuntu-latest
+    # The hourly reset rewrites the demo's data, so it must not run while migrations are being applied.
+    concurrency:
+      group: demo-database
+      cancel-in-progress: false
+    env:
+      APP_URL: https://uchoa-feedz-demo.matheushclope.workers.dev
+      NEXT_PUBLIC_DEMO_SITE: "true"
+      NEXT_PUBLIC_SUPABASE_URL: ${{ vars.DEMO_SUPABASE_URL }}
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ vars.DEMO_SUPABASE_PUBLISHABLE_KEY }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      DEMO_SUPABASE_DB_URL: ${{ secrets.DEMO_SUPABASE_DB_URL }}
+    steps:
+      - name: Check demo settings
+        run: |
+          missing_settings=""
+          for setting in NEXT_PUBLIC_SUPABASE_URL NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY DEMO_SUPABASE_DB_URL; do
+            [ -z "${!setting}" ] && missing_settings="$missing_settings $setting"
+          done
+          if [ -n "$missing_settings" ]; then
+            echo "::error::Missing demo settings:$missing_settings. See the Demonstração section of the README."
+            exit 1
+          fi
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Apply database migrations
+        run: npx supabase db push --remote="$DEMO_SUPABASE_DB_URL" --yes
+      # Also fills a brand-new demo database, which has the tables but no people yet.
+      - run: bash .github/scripts/reset-demo.sh
+      - run: npx opennextjs-cloudflare build && npx opennextjs-cloudflare deploy --env demo
+      - name: Check that the demo answers
+        run: |
+          if ! bash .github/scripts/check-production.sh; then
+            echo "::error::The demo is not answering. Check its Worker logs in Cloudflare and whether its Supabase project is paused."
+            exit 1
+          fi

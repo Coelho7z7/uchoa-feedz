@@ -5,7 +5,7 @@
 
   "db": {
     "seed": {
-      "sql_paths": ["./seed/demo-data.sql", "./seed/local-hr-account.sql"]
+      "sql_paths": ["./seed/demo-data.sql", "./seed/demo-site-accounts.sql", "./seed/local-hr-account.sql"]
     }
   },
 

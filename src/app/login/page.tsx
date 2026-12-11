@@ -2,7 +2,9 @@ import Image from "next/image";
 import Link from "next/link";
 import { BrandLogo } from "@/components/brand-logo";
 import { FormError } from "@/components/form-error";
+import { isDemoSite } from "@/lib/demo-site";
 import { cn } from "@/lib/utils";
+import { DemoSignIn } from "./demo-sign-in";
 import { LoginForm } from "./login-form";
 import facadePhoto from "../../../public/login-facade.jpg";
 
@@ -50,6 +52,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
             Entre com seu e-mail corporativo e sua senha.
           </p>
           <div className={cn("mt-8 space-y-5", RISE_IN, "delay-450")}>
+            {isDemoSite() && <DemoSignIn />}
             {error === "invalid_link" && (
               <FormError message="Este link é inválido ou já expirou. Peça um novo convite ao RH." />
             )}
