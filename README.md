@@ -228,6 +228,16 @@ Para isso, o repositório precisa, em *Settings → Secrets and variables → Ac
 
 Uma migration já publicada não deve ser editada: ela não roda de novo. Para mudar o banco, crie um arquivo novo.
 
+### Migrations que o código anterior aceita
+
+As migrations rodam antes do código novo ser publicado, e nada as desfaz. Se a publicação falhar depois delas, ou se você rodar `npx wrangler rollback`, o código anterior passa a rodar com o banco novo. Por isso, toda migration precisa funcionar também com o código que está em produção:
+
+- **Adicionar** tabela, coluna ou função pode ser feito junto com o código que usa. Uma coluna nova obrigatória precisa de um valor padrão, senão os `insert` do código anterior falham.
+- **Remover** tabela, coluna ou função só num deploy seguinte, depois que nenhum código publicado usa mais.
+- **Renomear** é adicionar o nome novo, passar o código para ele e remover o antigo num deploy seguinte.
+- **Mudar os parâmetros de uma função** é criar a função nova e remover a antiga num deploy seguinte. Acrescentar colunas ao retorno não quebra nada.
+- **Apertar uma regra** (um `check`, uma política de acesso) quebra o código anterior se ele ainda grava o que a regra passa a recusar. Publique antes o código que já respeita a regra.
+
 ### Banco que já tinha as migrations rodadas na mão
 
 O Supabase guarda quais migrations já rodaram. Num banco em que elas foram rodadas pelo *SQL Editor*, esse histórico está vazio, e o deploy tentaria rodar tudo de novo. Antes do primeiro deploy com migrations, marque-as como aplicadas, uma vez só.
